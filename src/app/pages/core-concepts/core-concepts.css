@@ -1079,7 +1079,7 @@
   width: 100%;
 }
 
-/* Back link is a Taiga button but keeps the breadcrumb's small caps text */
+/* Back link is a Material button but keeps the breadcrumb's small caps text */
 .detail-breadcrumb .btn-breadcrumb-back {
   font: inherit;
   letter-spacing: inherit;

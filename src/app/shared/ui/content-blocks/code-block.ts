@@ -7,29 +7,27 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { TuiButton } from '@taiga-ui/core';
+import { MatButton } from '@angular/material/button';
 import { highlightCode } from './code-highlight';
 
 @Component({
   selector: 'app-code-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TuiButton],
-  // Code stays dark in both themes, so Taiga components inside use the dark palette too
-  host: { tuiTheme: 'dark' },
+  imports: [MatButton],
+  // Stays dark in both themes: styles.css gives this host the dark tokens and color-scheme
   template: `
     <div class="cb">
       <div class="cb-head">
         <span class="cb-lang">{{ lang() || 'code' }}</span>
         <button
-          tuiButton
+          matButton
           type="button"
-          size="xs"
-          appearance="flat-grayscale"
-          class="cb-copy"
-          [iconStart]="copied() ? '@tui.check' : '@tui.copy'"
+          data-tone="neutral"
+          class="cb-copy btn-xs"
           (click)="copy()"
           aria-label="Copy code"
         >
+          <i matButtonIcon [class]="copied() ? 'ti ti-check' : 'ti ti-copy'"></i>
           {{ copied() ? 'Copied' : 'Copy' }}
         </button>
       </div>

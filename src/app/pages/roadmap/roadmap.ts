@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TuiProgress } from '@taiga-ui/kit';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { RoadmapService } from '@features/roadmap/roadmap.service';
 import {
   DEPTH_HINTS,
@@ -27,7 +27,7 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
 
 @Component({
   selector: 'app-roadmap',
-  imports: [RouterLink, TuiProgress],
+  imports: [RouterLink, MatProgressBar],
   template: `
     <div class="rm-shell">
       <div class="rm-glow"></div>
@@ -49,14 +49,12 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
           <div class="rm-overall" aria-label="Overall progress">
             <span class="rm-overall-num">{{ rm.overall().read }}/{{ rm.overall().total }}</span>
             <span class="rm-overall-label">topics learned</span>
-            <progress
-              tuiProgressBar
-              size="xs"
-              class="rm-overall-bar"
+            <mat-progress-bar
+              mode="determinate"
+              class="progress-xs rm-overall-bar"
               aria-label="Topics learned"
-              [max]="100"
               [value]="rm.overall().percent"
-            ></progress>
+            ></mat-progress-bar>
           </div>
         </header>
 

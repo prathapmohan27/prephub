@@ -89,6 +89,7 @@
   display: block;
   width: 100%;
   color: var(--accent, var(--color-brand-2));
+  --mat-progress-bar-active-indicator-color: var(--accent, var(--color-brand-2));
 }
 
 /* ── Today ────────────────────────────────────────────────────────── */

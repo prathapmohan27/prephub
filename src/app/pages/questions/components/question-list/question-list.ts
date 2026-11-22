@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import { TuiButton } from '@taiga-ui/core';
-import { TuiBadge } from '@taiga-ui/kit';
+import { MatIconButton } from '@angular/material/button';
 import { Highlight } from '@shared/pipes/highlight';
 import { CategoryModel } from '@features/questions/question';
 
@@ -29,7 +28,7 @@ export const questionKey = (categoryId: string, questionId: string) =>
 @Component({
   selector: 'app-question-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Highlight, TuiBadge, TuiButton],
+  imports: [Highlight, MatIconButton],
   template: `
     <nav class="glass-panel ql" aria-label="Questions">
       @for (g of groups(); track g.cat.id) {
@@ -64,16 +63,19 @@ export const questionKey = (categoryId: string, questionId: string) =>
                 [style.--ql-accent]="g.cat.color"
               >
                 <button
-                  tuiIconButton
+                  matIconButton
                   type="button"
-                  size="xs"
-                  appearance="flat-grayscale"
-                  class="ql-check"
-                  [iconStart]="preparedSet().has(it.id) ? '@tui.circle-check' : '@tui.circle'"
+                  data-tone="neutral"
+                  class="ql-check btn-xs"
                   (click)="togglePrepared.emit(it.id)"
                   [title]="preparedSet().has(it.id) ? 'Mark as unprepared' : 'Mark as mastered'"
+                  [attr.aria-label]="
+                    preparedSet().has(it.id) ? 'Mark as unprepared' : 'Mark as mastered'
+                  "
                 >
-                  {{ preparedSet().has(it.id) ? 'Mark as unprepared' : 'Mark as mastered' }}
+                  <i
+                    [class]="'ti ' + (preparedSet().has(it.id) ? 'ti-circle-check' : 'ti-circle')"
+                  ></i>
                 </button>
 
                 <button
@@ -87,10 +89,8 @@ export const questionKey = (categoryId: string, questionId: string) =>
                   <span class="ql-text" [innerHTML]="label(it) | highlight: searchFilter()"></span>
                   @if (showLevel() && it.senior) {
                     <span
-                      tuiBadge
-                      size="s"
-                      appearance="info"
-                      class="ql-level"
+                      class="badge badge-s ql-level"
+                      data-tone="info"
                       title="Senior-level question"
                       >Senior</span
                     >

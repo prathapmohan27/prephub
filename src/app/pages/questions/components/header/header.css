@@ -15,9 +15,16 @@
   min-width: 0;
 }
 
+.search-icon {
+  padding: 0 4px 0 12px;
+  font-size: 1rem;
+  color: var(--color-text-subtle);
+}
+
 .search-kbd {
   flex-shrink: 0;
   align-self: center;
+  margin-right: 10px;
   padding: 1px 7px;
   border-radius: 5px;
   border: 1px solid var(--color-border-strong);
@@ -39,17 +46,22 @@
 }
 
 /* Unselected options recede; the selected one reads at full strength (same weight, so no width jump) */
-.filter-strip > button {
+.filter-strip {
   flex-shrink: 0;
-  gap: 6px;
-  white-space: nowrap;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  border: 0;
 }
 
-.filter-strip > button:hover,
-.filter-strip > button.tui-segmented_active {
-  color: var(--color-text-primary);
+.filter-strip .mat-button-toggle {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.filter-strip ::ng-deep .mat-button-toggle-label-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  font-weight: 500;
 }
 
 .filter-icon {
@@ -58,7 +70,7 @@
 
 /* Count as a small pill so it reads as a number badge, not stray text */
 .filter-count {
-  min-width: 1.25rem;
+  min-width: 18px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
   background: rgb(var(--n-700) / 0.45);
@@ -68,21 +80,18 @@
   color: var(--color-text-subtle);
 }
 
-.filter-strip > button.tui-segmented_active .filter-count {
+.filter-strip .mat-button-toggle-checked .filter-count {
   background: rgb(var(--n-600) / 0.45);
   color: var(--color-text-secondary);
 }
 
 /* A non-default filter is on: tint the selected segment so it reads as "filtered", not just selected */
 .filter-strip--applied {
-  color: rgb(var(--c-violet) / 0.22);
+  --mat-button-toggle-selected-state-background-color: rgb(var(--c-violet) / 0.22);
+  --mat-button-toggle-selected-state-text-color: var(--t-violet-300);
 }
 
-.filter-strip--applied > button.tui-segmented_active {
-  color: var(--t-violet-300);
-}
-
-.filter-strip--applied > button.tui-segmented_active .filter-count {
+.filter-strip--applied .mat-button-toggle-checked .filter-count {
   background: rgb(var(--c-violet) / 0.25);
   color: var(--t-violet-300);
 }

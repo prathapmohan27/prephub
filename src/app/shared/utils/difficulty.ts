@@ -1,14 +1,14 @@
 /**
- * Taiga UI status appearance for a lesson's difficulty badge (`<span tuiBadge [appearance]>`).
+ * Tone for a lesson's difficulty badge (`<span class="badge" [attr.data-tone]>`).
  * Shared by Core Concepts and System Design so the same level always has the same colour.
  */
-const DIFFICULTY_APPEARANCE: Record<string, string> = {
+const DIFFICULTY_TONE: Record<string, string> = {
   Beginner: 'positive',
   Foundational: 'info',
   Intermediate: 'warning',
   Advanced: 'negative',
 };
 
-export function difficultyAppearance(difficulty: string): string {
-  return DIFFICULTY_APPEARANCE[difficulty] ?? 'neutral';
+export function difficultyTone(difficulty: string): string {
+  return DIFFICULTY_TONE[difficulty] ?? 'neutral';
 }

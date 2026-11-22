@@ -78,11 +78,11 @@
 
 .mock-timer {
   margin-top: -8px;
-  color: var(--tui-background-accent-1);
+  --mat-progress-bar-active-indicator-color: var(--color-brand);
 }
 
 .mock-timer--low {
-  color: var(--color-warning);
+  --mat-progress-bar-active-indicator-color: var(--color-warning);
 }
 
 /* Time's up: make Reveal Answer the obvious next step */

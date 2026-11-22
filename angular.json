@@ -35,18 +35,9 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              },
-              {
-                "glob": "**/*",
-                "input": "node_modules/@taiga-ui/icons/src",
-                "output": "assets/taiga-ui/icons"
               }
             ],
-            "styles": [
-              "@taiga-ui/styles/taiga-ui-theme.less",
-              "src/taiga-theme.css",
-              "src/styles.css"
-            ],
+            "styles": ["src/material-theme.scss", "src/styles.css"],
             "allowedCommonJsDependencies": [
               "@braintree/sanitize-url",
               "cytoscape-cose-bilkent",

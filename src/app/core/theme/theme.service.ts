@@ -1,13 +1,4 @@
-import {
-  DestroyRef,
-  Injectable,
-  Provider,
-  computed,
-  inject,
-  linkedSignal,
-  signal,
-} from '@angular/core';
-import { TUI_DARK_MODE } from '@taiga-ui/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
 export type Theme = 'light' | 'dark';
 export type ThemePreference = Theme | 'system';
@@ -19,9 +10,7 @@ const META_COLORS: Record<Theme, string> = { dark: '#09090b', light: '#f5f5f7' }
 /**
  * Light / dark theme. Follows the OS setting until the user picks one, then remembers it.
  * index.html sets <html data-theme> before the app boots, so there is no flash on load.
- *
- * It also drives Taiga UI's dark mode (see `provideAppTheme`), so this service stays the only
- * place the theme is stored: Taiga's own `tuiDark` storage key is never used.
+ * Angular Material follows it through `color-scheme`, set from data-theme in material-theme.scss.
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -33,20 +22,6 @@ export class ThemeService {
     const pref = this.preference();
     return pref === 'system' ? this.systemTheme() : pref;
   });
-
-  /**
-   * Taiga UI's `TUI_DARK_MODE` signal, backed by this service. Taiga reads it to put
-   * `tuiTheme="dark"` on <body> and on its portals (dropdowns, hints, dialogs).
-   */
-  readonly darkMode = Object.assign(
-    linkedSignal(() => this.theme() === 'dark'),
-    {
-      set: (dark: boolean) => this.set(dark ? 'dark' : 'light'),
-      update: (fn: (dark: boolean) => boolean) =>
-        this.set(fn(this.theme() === 'dark') ? 'dark' : 'light'),
-      reset: () => this.set('system'),
-    },
-  );
 
   constructor() {
     const onSystemChange = (e: MediaQueryListEvent) => {
@@ -96,9 +71,4 @@ function readPreference(): ThemePreference {
   } catch {
     return 'system';
   }
-}
-
-/** Makes Taiga UI follow ThemeService instead of keeping its own dark-mode state. */
-export function provideAppTheme(): Provider {
-  return { provide: TUI_DARK_MODE, useFactory: () => inject(ThemeService).darkMode };
 }

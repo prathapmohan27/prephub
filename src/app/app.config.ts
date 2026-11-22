@@ -2,7 +2,6 @@ import {
   ApplicationConfig,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
-  signal,
 } from '@angular/core';
 import {
   provideRouter,
@@ -10,27 +9,27 @@ import {
   withInMemoryScrolling,
   withNavigationErrorHandler,
 } from '@angular/router';
-import {
-  provideTaiga,
-  tuiButtonOptionsProvider,
-  tuiTextfieldOptionsProvider,
-} from '@taiga-ui/core';
+import { MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS } from '@angular/material/button-toggle';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 
 import { routes } from './app.routes';
 import { migrateProgressToIds } from '@core/progress/progress-migration';
-import { provideAppTheme } from '@core/theme/theme.service';
 import { reloadOnChunkError } from '@core/router/chunk-reload';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // Taiga UI is the component library. Keep the app's own scrollbar styling (styles.css).
-    provideTaiga({ scrollbars: 'native' }),
-    // Light / dark comes from ThemeService, not Taiga's own storage
-    provideAppTheme(),
-    // App-wide defaults: compact controls to match the dense layout. Set the appearance per use.
-    tuiButtonOptionsProvider({ size: 's' }),
-    tuiTextfieldOptionsProvider({ size: signal('m') }),
+    // Angular Material is the component library; theme and compact sizes live in material-theme.scss.
+    // Segmented controls: the selected segment is shown by its fill, not a checkmark
+    {
+      provide: MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS,
+      useValue: { hideSingleSelectionIndicator: true, hideMultipleSelectionIndicator: true },
+    },
+    // Outlined fields without reserved hint/error space below them
+    {
+      provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+      useValue: { appearance: 'outline', subscriptSizing: 'dynamic' },
+    },
     // Saved progress used to be keyed by question text; convert it to ids before any screen reads it
     provideAppInitializer(() => migrateProgressToIds()),
     provideRouter(

@@ -13,16 +13,13 @@ import {
   signal,
 } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { TuiButton, TuiDropdown, TuiInput, TuiLink } from '@taiga-ui/core';
-import {
-  TuiBadge,
-  TuiChevron,
-  TuiDataListWrapper,
-  TuiProgress,
-  TuiSegmented,
-  TuiSelect,
-  TuiSwitch,
-} from '@taiga-ui/kit';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatOption } from '@angular/material/core';
+import { MatFormField } from '@angular/material/form-field';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatSelect } from '@angular/material/select';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CategoryModel, Level, Track, levelOf, trackInfo } from '@features/questions/question';
 import { Answer } from '@features/questions/components/answer/answer';
 import { RichText } from '@shared/ui/content-blocks/rich-text';
@@ -118,17 +115,15 @@ function formatClock(totalSeconds: number): string {
     Answer,
     FormField,
     RichText,
-    TuiBadge,
-    TuiButton,
-    TuiChevron,
-    TuiDataListWrapper,
-    TuiDropdown,
-    TuiInput,
-    TuiLink,
-    TuiProgress,
-    TuiSegmented,
-    TuiSelect,
-    TuiSwitch,
+    MatButton,
+    MatButtonToggle,
+    MatButtonToggleGroup,
+    MatFormField,
+    MatIconButton,
+    MatOption,
+    MatProgressBar,
+    MatSelect,
+    MatSlideToggle,
   ],
   host: {
     role: 'dialog',
@@ -157,35 +152,36 @@ function formatClock(totalSeconds: number): string {
           <div class="mock-top-actions">
             @if (phase() === 'question') {
               <button
-                tuiButton
                 type="button"
-                size="xs"
-                class="mock-clock"
-                [appearance]="timeUp() && !revealed() ? 'warning' : 'outline-grayscale'"
-                [iconStart]="timerEnabled() ? '@tui.timer' : '@tui.timer-off'"
+                class="mock-clock btn-xs"
+                [matButton]="timeUp() && !revealed() ? 'tonal' : 'outlined'"
+                [attr.data-tone]="timeUp() && !revealed() ? 'warning' : 'neutral'"
                 [attr.aria-pressed]="timerEnabled()"
                 [attr.aria-label]="timerEnabled() ? null : 'Timer off'"
                 [title]="timerEnabled() ? 'Turn timer off (T)' : 'Turn timer on (T)'"
                 (click)="toggleTimer()"
               >
+                <i
+                  matButtonIcon
+                  [class]="'ti ' + (timerEnabled() ? 'ti-clock' : 'ti-clock-off')"
+                ></i>
                 @if (timerEnabled()) {
                   {{ timeUp() ? "Time's up" : clock() }}
                 }
               </button>
             }
             <button
-              tuiIconButton
+              matIconButton
               type="button"
-              size="xs"
-              appearance="secondary-grayscale"
-              iconStart="@tui.x"
-              [style.border-radius.%]="100"
+              class="btn-xs"
+              data-tone="neutral"
+              aria-label="Close mock interview"
               (click)="phase() === 'question' ? end() : closed.emit()"
               [title]="
                 phase() === 'question' && results().length ? 'End session (Esc)' : 'Close (Esc)'
               "
             >
-              Close mock interview
+              <i class="ti ti-x"></i>
             </button>
           </div>
         </div>
@@ -204,58 +200,48 @@ function formatClock(totalSeconds: number): string {
                 <h3 class="mock-group-title" id="mock-scope-title">Questions from</h3>
 
                 <div class="mock-field">
-                  <label class="mock-field-label" for="mock-topic">Topic</label>
-                  <tui-textfield
-                    tuiChevron
-                    tuiTextfieldSize="s"
-                    class="mock-select"
-                    [stringify]="topicName"
-                    [tuiTextfieldCleaner]="false"
-                  >
-                    <input id="mock-topic" tuiSelect [formField]="scopeForm.topic" />
-                    <tui-data-list-wrapper *tuiDropdown [items]="topicIds()" />
-                  </tui-textfield>
+                  <span class="mock-field-label" id="mock-topic-label">Topic</span>
+                  <mat-form-field class="mock-select">
+                    <mat-select
+                      id="mock-topic"
+                      aria-labelledby="mock-topic-label"
+                      [formField]="scopeForm.topic"
+                    >
+                      @for (id of topicIds(); track id) {
+                        <mat-option [value]="id">{{ topicName(id) }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
                 </div>
 
                 <div class="mock-field">
                   <span class="mock-field-label" id="mock-level-label">Level</span>
-                  <tui-segmented
-                    size="s"
-                    role="group"
+                  <mat-button-toggle-group
                     aria-labelledby="mock-level-label"
-                    [activeItemIndex]="levelIndex()"
+                    [hideSingleSelectionIndicator]="true"
+                    [value]="level()"
+                    (change)="setLevel($event.value)"
                   >
                     @for (l of levelOptions; track l.id) {
-                      <button
-                        type="button"
-                        [attr.aria-pressed]="level() === l.id"
-                        (click)="setLevel(l.id)"
-                      >
-                        {{ l.label }}
-                      </button>
+                      <mat-button-toggle [value]="l.id">{{ l.label }}</mat-button-toggle>
                     }
-                  </tui-segmented>
+                  </mat-button-toggle-group>
                 </div>
 
                 <div class="mock-field">
                   <span class="mock-field-label" id="mock-focus-label">Focus</span>
-                  <tui-segmented
-                    size="s"
-                    role="group"
+                  <mat-button-toggle-group
                     aria-labelledby="mock-focus-label"
-                    [activeItemIndex]="focusIndex()"
+                    [hideSingleSelectionIndicator]="true"
+                    [value]="focus()"
+                    (change)="setFocus($event.value)"
                   >
                     @for (f of focusOptions; track f.id) {
-                      <button
-                        type="button"
-                        [attr.aria-pressed]="focus() === f.id"
-                        [title]="f.hint"
-                        (click)="setFocus(f.id)"
-                      >
-                        {{ f.label }}
-                      </button>
+                      <mat-button-toggle [value]="f.id" [title]="f.hint">{{
+                        f.label
+                      }}</mat-button-toggle>
                     }
-                  </tui-segmented>
+                  </mat-button-toggle-group>
                 </div>
 
                 <p class="mock-scope" aria-live="polite">
@@ -265,7 +251,7 @@ function formatClock(totalSeconds: number): string {
                   } @else {
                     No questions match.
                     @if (scopeNarrowed()) {
-                      <button tuiLink type="button" (click)="resetScope()">
+                      <button class="text-link" type="button" (click)="resetScope()">
                         Use all {{ trackLabel() }} questions
                       </button>
                     }
@@ -279,32 +265,23 @@ function formatClock(totalSeconds: number): string {
 
                   <div class="mock-field">
                     <span class="mock-field-label" id="mock-size-label">Length</span>
-                    <tui-segmented
-                      size="s"
-                      role="group"
+                    <mat-button-toggle-group
                       aria-labelledby="mock-size-label"
-                      [activeItemIndex]="sizeIndex()"
+                      [hideSingleSelectionIndicator]="true"
+                      [value]="sizeValue()"
+                      (change)="setSize($event.value)"
                     >
                       @for (c of sizeChips(); track c.value) {
-                        <button
-                          type="button"
-                          [attr.aria-pressed]="effectiveSize() === c.count"
-                          (click)="setSize(c.value)"
-                        >
-                          {{ c.label }}
-                        </button>
+                        <mat-button-toggle [value]="c.value">{{ c.label }}</mat-button-toggle>
                       }
-                    </tui-segmented>
+                    </mat-button-toggle-group>
                   </div>
 
                   <div class="mock-field">
                     <span class="mock-field-label">Timer</span>
-                    <input
-                      tuiSwitch
-                      type="checkbox"
-                      size="s"
+                    <mat-slide-toggle
+                      hideIcon
                       aria-label="Thinking timer"
-                      [showIcons]="false"
                       [checked]="timerEnabled()"
                       (change)="toggleTimer()"
                     />
@@ -318,25 +295,19 @@ function formatClock(totalSeconds: number): string {
                 </section>
 
                 <div class="mock-actions">
-                  <button
-                    tuiButton
-                    type="button"
-                    size="m"
-                    appearance="primary"
-                    iconStart="@tui.play"
-                    (click)="startSession()"
-                  >
+                  <button matButton="filled" type="button" class="btn-m" (click)="startSession()">
+                    <i matButtonIcon class="ti ti-player-play"></i>
                     Start {{ effectiveSize() }}-question session
                     <kbd class="mock-kbd-inline">Enter</kbd>
                   </button>
                   <button
-                    tuiButton
+                    matButton="tonal"
+                    data-tone="neutral"
                     type="button"
-                    size="m"
-                    appearance="secondary-grayscale"
-                    iconStart="@tui.infinity"
+                    class="btn-m"
                     (click)="startFree()"
                   >
+                    <i matButtonIcon class="ti ti-infinity"></i>
                     Free practice
                   </button>
                 </div>
@@ -348,15 +319,13 @@ function formatClock(totalSeconds: number): string {
           @case ('question') {
             @if (current(); as item) {
               @if (timerEnabled()) {
-                <progress
-                  tuiProgressBar
-                  size="xs"
-                  class="mock-timer"
+                <mat-progress-bar
+                  mode="determinate"
+                  class="mock-timer progress-xs"
                   aria-hidden="true"
                   [class.mock-timer--low]="secondsLeft() <= 30"
-                  [max]="secondsTotal() || 1"
-                  [value]="secondsLeft()"
-                ></progress>
+                  [value]="(secondsLeft() / (secondsTotal() || 1)) * 100"
+                />
               }
 
               <div class="spotlight-q-box">
@@ -369,12 +338,12 @@ function formatClock(totalSeconds: number): string {
                     >{{ item.cat.title }}</span
                   >
                   @if (prepared().has(item.id)) {
-                    <span tuiBadge appearance="positive" iconStart="@tui.circle-check"
-                      >Mastered</span
+                    <span class="badge" data-tone="positive"
+                      ><i class="ti ti-circle-check"></i> Mastered</span
                     >
                   }
                   @if (lastReview(item.id); as r) {
-                    <span tuiBadge [appearance]="ratingAppearance[r]">
+                    <span class="badge" [attr.data-tone]="ratingTone[r]">
                       Last time: {{ ratingLabel[r] }}
                     </span>
                   }
@@ -391,13 +360,13 @@ function formatClock(totalSeconds: number): string {
                   <div class="flex-wrap-gap">
                     @for (r of ratings; track r.value) {
                       <button
-                        tuiButton
+                        matButton="tonal"
                         type="button"
-                        [appearance]="ratingAppearance[r.value]"
+                        [attr.data-tone]="ratingTone[r.value]"
                         [title]="r.key"
                         (click)="rate(r.value)"
                       >
-                        <i [class]="'ti ' + r.icon"></i>
+                        <i matButtonIcon [class]="'ti ' + r.icon"></i>
                         {{ r.label }}
                         <kbd class="mock-kbd">{{ r.key }}</kbd>
                       </button>
@@ -408,44 +377,44 @@ function formatClock(totalSeconds: number): string {
 
               <div class="flex-wrap-gap">
                 <button
-                  tuiButton
+                  matButton="tonal"
                   type="button"
-                  [appearance]="timeUp() && !revealed() ? 'warning' : 'secondary-grayscale'"
-                  [iconStart]="revealed() ? '@tui.eye-off' : '@tui.eye'"
+                  [attr.data-tone]="timeUp() && !revealed() ? 'warning' : 'neutral'"
                   title="Space"
                   (click)="toggleReveal()"
                 >
+                  <i matButtonIcon [class]="'ti ' + (revealed() ? 'ti-eye-off' : 'ti-eye')"></i>
                   {{ revealed() ? 'Hide Answer' : 'Reveal Answer' }}
                 </button>
                 <button
-                  tuiButton
+                  matButton="tonal"
+                  data-tone="neutral"
                   type="button"
-                  appearance="secondary-grayscale"
-                  iconStart="@tui.skip-forward"
                   title="N"
                   (click)="rate('skipped')"
                 >
+                  <i matButtonIcon class="ti ti-player-skip-forward"></i>
                   Skip
                 </button>
                 <a
-                  tuiButton
-                  appearance="secondary-grayscale"
-                  iconStart="@tui.external-link"
+                  matButton="tonal"
+                  data-tone="neutral"
                   target="_blank"
                   rel="noopener"
                   [href]="docsUrl(item.q)"
                 >
+                  <i matButtonIcon class="ti ti-external-link"></i>
                   {{ docsLabel() }}
                 </a>
                 @if (results().length) {
                   <button
-                    tuiButton
+                    matButton="tonal"
+                    data-tone="neutral"
                     type="button"
-                    appearance="secondary-grayscale"
-                    iconStart="@tui.flag"
                     class="mock-end"
                     (click)="end()"
                   >
+                    <i matButtonIcon class="ti ti-flag"></i>
                     End & see results
                   </button>
                 }
@@ -496,7 +465,7 @@ function formatClock(totalSeconds: number): string {
                   <li class="mock-result">
                     <span class="mock-result-q"><app-rich-text [text]="r.item.q" /></span>
                     <span class="mock-result-meta">
-                      <span tuiBadge [appearance]="ratingAppearance[r.rating]">{{
+                      <span class="badge" [attr.data-tone]="ratingTone[r.rating]">{{
                         ratingLabel[r.rating]
                       }}</span>
                       <span class="mock-result-time">{{ fmt(r.seconds) }}</span>
@@ -507,44 +476,33 @@ function formatClock(totalSeconds: number): string {
 
               <div class="flex-wrap-gap">
                 @if (s.missed.length) {
-                  <button
-                    tuiButton
-                    type="button"
-                    appearance="primary"
-                    iconStart="@tui.repeat"
-                    title="R"
-                    (click)="retryMissed()"
-                  >
+                  <button matButton="filled" type="button" title="R" (click)="retryMissed()">
+                    <i matButtonIcon class="ti ti-repeat"></i>
                     Retry {{ s.missed.length }} missed
                   </button>
                   @if (s.unstarredMissed.length) {
                     <button
-                      tuiButton
+                      matButton="tonal"
+                      data-tone="neutral"
                       type="button"
-                      appearance="secondary-grayscale"
-                      iconStart="@tui.star"
                       (click)="starMissed()"
                     >
+                      <i matButtonIcon class="ti ti-star"></i>
                       Star {{ s.unstarredMissed.length }} missed
                     </button>
                   }
                 }
                 <button
-                  tuiButton
                   type="button"
-                  iconStart="@tui.play"
                   title="Enter"
-                  [appearance]="s.missed.length ? 'secondary-grayscale' : 'primary'"
+                  [matButton]="s.missed.length ? 'tonal' : 'filled'"
+                  [attr.data-tone]="s.missed.length ? 'neutral' : null"
                   (click)="phase.set('setup')"
                 >
+                  <i matButtonIcon class="ti ti-player-play"></i>
                   New session
                 </button>
-                <button
-                  tuiButton
-                  type="button"
-                  appearance="secondary-grayscale"
-                  (click)="closed.emit()"
-                >
+                <button matButton="tonal" data-tone="neutral" type="button" (click)="closed.emit()">
                   Done
                 </button>
               </div>
@@ -632,15 +590,9 @@ export class MockInterview {
   protected readonly topicName = (id: string): string =>
     id ? (this.topics().find((t) => t.id === id)?.title ?? id) : `All ${this.trackLabel()} topics`;
 
-  /** Segmented controls track the selection by position. */
-  protected readonly levelIndex = computed(() =>
-    this.levelOptions.findIndex((l) => l.id === this.level()),
-  );
-  protected readonly focusIndex = computed(() =>
-    this.focusOptions.findIndex((f) => f.id === this.focus()),
-  );
-  protected readonly sizeIndex = computed(() =>
-    this.sizeChips().findIndex((c) => c.count === this.effectiveSize()),
+  /** Length toggle value: the chip whose session count matches the effective size. */
+  protected readonly sizeValue = computed(
+    () => this.sizeChips().find((c) => c.count === this.effectiveSize())?.value ?? null,
   );
 
   protected readonly focusOptions: { id: MockFocus; label: string; hint: string }[] = [
@@ -677,8 +629,8 @@ export class MockInterview {
   readonly sizes = SESSION_SIZES;
   readonly ratings = RATINGS;
   readonly ratingLabel = RATING_LABEL;
-  /** Taiga status appearance per rating, for buttons and badges. */
-  protected readonly ratingAppearance: Record<Rating, string> = {
+  /** Status tone per rating, for buttons and badges. */
+  protected readonly ratingTone: Record<Rating, string> = {
     nailed: 'positive',
     shaky: 'warning',
     blanked: 'negative',
@@ -761,7 +713,8 @@ export class MockInterview {
     const bodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     // Keep Tab and screen readers out of the covered page. Only the page content is made inert:
-    // Taiga's dropdown portals (Topic select) also live under <tui-root> and must stay usable.
+    // The Material overlay container (Topic select panel) is a direct child of <body>, so it
+    // isn't affected and stays usable.
     const background = [...document.querySelectorAll<HTMLElement>('app-nav, #main')].filter(
       (el) => !el.inert,
     );

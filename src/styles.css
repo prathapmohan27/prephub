@@ -482,8 +482,8 @@ mark {
 }
 
 /* ----------------------------------------
-   Buttons: use Taiga UI (tuiButton / tuiIconButton), not custom classes.
-   See src/taiga-theme.css and the README "UI components" section.
+   Buttons: use Angular Material (matButton / matIconButton), not custom classes.
+   See src/material-theme.scss and the README "UI components" section.
 ---------------------------------------- */
 .btn-icon-bare {
   background: none;

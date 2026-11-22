@@ -1,19 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { TuiRoot } from '@taiga-ui/core';
 import { AppNav } from '@layout/app-nav/app-nav';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, TuiRoot, AppNav],
-  // <tui-root> hosts Taiga UI's portals (dialogs, dropdowns, hints) and global behaviour
+  imports: [RouterOutlet, AppNav],
   template: `
-    <tui-root>
-      <app-nav />
-      <div id="main" tabindex="-1" class="app-main">
-        <router-outlet />
-      </div>
-    </tui-root>
+    <app-nav />
+    <div id="main" tabindex="-1" class="app-main">
+      <router-outlet />
+    </div>
   `,
   styles: [
     `

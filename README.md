@@ -58,10 +58,10 @@ All progress (mastered, starred, ratings, streaks, preferences) is saved in your
 ## Tech stack
 
 - **Angular 22**: standalone components, signals, built-in control flow, lazy-loaded routes
-- **Taiga UI 5** as the component library (buttons, inputs, select, segmented controls, chips, badges, switches, progress, dialogs). See [UI components](#ui-components-taiga-ui)
+- **Angular Material** (M3) as the component library (buttons, inputs, select, button toggles, switches, progress, dialogs). See [UI components](#ui-components-angular-material)
 - **Tailwind CSS 4** plus hand-written layout CSS
 - **Mermaid** and **highlight.js** for diagrams and code samples
-- **Taiga UI icons** (`@tui.*`, Lucide) inside Taiga components; **Tabler Icons** for content icons (topics, sections); **Inter** and **Plus Jakarta Sans**
+- **Tabler Icons** for all icons; **Inter** and **Plus Jakarta Sans**
 - **ESLint** (angular-eslint), **Prettier**, **Husky** + **lint-staged** + **commitlint** (Conventional Commits)
 - **Vitest** via `ng test`
 - **GitHub Pages** via `angular-cli-ghpages`
@@ -101,11 +101,11 @@ npx ng deploy
 src/
 ├── index.html                  # Fonts, icon font, favicons
 ├── styles.css                  # Design tokens (colours, radii, fonts), shared panels
-├── taiga-theme.css             # Maps Taiga UI's --tui-* variables onto the tokens above
+├── material-theme.scss         # Angular Material M3 theme mapped onto the tokens above
 └── app/
     ├── app.routes.ts           # Home, Q&A, Daily, Core Concepts, System Design (lazy-loaded)
     ├── core/                   # App-wide singletons and startup logic
-    │   ├── theme/              # Light / dark; also drives Taiga UI's dark mode
+    │   ├── theme/              # Light / dark (Material follows via color-scheme)
     │   └── progress/           # localStorage migration, backup / restore
     ├── layout/
     │   └── app-nav/            # Top nav (bottom tab bar on phones)
@@ -138,40 +138,38 @@ src/
 - Import across areas with the path aliases `@core/*`, `@layout/*`, `@shared/*`, `@features/*` and `@pages/*`; use relative imports inside a feature or page folder.
 - Keep large data behind dynamic `import()` (question bank, answers, lesson catalogs) so it stays out of the initial bundle.
 
-## UI components (Taiga UI)
+## UI components (Angular Material)
 
-[Taiga UI](https://taiga-ui.dev) is the standard component library. Use its components for every control instead of writing new button or input CSS. The full docs are in `.agents/skills/taiga-ui/llms-full.txt`; check the import map at the top of that file, since importing from the wrong package is the most common mistake.
+[Angular Material](https://material.angular.dev) (M3) is the standard component library. Use its components for every control instead of writing new button or input CSS.
 
-**Setup (already done):** `provideTaiga()` and `provideAppTheme()` in `app.config.ts`, `<tui-root>` in `app.ts`, the theme stylesheet and icon assets in `angular.json`.
+**Setup (already done):** `src/material-theme.scss` in `angular.json` styles; `MAT_FORM_FIELD_DEFAULT_OPTIONS` (outline, no reserved hint space) and `MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS` (no checkmark) in `app.config.ts`.
 
 **Which component for what:**
 
-| Need                             | Use                                                                                                           | Package |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------- |
-| Button / link styled as a button | `<button tuiButton appearance="…">`, `<a tuiButton>`                                                          | core    |
-| Icon-only button                 | `<button tuiIconButton iconStart="@tui.x">Label for screen readers</button>`                                  | core    |
-| On/off toggle button             | `appearance="outline-grayscale"` + `[tuiAppearanceMode]="on ? 'checked' : null"`                              | core    |
-| Text input                       | `<tui-textfield><input tuiInput [(ngModel)] /></tui-textfield>`                                               | core    |
-| Dropdown select                  | `<tui-textfield tuiChevron><input tuiSelect /><tui-data-list-wrapper *tuiDropdown [items] /></tui-textfield>` | kit     |
-| One-of-N choice                  | `<tui-segmented [activeItemIndex]>` with `<button>` children                                                  | kit     |
-| Removable / selectable pill      | `<button tuiChip>`                                                                                            | kit     |
-| Status label                     | `<span tuiBadge appearance="positive \| warning \| negative \| info \| neutral">`                             | kit     |
-| Switch                           | `<input tuiSwitch type="checkbox">`                                                                           | kit     |
-| Progress                         | `<progress tuiProgressBar>`, `<tui-progress-circle>`                                                          | kit     |
-| Modal                            | `<ng-template [(tuiDialog)]="open">`, or `TuiDialogService`                                                   | core    |
-| Confirm                          | `TuiDialogService.open(TUI_CONFIRM, …)`                                                                       | kit     |
-| Spinner                          | `<tui-loader>`                                                                                                | core    |
+| Need                             | Use                                                                                            |
+| -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Button / link styled as a button | `<button matButton="filled \| tonal \| outlined">`, plain `matButton` for text buttons         |
+| Icon-only button                 | `<button matIconButton aria-label="…"><i class="ti ti-x"></i></button>`                        |
+| On/off toggle button             | `matButton="outlined" data-tone="neutral"` + `[attr.aria-pressed]` (tinted when pressed)       |
+| Text input                       | `<mat-form-field><input matInput /></mat-form-field>`                                          |
+| Dropdown select                  | `<mat-form-field><mat-select><mat-option [value]>…</mat-option></mat-select></mat-form-field>` |
+| One-of-N choice                  | `<mat-button-toggle-group [value] (change)>` with `<mat-button-toggle [value]>`                |
+| Selectable / removable pill      | `matButton="outlined \| tonal"` + class `chip`                                                 |
+| Status label                     | `<span class="badge" data-tone="positive \| warning \| negative \| info">`                     |
+| Switch                           | `<mat-slide-toggle hideIcon>`                                                                  |
+| Progress                         | `<mat-progress-bar mode="determinate">`, `<mat-progress-spinner mode="determinate">`           |
+| Modal                            | `MatDialog.open(templateRef \| Component)`                                                     |
+| Confirm                          | `confirm(dialog, { title, content, yes, no })` from `@shared/ui/confirm-dialog`                |
+| Spinner                          | `<mat-progress-spinner mode="indeterminate" class="inline-spinner" [diameter]="16">`           |
 
 **Conventions:**
 
-- **Appearances:** `primary` for the main action (violet), `secondary-grayscale` for ordinary buttons, `flat-grayscale` for quiet ones, and status appearances (`positive` / `warning` / `negative` / `info`) for ratings and states. `info` is the app's violet.
-- **Sizes:** buttons default to `s` and textfields to `m` (set in `app.config.ts`). Pass `size` only to deviate, such as `xs` in dense rows. Prefer `s` / `m`; larger sizes switch to Taiga's 16 px+ type.
-- **Icons:** inside Taiga components, use Taiga icons via `iconStart` / `iconEnd` (`@tui.<lucide-name>`; browse `node_modules/@taiga-ui/icons/src`). Data-driven icons (topic and section icons in `features/`) stay Tabler `<i class="ti …">`.
-- **Colours and type:** don't hard-code colours on Taiga components. Change the token in `styles.css`, or the mapping in `src/taiga-theme.css`, and every component follows. Light / dark is set by `ThemeService` only; it feeds Taiga's `TUI_DARK_MODE`, so don't inject and set `TUI_DARK_MODE` directly.
-- **Always-dark areas** (code blocks, diagrams) put `tuiTheme: 'dark'` on their host so the Taiga controls inside them use the dark palette.
-- **No wrappers:** use Taiga components directly in templates. Shared defaults belong in providers (`tui*OptionsProvider`) or in `taiga-theme.css`, not in wrapper components.
-
-**Upgrading Taiga UI:** keep all `@taiga-ui/*` packages on the same version, then run `ng update @taiga-ui/cdk`, which runs Taiga's migrations. Review the `// TODO: (Taiga UI migration)` comments it leaves. This repo uses `legacy-peer-deps`, so after an upgrade, check that every Taiga peer dependency is still installed (see "Troubleshooting" in the docs file). If `ng serve` then shows `NG0201: No provider found for TuiTextfieldComponent` or similar while `ng build` works, delete `.angular/cache` and restart. It's a stale pre-bundled dependency cache.
+- **Variants and tones:** `filled` for the main action (brand), `tonal` + `data-tone="neutral"` for ordinary buttons, text `matButton` + `data-tone="neutral"` for quiet ones. `data-tone="positive | warning | negative | info | brand"` colours any variant (ratings, states). `info` is the app's violet.
+- **Sizes:** controls default to a compact 32 px (set in `material-theme.scss`). Add class `btn-xs` (24 px) in dense rows or `btn-m` (40 px) for prominent actions; `progress-xs` for thin bars.
+- **Icons:** Tabler everywhere. Inside buttons use `<i matButtonIcon class="ti ti-…"></i>` (add `iconPositionEnd` to trail the label).
+- **Colours and type:** don't hard-code colours on Material components. Change the token in `styles.css`, or the `--mat-sys-*` mapping in `src/material-theme.scss`, and every component follows. Light / dark is set by `ThemeService` only (`<html data-theme>`); Material follows via `color-scheme`.
+- **Always-dark areas** (code blocks, diagrams) get the dark tokens and `color-scheme: dark` from `styles.css`, so Material controls inside them use the dark palette.
+- **Badges** are a CSS class, not a component: Material's `matBadge` is a notification dot, not an inline pill.
 
 ## Adding content
 

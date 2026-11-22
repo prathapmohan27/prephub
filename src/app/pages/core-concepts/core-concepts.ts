@@ -12,13 +12,14 @@ const CALLOUT_ICONS: Record<CalloutVariant, string> = {
   important: 'ti-flame',
 };
 
-import { TuiButton } from '@taiga-ui/core';
-import { TuiBadge, TuiProgress } from '@taiga-ui/kit';
-import { difficultyAppearance } from '@shared/utils/difficulty';
+import { MatButton } from '@angular/material/button';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { difficultyTone } from '@shared/utils/difficulty';
 
 @Component({
   selector: 'app-core-concepts',
-  imports: [RouterLink, FlowDiagram, TuiBadge, TuiButton, TuiProgress],
+  imports: [RouterLink, FlowDiagram, MatButton, MatProgressBar, MatProgressSpinner],
   template: `
     <div class="cc-shell">
       <div class="cc-glow"></div>
@@ -95,18 +96,14 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
 
                   <div class="concept-tags">
                     @for (tag of concept.tags.slice(0, 4); track tag) {
-                      <span tuiBadge size="s" appearance="neutral" class="concept-tag">{{
-                        tag
-                      }}</span>
+                      <span class="badge badge-s concept-tag">{{ tag }}</span>
                     }
                   </div>
 
                   <div class="concept-footer">
                     <span
-                      tuiBadge
-                      size="m"
-                      class="concept-difficulty"
-                      [appearance]="difficultyAppearance(concept.difficulty)"
+                      class="badge concept-difficulty"
+                      [attr.data-tone]="difficultyTone(concept.difficulty)"
                       >{{ concept.difficulty }}</span
                     >
 
@@ -120,11 +117,12 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                       <span class="concept-progress-label"
                         >{{ conceptProgressPct(concept.id) }}%</span
                       >
-                      <tui-progress-circle
-                        size="s"
-                        [color]="concept.color"
-                        [max]="100"
+                      <mat-progress-spinner
+                        mode="determinate"
+                        [diameter]="32"
+                        [strokeWidth]="3"
                         [value]="conceptProgressPct(concept.id)"
+                        [style.--mat-progress-spinner-active-indicator-color]="concept.color"
                       />
                     </div>
                   </div>
@@ -141,13 +139,12 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
             <div class="detail-header">
               <div class="detail-breadcrumb">
                 <a
-                  tuiButton
-                  size="xs"
-                  appearance="flat-grayscale"
-                  iconStart="@tui.chevron-left"
+                  matButton
+                  data-tone="neutral"
                   routerLink="/core-concepts"
-                  class="btn-breadcrumb-back"
+                  class="btn-xs btn-breadcrumb-back"
                 >
+                  <i matButtonIcon class="ti ti-chevron-left"></i>
                   All Concepts
                 </a>
                 <i class="ti ti-slash" style="font-size:9px"></i>
@@ -162,10 +159,8 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
 
               <div class="detail-meta">
                 <span
-                  tuiBadge
-                  size="m"
-                  class="concept-difficulty"
-                  [appearance]="difficultyAppearance(activeConcept()!.difficulty)"
+                  class="badge concept-difficulty"
+                  [attr.data-tone]="difficultyTone(activeConcept()!.difficulty)"
                   >{{ activeConcept()!.difficulty }}</span
                 >
 
@@ -211,14 +206,12 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                     <span class="sidebar-concept-title">Sections</span>
                   </div>
 
-                  <progress
-                    tuiProgressBar
-                    size="xs"
-                    class="sidebar-progress-bar"
+                  <mat-progress-bar
+                    mode="determinate"
+                    class="progress-xs sidebar-progress-bar"
                     aria-label="Sections read"
-                    [max]="100"
                     [value]="conceptProgress().percent"
-                  ></progress>
+                  ></mat-progress-bar>
 
                   <nav id="lesson-sections" class="section-nav-list" aria-label="Sections">
                     @for (sec of activeConcept()!.sections; track sec.id; let i = $index) {
@@ -243,14 +236,14 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
 
                 <!-- Mark all read -->
                 <button
-                  tuiButton
+                  matButton="tonal"
+                  data-tone="neutral"
                   type="button"
-                  appearance="secondary-grayscale"
-                  iconStart="@tui.check-check"
                   class="btn-mark-all"
                   id="btn-mark-all-read"
                   (click)="markAllRead()"
                 >
+                  <i matButtonIcon class="ti ti-checks"></i>
                   Mark All Read
                 </button>
               </aside>
@@ -273,16 +266,19 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
 
                       <div class="section-actions">
                         <button
-                          tuiButton
+                          matButton="tonal"
                           type="button"
-                          [appearance]="isSectionRead(sec.id) ? 'positive' : 'secondary-grayscale'"
-                          [iconStart]="
-                            isSectionRead(sec.id) ? '@tui.circle-check' : '@tui.book-open'
-                          "
+                          [attr.data-tone]="isSectionRead(sec.id) ? 'positive' : 'neutral'"
                           [attr.aria-pressed]="isSectionRead(sec.id)"
                           [id]="'btn-toggle-' + sec.id"
                           (click)="toggleRead(sec.id)"
                         >
+                          <i
+                            matButtonIcon
+                            [class]="
+                              'ti ' + (isSectionRead(sec.id) ? 'ti-circle-check' : 'ti-book')
+                            "
+                          ></i>
                           {{ isSectionRead(sec.id) ? 'Marked as Read' : 'Mark as Read' }}
                         </button>
                       </div>
@@ -375,17 +371,23 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                                 </div>
                                 @if (d.rawSpec) {
                                   <button
-                                    tuiButton
+                                    matButton="tonal"
+                                    data-tone="neutral"
+                                    class="btn-xs"
                                     type="button"
-                                    size="xs"
-                                    appearance="secondary-grayscale"
-                                    [iconStart]="
-                                      isRawSpecExpanded(d.id) ? '@tui.layout-grid' : '@tui.terminal'
-                                    "
                                     [attr.aria-expanded]="isRawSpecExpanded(d.id)"
                                     [id]="'btn-spec-' + d.id"
                                     (click)="toggleRawSpec(d.id)"
                                   >
+                                    <i
+                                      matButtonIcon
+                                      [class]="
+                                        'ti ' +
+                                        (isRawSpecExpanded(d.id)
+                                          ? 'ti-layout-grid'
+                                          : 'ti-terminal-2')
+                                      "
+                                    ></i>
                                     {{
                                       isRawSpecExpanded(d.id)
                                         ? 'Hide ASCII Spec'
@@ -490,14 +492,14 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                     <!-- Prev / Next navigation -->
                     <div class="section-nav-row">
                       <button
-                        tuiButton
+                        matButton="tonal"
+                        data-tone="neutral"
                         type="button"
-                        appearance="secondary-grayscale"
-                        iconStart="@tui.chevron-left"
                         [disabled]="activeSectionIdx() === 0"
                         (click)="prevSection()"
                         id="btn-prev-section"
                       >
+                        <i matButtonIcon class="ti ti-chevron-left"></i>
                         Previous
                       </button>
 
@@ -506,15 +508,15 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                       </span>
 
                       <button
-                        tuiButton
+                        matButton="tonal"
+                        data-tone="neutral"
                         type="button"
-                        appearance="secondary-grayscale"
-                        iconEnd="@tui.chevron-right"
                         [disabled]="activeSectionIdx() === activeConcept()!.sections.length - 1"
                         (click)="nextSection()"
                         id="btn-next-section"
                       >
                         Next
+                        <i matButtonIcon iconPositionEnd class="ti ti-chevron-right"></i>
                       </button>
                     </div>
                   </div>
@@ -529,7 +531,7 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
   styleUrl: './core-concepts.css',
 })
 export class CoreConcepts {
-  protected readonly difficultyAppearance = difficultyAppearance;
+  protected readonly difficultyTone = difficultyTone;
 
   protected ccService = inject(CoreConceptsService);
 

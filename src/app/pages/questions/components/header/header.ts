@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { TuiButton, TuiIcon, TuiInput } from '@taiga-ui/core';
-import { TuiSegmented } from '@taiga-ui/kit';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatFormField, MatPrefix, MatSuffix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import type { Level } from '@features/questions/question';
 
 export interface FilterCounts {
@@ -13,14 +15,23 @@ export interface FilterCounts {
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TuiButton, TuiIcon, TuiInput, TuiSegmented],
+  imports: [
+    MatButton,
+    MatButtonToggle,
+    MatButtonToggleGroup,
+    MatFormField,
+    MatInput,
+    MatPrefix,
+    MatSuffix,
+  ],
   template: `
     <div class="hdr">
       <!-- Row 1: Search -->
-      <tui-textfield iconStart="@tui.search" class="search-box" [tuiTextfieldCleaner]="false">
+      <mat-form-field class="search-box">
+        <i matPrefix class="ti ti-search search-icon"></i>
         <input
           #search
-          tuiInput
+          matInput
           type="search"
           class="search-input"
           placeholder="Search questions…"
@@ -28,66 +39,46 @@ export interface FilterCounts {
           [value]="query()"
           (input)="searchChange.emit(search.value)"
         />
-        <kbd class="search-kbd" aria-hidden="true">/</kbd>
-      </tui-textfield>
+        <kbd matSuffix class="search-kbd" aria-hidden="true">/</kbd>
+      </mat-form-field>
 
       <!-- Row 2: all filters in one place, then Mock Me -->
       <div class="flex-wrap-gap">
         <!-- Level -->
-        <tui-segmented
-          size="s"
+        <mat-button-toggle-group
           class="filter-strip"
-          role="group"
           aria-label="Question level"
           [class.filter-strip--applied]="level() !== 'all'"
-          [activeItemIndex]="levelIndex()"
+          [value]="level()"
+          (change)="levelChange.emit($event.value)"
         >
           @for (l of levels; track l.id) {
-            <button
-              type="button"
-              [attr.aria-pressed]="level() === l.id"
-              [title]="l.hint"
-              (click)="levelChange.emit(l.id)"
-            >
-              {{ l.label }}
-            </button>
+            <mat-button-toggle [value]="l.id" [title]="l.hint">{{ l.label }}</mat-button-toggle>
           }
-        </tui-segmented>
+        </mat-button-toggle-group>
 
         <!-- Status -->
-        <tui-segmented
-          size="s"
+        <mat-button-toggle-group
           class="filter-strip"
-          role="group"
           aria-label="Question status"
           [class.filter-strip--applied]="activeFilter() !== 'all'"
-          [activeItemIndex]="filterIndex()"
+          [value]="activeFilter()"
+          (change)="filterChange.emit($event.value)"
         >
           @for (f of filters; track f.id) {
-            <button
-              type="button"
-              [attr.aria-pressed]="activeFilter() === f.id"
-              (click)="filterChange.emit(f.id)"
-            >
+            <mat-button-toggle [value]="f.id">
               @if (f.icon) {
-                <tui-icon class="filter-icon" [icon]="f.icon" [style.color]="f.color" />
+                <i [class]="'ti filter-icon ' + f.icon" [style.color]="f.color"></i>
               }
               {{ f.label }}
               <span class="filter-count">{{ counts()[f.id] }}</span>
-            </button>
+            </mat-button-toggle>
           }
-        </tui-segmented>
+        </mat-button-toggle-group>
 
         <!-- Mock Me -->
-        <button
-          tuiButton
-          type="button"
-          appearance="primary"
-          size="s"
-          iconStart="@tui.dices"
-          class="btn-mock"
-          (click)="randomChallenge.emit()"
-        >
+        <button matButton="filled" type="button" class="btn-mock" (click)="randomChallenge.emit()">
+          <i matButtonIcon class="ti ti-dice-5"></i>
           Mock Me
         </button>
       </div>
@@ -118,25 +109,17 @@ export class Header {
     {
       id: 'prepared',
       label: 'Mastered',
-      icon: '@tui.circle-check',
+      icon: 'ti-circle-check',
       color: 'var(--color-success-light)',
     },
-    { id: 'starred', label: 'Starred', icon: '@tui.star', color: 'var(--color-warning-light)' },
+    { id: 'starred', label: 'Starred', icon: 'ti-star', color: 'var(--color-warning-light)' },
     {
       id: 'unprepared',
       label: 'Unprepared',
-      icon: '@tui.circle',
+      icon: 'ti-circle',
       color: 'var(--color-text-subtle)',
     },
   ];
-
-  /** Segmented controls track the selection by position. */
-  protected readonly levelIndex = computed(() =>
-    this.levels.findIndex((l) => l.id === this.level()),
-  );
-  protected readonly filterIndex = computed(() =>
-    this.filters.findIndex((f) => f.id === this.activeFilter()),
-  );
 
   searchChange = output<string>();
   filterChange = output<string>();

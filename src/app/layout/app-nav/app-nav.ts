@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
-import { TuiButton } from '@taiga-ui/core';
+import { MatIconButton } from '@angular/material/button';
 import { ThemeService } from '@core/theme/theme.service';
 
 interface NavItem {
@@ -13,7 +13,7 @@ interface NavItem {
 
 @Component({
   selector: 'app-nav',
-  imports: [RouterLink, RouterLinkActive, TuiButton],
+  imports: [RouterLink, RouterLinkActive, MatIconButton],
   template: `
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -42,15 +42,17 @@ interface NavItem {
           </nav>
 
           <button
-            tuiIconButton
+            matIconButton
             type="button"
-            appearance="outline-grayscale"
+            data-tone="neutral"
             class="theme-toggle"
-            [iconStart]="theme.theme() === 'dark' ? '@tui.sun' : '@tui.moon'"
             (click)="theme.toggle()"
             [title]="theme.theme() === 'dark' ? 'Light theme' : 'Dark theme'"
+            [attr.aria-label]="
+              theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+            "
           >
-            {{ theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme' }}
+            <i [class]="theme.theme() === 'dark' ? 'ti ti-sun' : 'ti ti-moon'"></i>
           </button>
         </div>
       </div>

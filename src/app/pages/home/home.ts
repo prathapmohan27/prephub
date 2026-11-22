@@ -1,8 +1,9 @@
 import { Component, computed, inject, injectAsync, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiDialogService } from '@taiga-ui/core';
-import { TUI_CONFIRM, TuiProgress, type TuiConfirmData } from '@taiga-ui/kit';
-import { firstValueFrom } from 'rxjs';
+import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { confirm } from '@shared/ui/confirm-dialog/confirm-dialog';
 import { CategoryModel, TRACKS, Track, isTrack, trackOf } from '@features/questions/question';
 import { DailyLearningService } from '@features/daily-learning/daily-learning.service';
 import { exportProgress, importProgress } from '@core/progress/progress-backup';
@@ -77,7 +78,7 @@ const TRACK_ACCENT: Record<Track, string> = {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TuiButton, TuiProgress],
+  imports: [RouterLink, MatButton, MatProgressBar],
   template: `
     <div class="home">
       <div class="home-glow"></div>
@@ -112,26 +113,17 @@ const TRACK_ACCENT: Record<Track, string> = {
             <h2 id="today-title" class="today-title">Today’s questions</h2>
             @if (todayTotal() > 0) {
               <p class="today-text">{{ todayDone() }} of {{ todayTotal() }} done</p>
-              <progress
-                tuiProgressBar
-                size="s"
-                class="bar"
+              <mat-progress-bar
+                mode="determinate"
+                class="bar progress-gradient"
                 aria-hidden="true"
-                color="var(--gradient-brand-bar)"
-                [max]="100"
                 [value]="todayPercent()"
-              ></progress>
+              ></mat-progress-bar>
             } @else {
               <p class="today-text">10 fresh questions a day keep your streak alive.</p>
             }
           </div>
-          <a
-            tuiButton
-            appearance="primary"
-            iconEnd="@tui.arrow-right"
-            routerLink="/daily"
-            class="btn-cta"
-          >
+          <a matButton="filled" routerLink="/daily" class="btn-cta">
             @if (todayTotal() === 0) {
               Start today
             } @else if (todayDone() < todayTotal()) {
@@ -139,6 +131,7 @@ const TRACK_ACCENT: Record<Track, string> = {
             } @else {
               Review
             }
+            <i matButtonIcon iconPositionEnd class="ti ti-arrow-right"></i>
           </a>
         </section>
 
@@ -162,14 +155,12 @@ const TRACK_ACCENT: Record<Track, string> = {
                 <span class="next-title">{{ step.title }}</span>
                 <span class="next-meta">{{ step.meta }}</span>
                 @if (step.started && step.kind !== 'qa') {
-                  <progress
-                    tuiProgressBar
-                    size="s"
+                  <mat-progress-bar
+                    mode="determinate"
                     class="bar"
                     aria-hidden="true"
-                    [max]="100"
                     [value]="step.percent"
-                  ></progress>
+                  ></mat-progress-bar>
                 }
                 <span class="next-go">
                   {{ step.started ? 'Continue' : 'Start' }} <i class="ti ti-arrow-right"></i>
@@ -190,14 +181,12 @@ const TRACK_ACCENT: Record<Track, string> = {
                   {{ s.label }}
                 </span>
                 <span class="stat-value"> {{ s.progress.percent }}<small>%</small> </span>
-                <progress
-                  tuiProgressBar
-                  size="s"
+                <mat-progress-bar
+                  mode="determinate"
                   class="bar"
                   aria-hidden="true"
-                  [max]="100"
                   [value]="s.progress.percent"
-                ></progress>
+                ></mat-progress-bar>
                 <span class="stat-meta"
                   >{{ s.progress.read }} / {{ s.progress.total }} {{ s.unit }}</span
                 >
@@ -216,22 +205,17 @@ const TRACK_ACCENT: Record<Track, string> = {
               Progress is saved only in this browser. Keep a backup or move it to another device.
             </span>
             <span class="backup-actions">
-              <button
-                tuiButton
-                type="button"
-                appearance="secondary-grayscale"
-                iconStart="@tui.download"
-                (click)="backup()"
-              >
+              <button matButton="tonal" data-tone="neutral" type="button" (click)="backup()">
+                <i matButtonIcon class="ti ti-download"></i>
                 Back up
               </button>
               <button
-                tuiButton
+                matButton="tonal"
+                data-tone="neutral"
                 type="button"
-                appearance="secondary-grayscale"
-                iconStart="@tui.upload"
                 (click)="restoreInput.click()"
               >
+                <i matButtonIcon class="ti ti-upload"></i>
                 Restore
               </button>
               <input
@@ -327,18 +311,15 @@ export class Home implements OnInit {
   ]);
 
   readonly backupMessage = signal('');
-  private readonly dialogs = inject(TuiDialogService);
+  private readonly dialog = inject(MatDialog);
 
   private confirmRestore(): Promise<boolean> {
-    const data: TuiConfirmData = {
+    return confirm(this.dialog, {
+      title: 'Restore progress?',
       content: 'Restoring replaces your current progress in this browser.',
       yes: 'Restore',
       no: 'Cancel',
-    };
-    return firstValueFrom(
-      this.dialogs.open<boolean>(TUI_CONFIRM, { label: 'Restore progress?', size: 's', data }),
-      { defaultValue: false },
-    );
+    });
   }
 
   backup() {

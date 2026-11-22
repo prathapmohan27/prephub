@@ -56,6 +56,11 @@
   flex-shrink: 0;
   max-width: 24ch;
 }
+.ans-toc-chip ::ng-deep .mdc-button__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .ans-loading,
 .ans-empty {
@@ -70,7 +75,7 @@
   color: var(--color-text-subtle);
 }
 
-/* Keep the chips compact at every breakpoint (Taiga sizes chips up on mobile) */
+/* Keep the chips compact at every breakpoint so they stay compact on mobile */
 .ans-toc .ans-toc-chip {
   font: 500 0.72rem var(--font-sans);
 }

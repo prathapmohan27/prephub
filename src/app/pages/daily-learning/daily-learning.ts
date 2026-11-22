@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, computed, inject, injectAsync } from '@angular/core';
-import { TuiButton, TuiLoader } from '@taiga-ui/core';
-import { TuiBadge, TuiChip, TuiProgress } from '@taiga-ui/kit';
+import { MatButton } from '@angular/material/button';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import {
   DailyLearningService,
   LearningMode,
@@ -24,7 +25,7 @@ type ViewState = 'setup' | 'session';
 
 @Component({
   selector: 'app-daily-learning',
-  imports: [Answer, RichText, TuiBadge, TuiButton, TuiChip, TuiLoader, TuiProgress],
+  imports: [Answer, RichText, MatButton, MatProgressBar, MatProgressSpinner],
   template: `
     <div class="dl-shell">
       <div class="dl-glow"></div>
@@ -176,11 +177,10 @@ type ViewState = 'setup' | 'session';
                 <div class="topic-chips">
                   @for (cat of group.cats; track cat.id) {
                     <button
-                      tuiChip
                       type="button"
-                      size="s"
-                      class="topic-chip"
-                      [appearance]="isTopicSelected(cat.id) ? 'info' : 'outline-grayscale'"
+                      class="topic-chip chip"
+                      [matButton]="isTopicSelected(cat.id) ? 'tonal' : 'outlined'"
+                      [attr.data-tone]="isTopicSelected(cat.id) ? 'info' : 'neutral'"
                       [attr.aria-pressed]="isTopicSelected(cat.id)"
                       [id]="'topic-' + cat.id"
                       (click)="toggleTopic(cat.id)"
@@ -197,28 +197,27 @@ type ViewState = 'setup' | 'session';
 
           <!-- Generate CTA -->
           <button
-            tuiButton
+            matButton="filled"
             type="button"
-            size="m"
-            appearance="primary"
-            iconStart="@tui.sparkles"
+            class="btn-m"
             id="btn-generate-session"
             [disabled]="!canGenerate()"
             (click)="generate()"
           >
+            <i matButtonIcon class="ti ti-sparkles"></i>
             Generate Today's Questions
           </button>
           @if (bankError()) {
             <p class="bank-error" role="alert">
               <i class="ti ti-wifi-off"></i> Couldn't load the question bank.
               <button
-                tuiButton
+                matButton="tonal"
+                data-tone="neutral"
                 type="button"
-                size="xs"
-                appearance="secondary-grayscale"
-                iconStart="@tui.refresh-cw"
+                class="btn-xs"
                 (click)="reload()"
               >
+                <i matButtonIcon class="ti ti-refresh"></i>
                 Reload
               </button>
             </p>
@@ -235,20 +234,20 @@ type ViewState = 'setup' | 'session';
                 <span class="session-title"
                   >Today's {{ session()!.questions.length }} Questions</span
                 >
-                <span tuiBadge appearance="info" class="session-mode-tag">
+                <span class="badge session-mode-tag" data-tone="info">
                   <i [class]="'ti ' + modeIcon()"></i>
                   {{ modeLabel() }}
                 </span>
               </div>
               <div class="session-actions">
                 <button
-                  tuiButton
+                  matButton="tonal"
+                  data-tone="neutral"
                   type="button"
-                  appearance="secondary-grayscale"
-                  iconStart="@tui.refresh-cw"
                   id="btn-restart"
                   (click)="restart()"
                 >
+                  <i matButtonIcon class="ti ti-refresh"></i>
                   Change Mode
                 </button>
               </div>
@@ -262,15 +261,12 @@ type ViewState = 'setup' | 'session';
                   >{{ completedCount() }} / {{ session()!.questions.length }}</span
                 >
               </div>
-              <progress
-                tuiProgressBar
-                size="s"
-                class="progress-track"
+              <mat-progress-bar
+                mode="determinate"
+                class="progress-track progress-gradient"
                 aria-label="Questions understood"
-                color="var(--gradient-brand-bar)"
-                [max]="100"
                 [value]="progress()"
-              ></progress>
+              />
             </div>
 
             <!-- Question cards -->
@@ -339,7 +335,13 @@ type ViewState = 'setup' | 'session';
                             <app-answer [categoryId]="q.categoryId" [questionId]="q.id ?? ''" />
                           } @loading (after 150ms; minimum 300ms) {
                             <div class="defer-loading" aria-live="polite">
-                              <tui-loader size="s" [inheritColor]="true" /> Loading answer…
+                              <mat-progress-spinner
+                                mode="indeterminate"
+                                class="inline-spinner"
+                                [diameter]="16"
+                                [strokeWidth]="2"
+                              />
+                              Loading answer…
                             </div>
                           }
                         </div>
@@ -347,23 +349,31 @@ type ViewState = 'setup' | 'session';
 
                       <div class="q-actions">
                         <button
-                          tuiButton
+                          matButton="tonal"
+                          data-tone="brand"
                           type="button"
-                          appearance="secondary"
-                          [iconStart]="revealed().has(i) ? '@tui.eye-off' : '@tui.eye'"
                           [attr.aria-expanded]="revealed().has(i)"
                           (click)="toggleReveal(i)"
                         >
+                          <i
+                            matButtonIcon
+                            [class]="'ti ' + (revealed().has(i) ? 'ti-eye-off' : 'ti-eye')"
+                          ></i>
                           {{ revealed().has(i) ? 'Hide Answer' : 'Reveal Answer' }}
                         </button>
                         <button
-                          tuiButton
+                          matButton="tonal"
                           type="button"
-                          [appearance]="session()!.completed[i] ? 'positive' : 'info'"
-                          [iconStart]="session()!.completed[i] ? '@tui.circle-check' : '@tui.brain'"
+                          [attr.data-tone]="session()!.completed[i] ? 'positive' : 'info'"
                           [id]="'btn-understood-' + i"
                           (click)="markUnderstood(i)"
                         >
+                          <i
+                            matButtonIcon
+                            [class]="
+                              'ti ' + (session()!.completed[i] ? 'ti-circle-check' : 'ti-brain')
+                            "
+                          ></i>
                           {{
                             session()!.completed[i] ? 'Mark as Pending' : 'Got it! Mark Understood'
                           }}

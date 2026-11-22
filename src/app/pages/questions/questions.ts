@@ -8,13 +8,21 @@ import {
   effect,
   inject,
   signal,
+  TemplateRef,
   viewChild,
 } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router, Scroll } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TuiButton, TuiDialog, TuiLoader } from '@taiga-ui/core';
-import { TuiBadge, TuiChip, TuiProgress } from '@taiga-ui/kit';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import {
+  MatDialog,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { Header } from './components/header/header';
 import { MockInterview } from './components/mock-interview/mock-interview';
 import { QGroup, QItem, QuestionList, questionKey } from './components/question-list/question-list';
@@ -80,12 +88,12 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
     QuestionList,
     QuestionReader,
     MockInterview,
-    TuiBadge,
-    TuiButton,
-    TuiChip,
-    TuiDialog,
-    TuiLoader,
-    TuiProgress,
+    MatButton,
+    MatDialogContent,
+    MatDialogTitle,
+    MatIconButton,
+    MatProgressBar,
+    MatProgressSpinner,
   ],
   host: {
     '(document:keydown)': 'onKeydown($event)',
@@ -122,21 +130,24 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
                   }
                 </div>
                 <button
-                  tuiIconButton
+                  matIconButton
                   type="button"
-                  size="xs"
-                  appearance="flat-grayscale"
-                  class="sidebar-toggle"
-                  [iconStart]="
-                    sidebarCollapsed() ? '@tui.panel-left-open' : '@tui.panel-left-close'
-                  "
+                  data-tone="neutral"
+                  class="sidebar-toggle btn-xs"
                   (click)="toggleSidebar()"
                   [attr.aria-expanded]="!sidebarCollapsed()"
+                  [attr.aria-label]="sidebarCollapsed() ? 'Expand topics' : 'Collapse topics'"
                   [title]="
                     sidebarCollapsed() ? 'Show topic names' : 'Collapse topics (F for focus mode)'
                   "
                 >
-                  {{ sidebarCollapsed() ? 'Expand topics' : 'Collapse topics' }}
+                  <i
+                    [class]="
+                      sidebarCollapsed()
+                        ? 'ti ti-layout-sidebar-left-expand'
+                        : 'ti ti-layout-sidebar-left-collapse'
+                    "
+                  ></i>
                 </button>
               </div>
 
@@ -154,10 +165,7 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
                   <span class="tab-text">All Topics</span>
                 </span>
                 <span
-                  tuiBadge
-                  size="s"
-                  appearance="neutral"
-                  class="cat-badge"
+                  class="badge badge-s cat-badge"
                   [title]="
                     masteredInMode() +
                     ' of ' +
@@ -168,14 +176,12 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
                   >{{ masteredInMode() }}/{{ totalDatabaseQuestions() }}</span
                 >
               </button>
-              <progress
-                tuiProgressBar
-                size="xs"
-                class="overall-progress"
+              <mat-progress-bar
+                mode="determinate"
+                class="overall-progress progress-xs"
                 aria-label="Mastered"
-                [max]="totalDatabaseQuestions() || 1"
-                [value]="masteredInMode()"
-              ></progress>
+                [value]="(masteredInMode() / (totalDatabaseQuestions() || 1)) * 100"
+              />
 
               <div class="divider-hz"></div>
 
@@ -204,10 +210,8 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
                       </span>
                       @let total = categoryTotal(cat);
                       <span
-                        tuiBadge
-                        size="s"
-                        class="cat-badge shrink-0"
-                        [appearance]="
+                        class="badge badge-s cat-badge shrink-0"
+                        [attr.data-tone]="
                           total > 0 && categoryDone(cat) === total ? 'positive' : 'neutral'
                         "
                         [class.cat-badge--empty]="total === 0"
@@ -221,16 +225,15 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
 
               <!-- Expanded desktop sidebar: collapse lives here so the track switch gets the full width -->
               <button
-                tuiButton
+                matButton
                 type="button"
-                size="xs"
-                appearance="flat-grayscale"
-                iconStart="@tui.panel-left-close"
-                class="sidebar-collapse"
+                data-tone="neutral"
+                class="sidebar-collapse btn-xs"
                 (click)="toggleSidebar()"
                 [attr.aria-expanded]="true"
                 title="Collapse topics (F)"
               >
+                <i matButtonIcon class="ti ti-layout-sidebar-left-collapse"></i>
                 Collapse topics
                 <kbd>F</kbd>
               </button>
@@ -266,7 +269,13 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
                 />
               } @loading (after 150ms; minimum 300ms) {
                 <div class="defer-loading" aria-live="polite">
-                  <tui-loader size="s" [inheritColor]="true" /> Loading Mock Me…
+                  <mat-progress-spinner
+                    mode="indeterminate"
+                    class="inline-spinner"
+                    [diameter]="16"
+                    [strokeWidth]="2"
+                  />
+                  Loading Mock Me…
                 </div>
               }
             }
@@ -279,26 +288,24 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
                 </span>
                 @for (f of appliedFilters(); track f.kind) {
                   <button
-                    tuiChip
+                    matButton="tonal"
                     type="button"
-                    size="xs"
-                    appearance="accent"
-                    iconEnd="@tui.x"
-                    class="filter-bar-chip"
+                    data-tone="info"
+                    class="filter-bar-chip chip btn-xs"
                     (click)="clearFilter(f.kind)"
                     [attr.aria-label]="'Remove filter: ' + f.label"
                     [title]="'Remove filter: ' + f.label"
                   >
                     {{ f.label }}
+                    <i matButtonIcon iconPositionEnd class="ti ti-x"></i>
                   </button>
                 }
                 @if (appliedFilters().length > 1) {
                   <button
-                    tuiButton
+                    matButton
                     type="button"
-                    size="xs"
-                    appearance="flat-grayscale"
-                    class="filter-bar-clear"
+                    data-tone="neutral"
+                    class="filter-bar-clear btn-xs"
                     (click)="clearAllFilters()"
                   >
                     Clear all
@@ -370,22 +377,22 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
         </div>
       </div>
 
-      <ng-template
-        [tuiDialogOptions]="{ label: 'Keyboard shortcuts', size: 's' }"
-        [(tuiDialog)]="shortcutsOpen"
-      >
-        <dl class="kbd-list">
-          @for (s of shortcuts; track s.label) {
-            <div class="kbd-row">
-              <dt>
-                @for (k of s.keys; track k) {
-                  <kbd>{{ k }}</kbd>
-                }
-              </dt>
-              <dd>{{ s.label }}</dd>
-            </div>
-          }
-        </dl>
+      <ng-template #shortcutsTpl>
+        <h2 mat-dialog-title>Keyboard shortcuts</h2>
+        <mat-dialog-content>
+          <dl class="kbd-list">
+            @for (s of shortcuts; track s.label) {
+              <div class="kbd-row">
+                <dt>
+                  @for (k of s.keys; track k) {
+                    <kbd>{{ k }}</kbd>
+                  }
+                </dt>
+                <dd>{{ s.label }}</dd>
+              </div>
+            }
+          </dl>
+        </mat-dialog-content>
       </ng-template>
     </div>
   `,
@@ -428,6 +435,9 @@ export class Questions implements OnInit {
   /** The selection was restored from the last visit and not yet opened. */
   resumed = signal(false);
   shortcutsOpen = signal(false);
+  private readonly dialog = inject(MatDialog);
+  private readonly shortcutsTpl = viewChild.required<TemplateRef<unknown>>('shortcutsTpl');
+  private shortcutsRef?: MatDialogRef<unknown>;
   /** Layout density, remembered across visits: topics as an icon rail, stats as one line. */
   sidebarCollapsed = signal(readFlag('prep_sidebar_collapsed', false));
 
@@ -468,6 +478,24 @@ export class Questions implements OnInit {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
+    // Shortcuts dialog follows shortcutsOpen; closing it any way (Esc, backdrop) resets the flag
+    effect(() => {
+      const open = this.shortcutsOpen();
+      if (open && !this.shortcutsRef) {
+        const ref = this.dialog.open(this.shortcutsTpl(), {
+          width: '400px',
+          maxWidth: 'calc(100vw - 32px)',
+        });
+        this.shortcutsRef = ref;
+        ref.afterClosed().subscribe(() => {
+          this.shortcutsRef = undefined;
+          this.shortcutsOpen.set(false);
+        });
+      } else if (!open && this.shortcutsRef) {
+        this.shortcutsRef.close();
+      }
+    });
+
     // Keep ?topic=&q= in the URL so a question can be shared or survive a refresh
     effect(() => {
       const topic = this.selectedCategory()?.id;
@@ -845,7 +873,7 @@ export class Questions implements OnInit {
   }
 
   openShortcuts() {
-    // TuiDialog moves focus into the dialog and restores it on close
+    // MatDialog moves focus into the dialog and restores it on close
     this.shortcutsOpen.set(true);
   }
 

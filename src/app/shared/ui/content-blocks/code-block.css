@@ -26,7 +26,7 @@
 }
 
 .cb-copy {
-  color: var(--color-text-subtle);
+  --mat-button-text-label-text-color: var(--color-text-subtle);
 }
 .cb-pre {
   margin: 0;

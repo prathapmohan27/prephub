@@ -12,13 +12,14 @@ const CALLOUT_ICONS: Record<CalloutVariant, string> = {
   important: 'ti-flame',
 };
 
-import { TuiButton } from '@taiga-ui/core';
-import { TuiBadge, TuiProgress } from '@taiga-ui/kit';
-import { difficultyAppearance } from '@shared/utils/difficulty';
+import { MatButton } from '@angular/material/button';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { difficultyTone } from '@shared/utils/difficulty';
 
 @Component({
   selector: 'app-system-design',
-  imports: [RouterLink, FlowDiagram, TuiBadge, TuiButton, TuiProgress],
+  imports: [RouterLink, FlowDiagram, MatButton, MatProgressBar, MatProgressSpinner],
   template: `
     <div class="sd-shell">
       <div class="sd-glow"></div>
@@ -89,16 +90,14 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
 
                   <div class="sys-tags">
                     @for (tag of sys.tags.slice(0, 4); track tag) {
-                      <span tuiBadge size="s" appearance="neutral" class="sys-tag">{{ tag }}</span>
+                      <span class="badge badge-s sys-tag">{{ tag }}</span>
                     }
                   </div>
 
                   <div class="sys-footer">
                     <span
-                      tuiBadge
-                      size="m"
-                      class="sys-difficulty"
-                      [appearance]="difficultyAppearance(sys.difficulty)"
+                      class="badge sys-difficulty"
+                      [attr.data-tone]="difficultyTone(sys.difficulty)"
                       >{{ sys.difficulty }}</span
                     >
 
@@ -110,11 +109,12 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                     <!-- Progress ring -->
                     <div class="sys-progress-ring" aria-hidden="true">
                       <span class="sys-progress-label">{{ systemProgressPct(sys.id) }}%</span>
-                      <tui-progress-circle
-                        size="s"
-                        [color]="sys.color"
-                        [max]="100"
+                      <mat-progress-spinner
+                        mode="determinate"
+                        [diameter]="32"
+                        [strokeWidth]="3"
                         [value]="systemProgressPct(sys.id)"
+                        [style.--mat-progress-spinner-active-indicator-color]="sys.color"
                       />
                     </div>
                   </div>
@@ -131,13 +131,12 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
             <div class="detail-header">
               <div class="detail-breadcrumb">
                 <a
-                  tuiButton
-                  size="xs"
-                  appearance="flat-grayscale"
-                  iconStart="@tui.chevron-left"
+                  matButton
+                  data-tone="neutral"
                   routerLink="/system-design"
-                  class="btn-breadcrumb-back"
+                  class="btn-xs btn-breadcrumb-back"
                 >
+                  <i matButtonIcon class="ti ti-chevron-left"></i>
                   All Systems
                 </a>
                 <i class="ti ti-slash" style="font-size:9px"></i>
@@ -148,10 +147,8 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
 
               <div class="detail-meta">
                 <span
-                  tuiBadge
-                  size="m"
-                  class="sys-difficulty"
-                  [appearance]="difficultyAppearance(activeSystem()!.difficulty)"
+                  class="badge sys-difficulty"
+                  [attr.data-tone]="difficultyTone(activeSystem()!.difficulty)"
                   >{{ activeSystem()!.difficulty }}</span
                 >
 
@@ -197,14 +194,12 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                     <span class="sidebar-sys-title">Sections</span>
                   </div>
 
-                  <progress
-                    tuiProgressBar
-                    size="xs"
-                    class="sidebar-progress-bar"
+                  <mat-progress-bar
+                    mode="determinate"
+                    class="progress-xs sidebar-progress-bar"
                     aria-label="Sections read"
-                    [max]="100"
                     [value]="systemProgress().percent"
-                  ></progress>
+                  ></mat-progress-bar>
 
                   <nav id="lesson-sections" class="section-nav-list" aria-label="Sections">
                     @for (sec of activeSystem()!.sections; track sec.id; let i = $index) {
@@ -233,14 +228,14 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
 
                 <!-- Mark all read -->
                 <button
-                  tuiButton
+                  matButton="tonal"
+                  data-tone="neutral"
                   type="button"
-                  appearance="secondary-grayscale"
-                  iconStart="@tui.check-check"
                   class="btn-mark-all"
                   id="btn-mark-all-read"
                   (click)="markAllRead()"
                 >
+                  <i matButtonIcon class="ti ti-checks"></i>
                   Mark All Read
                 </button>
               </aside>
@@ -263,16 +258,19 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
 
                       <div class="section-actions">
                         <button
-                          tuiButton
+                          matButton="tonal"
                           type="button"
-                          [appearance]="isSectionRead(sec.id) ? 'positive' : 'secondary-grayscale'"
-                          [iconStart]="
-                            isSectionRead(sec.id) ? '@tui.circle-check' : '@tui.book-open'
-                          "
+                          [attr.data-tone]="isSectionRead(sec.id) ? 'positive' : 'neutral'"
                           [attr.aria-pressed]="isSectionRead(sec.id)"
                           [id]="'btn-toggle-' + sec.id"
                           (click)="toggleRead(sec.id)"
                         >
+                          <i
+                            matButtonIcon
+                            [class]="
+                              'ti ' + (isSectionRead(sec.id) ? 'ti-circle-check' : 'ti-book')
+                            "
+                          ></i>
                           {{ isSectionRead(sec.id) ? 'Marked as Read' : 'Mark as Read' }}
                         </button>
                       </div>
@@ -354,14 +352,14 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                     <!-- Prev / Next navigation -->
                     <div class="section-nav-row">
                       <button
-                        tuiButton
+                        matButton="tonal"
+                        data-tone="neutral"
                         type="button"
-                        appearance="secondary-grayscale"
-                        iconStart="@tui.chevron-left"
                         [disabled]="activeSectionIdx() === 0"
                         (click)="prevSection()"
                         id="btn-prev-section"
                       >
+                        <i matButtonIcon class="ti ti-chevron-left"></i>
                         Previous
                       </button>
 
@@ -370,15 +368,15 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
                       </span>
 
                       <button
-                        tuiButton
+                        matButton="tonal"
+                        data-tone="neutral"
                         type="button"
-                        appearance="secondary-grayscale"
-                        iconEnd="@tui.chevron-right"
                         [disabled]="activeSectionIdx() === activeSystem()!.sections.length - 1"
                         (click)="nextSection()"
                         id="btn-next-section"
                       >
                         Next
+                        <i matButtonIcon iconPositionEnd class="ti ti-chevron-right"></i>
                       </button>
                     </div>
                   </div>
@@ -393,7 +391,7 @@ import { difficultyAppearance } from '@shared/utils/difficulty';
   styleUrl: './system-design.css',
 })
 export class SystemDesign {
-  protected readonly difficultyAppearance = difficultyAppearance;
+  protected readonly difficultyTone = difficultyTone;
 
   protected sdService = inject(SystemDesignService);
 

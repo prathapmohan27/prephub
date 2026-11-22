@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { TuiButton } from '@taiga-ui/core';
-import { TuiBadge } from '@taiga-ui/kit';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { Highlight } from '@shared/pipes/highlight';
 import { Answer } from '@features/questions/components/answer/answer';
 import { QItem } from '../question-list/question-list';
@@ -11,18 +10,18 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
 @Component({
   selector: 'app-question-reader',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Highlight, Answer, TuiBadge, TuiButton],
+  imports: [Highlight, Answer, MatButton, MatIconButton],
   template: `
     <article class="glass-panel reader" [style.--reader-accent]="item().cat.color">
       <div class="reader-top">
         <button
-          tuiButton
+          matButton="tonal"
+          data-tone="neutral"
           type="button"
-          appearance="secondary-grayscale"
-          iconStart="@tui.arrow-left"
           class="reader-back"
           (click)="back.emit()"
         >
+          <i matButtonIcon class="ti ti-arrow-left"></i>
           Questions
         </button>
         <span
@@ -35,21 +34,17 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
         </span>
         @if (senior()) {
           <span
-            tuiBadge
-            appearance="info"
-            class="reader-level"
+            class="badge reader-level"
+            data-tone="info"
             title="Internals, trade-offs, design or production scenario"
             >Senior</span
           >
         }
         <button
-          tuiButton
+          matButton="outlined"
+          data-tone="neutral"
           type="button"
-          size="xs"
-          appearance="outline-grayscale"
-          class="reader-practice"
-          [iconStart]="practice() ? '@tui.eye-off' : '@tui.eye'"
-          [tuiAppearanceMode]="practice() ? 'checked' : null"
+          class="reader-practice btn-xs"
           [attr.aria-pressed]="practice()"
           (click)="togglePractice.emit()"
           [title]="
@@ -58,6 +53,7 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
               : 'Practice mode: hide answers until you reveal them (P)'
           "
         >
+          <i matButtonIcon [class]="'ti ' + (practice() ? 'ti-eye-off' : 'ti-eye')"></i>
           <span class="reader-practice-label">Practice</span>
         </button>
         <span class="reader-pos">{{ position() }} / {{ total() }}</span>
@@ -68,16 +64,16 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
           <span [innerHTML]="item().q | highlight: ''"></span>
         </h2>
         <button
-          tuiIconButton
+          matIconButton
           type="button"
           class="reader-star"
-          [appearance]="starred() ? 'warning' : 'outline-grayscale'"
-          [iconStart]="starred() ? '@tui.star-filled' : '@tui.star'"
+          [attr.data-tone]="starred() ? 'warning' : 'neutral'"
           (click)="toggleStarred.emit()"
           [title]="starred() ? 'Remove star (S)' : 'Star question (S)'"
+          [attr.aria-label]="starred() ? 'Remove star' : 'Star question'"
           [attr.aria-pressed]="starred()"
         >
-          {{ starred() ? 'Remove star' : 'Star question' }}
+          <i [class]="'ti ' + (starred() ? 'ti-star-filled' : 'ti-star')"></i>
         </button>
       </div>
 
@@ -90,13 +86,8 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
               Say your quick answer, then the details you would add. Reveal the model answer to
               compare.
             </p>
-            <button
-              tuiButton
-              type="button"
-              appearance="primary"
-              iconStart="@tui.eye"
-              (click)="reveal.emit()"
-            >
+            <button matButton="filled" type="button" (click)="reveal.emit()">
+              <i matButtonIcon class="ti ti-eye"></i>
               Reveal answer <kbd>Space</kbd>
             </button>
           </div>
@@ -106,44 +97,33 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
       </div>
 
       <div class="reader-links">
-        <button
-          tuiButton
-          type="button"
-          appearance="secondary-grayscale"
-          [iconStart]="copied() ? '@tui.check' : '@tui.copy'"
-          (click)="copyQuestion()"
-        >
+        <button matButton="tonal" data-tone="neutral" type="button" (click)="copyQuestion()">
+          <i matButtonIcon [class]="'ti ' + (copied() ? 'ti-check' : 'ti-copy')"></i>
           {{ copied() ? 'Copied!' : 'Copy question' }}
         </button>
-        <a
-          tuiButton
-          appearance="secondary-grayscale"
-          iconStart="@tui.external-link"
-          target="_blank"
-          rel="noopener"
-          [href]="docsLink()"
-        >
+        <a matButton="tonal" data-tone="neutral" target="_blank" rel="noopener" [href]="docsLink()">
+          <i matButtonIcon class="ti ti-external-link"></i>
           {{ track().docsLabel }}
         </a>
         <a
-          tuiButton
-          appearance="secondary-grayscale"
-          iconStart="@tui.search"
+          matButton="tonal"
+          data-tone="neutral"
           target="_blank"
           rel="noopener"
           [href]="googleLink()"
         >
+          <i matButtonIcon class="ti ti-search"></i>
           Google
         </a>
         <button
-          tuiButton
+          matButton="tonal"
+          data-tone="neutral"
           type="button"
-          appearance="secondary-grayscale"
-          iconStart="@tui.keyboard"
           class="reader-shortcuts"
           (click)="showShortcuts.emit()"
           title="Keyboard shortcuts (?)"
         >
+          <i matButtonIcon class="ti ti-keyboard"></i>
           Shortcuts <kbd>?</kbd>
         </button>
       </div>
@@ -151,14 +131,14 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
       <!-- Sticky footer: move through questions without scrolling back up -->
       <div class="reader-nav">
         <button
-          tuiButton
+          matButton="tonal"
+          data-tone="neutral"
           type="button"
-          appearance="secondary-grayscale"
-          iconStart="@tui.chevron-left"
           [disabled]="position() <= 1"
           (click)="prev.emit()"
           title="Previous question (K or ←)"
         >
+          <i matButtonIcon class="ti ti-chevron-left"></i>
           <span class="reader-nav-label">Prev</span>
           <kbd>K</kbd>
         </button>
@@ -166,9 +146,9 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
         <div class="reader-rate" role="group" aria-label="How well did you know it?">
           @for (r of ratings; track r.value) {
             <button
-              tuiButton
+              [matButton]="rating() === r.value ? 'tonal' : 'outlined'"
               type="button"
-              [appearance]="rating() === r.value ? rateAppearance[r.value] : 'outline-grayscale'"
+              [attr.data-tone]="rating() === r.value ? rateTone[r.value] : 'neutral'"
               [attr.aria-pressed]="rating() === r.value"
               [title]="r.label + ' (' + r.key + ')' + rateHint[r.value]"
               (click)="rate.emit(r.value)"
@@ -181,16 +161,16 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
         </div>
 
         <button
-          tuiButton
+          matButton="tonal"
+          data-tone="neutral"
           type="button"
-          appearance="secondary-grayscale"
-          iconEnd="@tui.chevron-right"
           [disabled]="position() >= total()"
           (click)="next.emit()"
           title="Next question (J or →)"
         >
           <kbd>J</kbd>
           <span class="reader-nav-label">Next</span>
+          <i matButtonIcon iconPositionEnd class="ti ti-chevron-right"></i>
         </button>
       </div>
     </article>
@@ -223,8 +203,8 @@ export class QuestionReader {
     shaky: ': comes back sooner in Mock Me',
     blanked: ': un-marks it and brings it back first',
   };
-  /** Taiga status appearance for the selected rating (same colours as Mock Me). */
-  protected readonly rateAppearance: Record<ReviewRating, string> = {
+  /** Button tone for the selected rating (same colours as Mock Me). */
+  protected readonly rateTone: Record<ReviewRating, string> = {
     nailed: 'positive',
     shaky: 'warning',
     blanked: 'negative',

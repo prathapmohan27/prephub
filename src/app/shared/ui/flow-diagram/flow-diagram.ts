@@ -7,7 +7,8 @@ import {
   viewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { TuiButton, TuiLoader } from '@taiga-ui/core';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 type Mermaid = typeof import('mermaid').default;
 
@@ -87,9 +88,8 @@ function withClasses(code: string): string {
 @Component({
   selector: 'app-flow-diagram',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TuiButton, TuiLoader],
-  // Diagrams stay dark in both themes, so Taiga components inside use the dark palette too
-  host: { tuiTheme: 'dark' },
+  imports: [MatButton, MatIconButton, MatProgressSpinner],
+  // Stays dark in both themes: styles.css gives this host the dark tokens and color-scheme
   template: `
     <figure class="fd">
       <figcaption class="fd-head">
@@ -101,15 +101,14 @@ function withClasses(code: string): string {
         </div>
         @if (state() === 'ready') {
           <button
-            tuiButton
+            matButton="tonal"
             type="button"
-            size="xs"
-            appearance="secondary-grayscale"
-            iconStart="@tui.maximize-2"
-            class="fd-btn"
+            data-tone="neutral"
+            class="fd-btn btn-xs"
             (click)="openFullscreen()"
             aria-label="Expand diagram"
           >
+            <i matButtonIcon class="ti ti-maximize"></i>
             <span class="fd-btn-label">Expand</span>
           </button>
         }
@@ -118,7 +117,13 @@ function withClasses(code: string): string {
       <div class="fd-canvas" [class.fd-canvas--loading]="state() === 'loading'">
         @if (state() === 'loading') {
           <div class="fd-skeleton">
-            <tui-loader size="s" [inheritColor]="true" /> Drawing diagram…
+            <mat-progress-spinner
+              mode="indeterminate"
+              class="inline-spinner"
+              [diameter]="16"
+              [strokeWidth]="2"
+            />
+            Drawing diagram…
           </div>
         }
         @if (state() === 'error') {
@@ -138,14 +143,14 @@ function withClasses(code: string): string {
       <div class="fd-dialog-head">
         <span class="fd-title">{{ title() || 'Diagram' }}</span>
         <button
-          tuiIconButton
+          matIconButton
           type="button"
-          size="xs"
-          appearance="secondary-grayscale"
-          iconStart="@tui.x"
+          data-tone="neutral"
+          class="btn-xs"
+          aria-label="Close"
           (click)="dialog.close()"
         >
-          Close
+          <i class="ti ti-x"></i>
         </button>
       </div>
       <div #dialogHost class="fd-dialog-body"></div>

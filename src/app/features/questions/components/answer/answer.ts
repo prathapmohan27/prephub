@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import type { ContentBlock } from '@shared/models/content-model';
 import { AnswerService } from '../../answer.service';
-import { TuiButton, TuiLoader } from '@taiga-ui/core';
-import { TuiChip } from '@taiga-ui/kit';
+import { MatButton } from '@angular/material/button';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ContentBlocks } from '@shared/ui/content-blocks/content-blocks';
 import { RichText } from '@shared/ui/content-blocks/rich-text';
 
@@ -24,25 +24,31 @@ const KEY_SECTIONS: Record<string, string> = {
 @Component({
   selector: 'app-answer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ContentBlocks, RichText, TuiButton, TuiChip, TuiLoader],
+  imports: [ContentBlocks, RichText, MatButton, MatProgressSpinner],
   template: `
     @let ready = cached();
     @if (ready === undefined && answer.isLoading()) {
       <div class="ans-loading" aria-live="polite">
-        <tui-loader size="s" [inheritColor]="true" /> Loading answer…
+        <mat-progress-spinner
+          mode="indeterminate"
+          class="inline-spinner"
+          [diameter]="16"
+          [strokeWidth]="2"
+        />
+        Loading answer…
       </div>
     } @else if (ready === undefined && answer.error()) {
       <div class="ans-empty">
         <i class="ti ti-wifi-off"></i>
         <span>Couldn't load the answer.</span>
         <button
-          tuiButton
+          matButton="tonal"
           type="button"
-          size="xs"
-          appearance="secondary-grayscale"
-          iconStart="@tui.refresh-cw"
+          data-tone="neutral"
+          class="btn-xs"
           (click)="answer.reload()"
         >
+          <i matButtonIcon class="ti ti-refresh"></i>
           Try again
         </button>
       </div>
@@ -62,11 +68,10 @@ const KEY_SECTIONS: Record<string, string> = {
             <nav class="ans-toc" aria-label="Sections in this answer">
               @for (sec of sections; track sec.index) {
                 <button
-                  tuiChip
                   type="button"
-                  size="xs"
-                  class="ans-toc-chip"
-                  [appearance]="sec.key ? 'info' : 'outline-grayscale'"
+                  class="ans-toc-chip chip btn-xs"
+                  [matButton]="sec.key ? 'tonal' : 'outlined'"
+                  [attr.data-tone]="sec.key ? 'info' : 'neutral'"
                   [title]="sec.label"
                   (click)="jumpTo(sec.index)"
                 >

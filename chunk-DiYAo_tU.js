@@ -1,0 +1,1 @@
+var i={Beginner:`positive`,Foundational:`info`,Intermediate:`warning`,Advanced:`negative`};function t(n){return i[n]??`neutral`}export{t};

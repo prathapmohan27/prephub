@@ -219,6 +219,13 @@ html[data-theme='light'] {
 .mat-mdc-icon-button .ti {
   font-size: var(--mat-icon-button-icon-size, 18px);
 }
+/* Material spaces only its own icon elements (.mat-icon); give Tabler icons the same gap */
+.mat-mdc-button-base > .ti[matButtonIcon]:not([iconPositionEnd]) {
+  margin-inline-end: 6px;
+}
+.mat-mdc-button-base > .ti[matButtonIcon][iconPositionEnd] {
+  margin-inline-start: 6px;
+}
 .mat-mdc-icon-button {
   display: inline-flex;
   align-items: center;

@@ -15,485 +15,155 @@
   pointer-events: none;
 }
 
-.page-wrapper {
+/* ----------------------------------------
+   Drawer layout: the answer is centred on the page; the question browser
+   (topics, filters, list) opens over it on demand.
+---------------------------------------- */
+.q-container {
   position: relative;
   z-index: 1;
+  /* Let the page scroll as before (sticky reader footer, scroll restoration) */
+  overflow: visible;
+  background: transparent;
+  --mat-sidenav-content-background-color: transparent;
+  --mat-sidenav-scrim-color: rgb(0 0 0 / 0.45);
+}
+
+.q-content {
+  overflow: visible;
   max-width: var(--page-max);
   margin: 0 auto;
   padding: 24px 24px 32px;
 }
 
-/* Angular / Node.js switch, at the top of the topics sidebar */
-.mode-pill {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  background: rgb(var(--n-950) / 0.6);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  padding: 3px;
-  gap: 3px;
-}
-
-.btn-mode-tab {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 8px;
-  background: transparent;
-  color: var(--color-text-subtle);
-  border-radius: var(--radius-md);
-  border: none;
-  cursor: pointer;
-  font: 700 0.75rem var(--font-display);
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.btn-mode-tab .ti {
-  font-size: 15px;
-}
-
-.btn-mode-tab--active.btn-mode-tab--foundations .ti {
-  color: var(--t-amber-400);
-}
-
-.btn-mode-tab--active.btn-mode-tab--angular .ti {
-  color: var(--color-angular-text);
-}
-
-.btn-mode-tab--active.btn-mode-tab--nodejs .ti {
-  color: var(--color-node-text);
-}
-
-/* Expanded desktop sidebar: a full-width switch with every track named and equal-width
-   tabs. The icon rail (collapsed) and the chip row on narrow screens keep icons only. */
-@media (min-width: 1101px) {
-  .sidebar:not(.sidebar--collapsed) .sidebar-toggle {
-    display: none;
-  }
-
-  .sidebar:not(.sidebar--collapsed) .btn-mode-tab {
-    flex: 1 1 0;
-    min-width: 0;
-    gap: 5px;
-    padding: 7px 2px;
-    font-size: 0.7rem;
-    font-weight: 600;
-  }
-
-  .sidebar:not(.sidebar--collapsed) .btn-mode-tab .ti {
-    display: none;
-  }
-
-  /* The selected track gets a dot in its colour */
-  .sidebar:not(.sidebar--collapsed) .btn-mode-tab--active::before {
-    content: '';
-    flex-shrink: 0;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .sidebar:not(.sidebar--collapsed) .btn-mode-tab--active.btn-mode-tab--foundations::before {
-    background: var(--t-amber-400);
-  }
-
-  .sidebar:not(.sidebar--collapsed) .btn-mode-tab--active.btn-mode-tab--angular::before {
-    background: var(--color-angular-text);
-  }
-
-  .sidebar:not(.sidebar--collapsed) .btn-mode-tab--active.btn-mode-tab--nodejs::before {
-    background: var(--color-node-text);
-  }
-}
-
-/* "Collapse topics" link at the foot of the expanded desktop sidebar */
-.sidebar-collapse {
-  display: none;
-}
-
-@media (min-width: 1101px) {
-  .sidebar:not(.sidebar--collapsed) .sidebar-collapse {
-    flex-shrink: 0;
-    display: flex;
-    margin-top: 8px;
-    border-top: 1px solid var(--color-border);
-    border-radius: 0;
-  }
-
-  .sidebar-collapse kbd {
-    margin-left: auto;
-    padding: 0 5px;
-    border-radius: 4px;
-    border: 1px solid var(--color-border-strong);
-    font: 0.62rem var(--font-mono);
-    color: var(--color-text-subtle);
-  }
-}
-
-.btn-mode-tab:hover {
-  color: var(--color-text-secondary);
-}
-
-.btn-mode-tab--active {
-  /* Neutral selected state; only the icon carries the track colour */
-  background: var(--color-surface-2);
-  color: var(--color-text-primary);
-  box-shadow: 0 0 0 1px var(--color-border-strong);
-}
-
-.grid-sidebar-main {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-}
-
-.sidebar {
-  width: 264px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  position: sticky;
-  top: calc(var(--nav-h) + 20px);
-}
-
-.sidebar-panel {
-  border-radius: var(--radius-2xl);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sidebar {
-  transition: width 0.2s ease;
-}
-
-.sidebar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.overall-progress {
-  margin: 2px 10px 0;
-  width: auto;
-  color: var(--color-success);
-}
-
-/* Section label inside the topic list */
-.sidebar-group {
-  margin: 12px 10px 4px;
-  font: 700 0.62rem var(--font-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-faint);
-}
-
-.sidebar-group:first-child {
-  margin-top: 2px;
-}
-
-/* No questions at the selected level */
-.cat-badge--empty {
-  opacity: 0.45;
-}
-
-.sidebar-toggle {
-  flex-shrink: 0;
-}
-
-/* Desktop: the sidebar is exactly as tall as the sticky question list beside it,
-   and its topic list fills the rest of the panel */
-@media (min-width: 1101px) {
-  .sidebar-panel {
-    max-height: calc(100vh - var(--nav-h) - 40px);
-  }
-
-  .sidebar-list {
-    flex: 1;
-    min-height: 0;
-    max-height: none;
-  }
-}
-
-/* Collapsed: a narrow icon rail (desktop only — below 1100px topics are a chip row) */
-@media (min-width: 1101px) {
-  .sidebar--collapsed {
-    width: 60px;
-  }
-
-  .sidebar--collapsed .sidebar-panel {
-    padding: 10px 8px;
-    align-items: center;
-  }
-
-  .sidebar--collapsed .sidebar-head {
-    flex-direction: column-reverse;
-    justify-content: center;
-  }
-
-  .sidebar--collapsed .mode-pill {
-    flex: none;
-    flex-direction: column;
-  }
-
-  .sidebar--collapsed .btn-mode-tab {
-    width: 34px;
-    height: 34px;
-    padding: 0;
-  }
-
-  .sidebar--collapsed .sidebar-group-text {
-    display: none;
-  }
-
-  /* Sections become thin separators on the icon rail */
-  .sidebar--collapsed .sidebar-group {
-    width: 24px;
-    height: 1px;
-    margin: 8px auto;
-    background: var(--color-border-strong);
-  }
-
-  .sidebar--collapsed .sidebar-group:first-child {
-    display: none;
-  }
-
-  .sidebar--collapsed .mode-label,
-  .sidebar--collapsed .tab-text,
-  .sidebar--collapsed .cat-badge,
-  .sidebar--collapsed .overall-progress {
-    display: none;
-  }
-
-  .sidebar--collapsed .btn-tab {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .sidebar--collapsed .btn-tab > span {
-    flex: none;
-    justify-content: center;
-  }
-
-  .sidebar--collapsed .icon-box {
-    width: 28px;
-    height: 28px;
-    font-size: 15px;
-  }
-
-  .sidebar--collapsed .sidebar-list {
-    align-items: center;
-    scrollbar-width: none;
-  }
-}
-
-.divider-hz {
-  height: 1px;
-  background: rgb(var(--n-700) / 0.35);
-  margin: 6px 0;
-}
-
-.sidebar-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: calc(100vh - 260px);
-  overflow-y: auto;
-  padding-right: 2px;
-}
-
-.btn-tab {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 10px;
-  border-radius: var(--radius-md);
-  border: none;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-  text-align: left;
-  font: 600 0.75rem var(--font-sans);
-  color: var(--color-text-muted);
-  background: transparent;
-}
-
-.btn-tab--active {
-  background: rgb(var(--n-700) / 0.6);
-  color: var(--color-text-primary);
-}
-
-.icon-box {
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.icon-box-default {
-  background: rgb(var(--n-700) / 0.5);
-  color: var(--color-text-muted);
-}
-
-.main-content {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* ----------------------------------------
-   Split view: question list | answer reader
----------------------------------------- */
-.split {
+/* Answer on the left, the question panel always at hand on the right */
+.q-split {
   display: grid;
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 24px;
   align-items: start;
 }
 
-/* The list scrolls on its own so the reader can stay long */
-.split-list {
+.q-main {
+  min-width: 0;
+}
+
+.reader-shell {
+  display: block;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.empty-state-panel.reader-shell {
+  display: flex;
+}
+
+/* Sticky beside the reader; the list scrolls on its own */
+.q-panel {
   position: sticky;
   top: calc(var(--nav-h) + 20px);
   max-height: calc(100vh - var(--nav-h) - 40px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.q-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.q-topic-btn {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.q-topic-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.q-count {
+  flex-shrink: 0;
+  font: 600 0.72rem var(--font-mono);
+  color: var(--color-text-subtle);
+}
+
+.q-list {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--radius-2xl);
   scrollbar-width: thin;
 }
 
-.split-reader {
-  min-width: 0;
-}
-
-/* Medium screens: topics become a horizontal chip row above the content */
-@media (max-width: 1100px) {
-  .grid-sidebar-main {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .sidebar {
-    width: 100%;
-    position: static;
-  }
-
-  .sidebar-panel {
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    padding: 6px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-
-  .sidebar-head {
-    flex-shrink: 0;
-    margin: 0 4px 0 0;
-  }
-
-  .sidebar-group,
-  .sidebar-toggle,
-  .mode-label,
-  .overall-progress,
-  .divider-hz {
-    display: none;
-  }
-
-  .btn-mode-tab {
-    width: 34px;
-    height: 30px;
-    padding: 0;
-  }
-
-  .sidebar-list {
-    flex-direction: row;
-    max-height: none;
-    overflow: visible;
-    padding-right: 0;
-  }
-
-  .btn-tab {
-    width: auto;
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-}
-
-/* Resume prompt — only needed when the list hides the reader (phones) */
-.resume-chip {
-  display: none;
-  width: 100%;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-angular-ring);
-  background: linear-gradient(135deg, var(--color-angular-glow), rgb(var(--n-900) / 0.8));
-  color: var(--color-text-primary);
-  text-align: left;
-  cursor: pointer;
-  font-family: var(--font-sans);
-}
-
-.resume-chip > .ti {
-  flex-shrink: 0;
-  font-size: 16px;
-  color: var(--color-angular-text);
-}
-
-.resume-text {
-  flex: 1;
-  min-width: 0;
+.q-empty {
+  margin: 24px 8px;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.resume-label {
-  font-size: 0.65rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
   color: var(--color-text-muted);
 }
 
-.resume-q {
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* Topics drawer */
+.q-drawer {
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  border-right: 1px solid var(--color-border-strong);
+  --mat-sidenav-container-background-color: var(--color-surface-1);
+  --mat-sidenav-container-text-color: var(--color-text-primary);
+  --mat-sidenav-container-shape: 0 var(--radius-2xl) var(--radius-2xl) 0;
 }
 
-.resume-chip--node {
-  border-color: var(--color-node-ring);
-  background: linear-gradient(135deg, var(--color-node-glow), rgb(var(--n-900) / 0.8));
+.drawer-layout {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  box-sizing: border-box;
 }
 
-.resume-chip--node > .ti {
-  color: var(--color-node-text);
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.drawer-title {
+  margin: 0;
+  font: 700 1rem var(--font-display);
+}
+
+/* Medium screens: the question panel moves above the answer, with a shorter list */
+@media (max-width: 1100px) {
+  .q-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .q-panel {
+    order: -1;
+    position: static;
+    max-height: none;
+  }
+
+  .q-list {
+    flex: none;
+    max-height: 42vh;
+  }
+}
+
+@media (max-width: 760px) {
+  .q-content {
+    padding: 16px 12px 24px;
+  }
 }
 
 /* ----------------------------------------
@@ -538,42 +208,6 @@
 }
 
 /* Small screens: one pane at a time — list, or reader with a back button */
-@media (max-width: 760px) {
-  .page-wrapper {
-    padding: 20px 16px;
-  }
-
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .split-list {
-    position: static;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .resume-chip {
-    display: flex;
-  }
-
-  .split:not(.split--reading) .split-reader,
-  .split--reading .split-list {
-    display: none;
-  }
-}
-
-/* Long topic names wrap to two lines instead of being cut off */
-.tab-text--wrap {
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  line-height: 1.3;
-  white-space: normal;
-}
 
 /* Filter bar: appears only when a non-default filter is on */
 .filter-bar {

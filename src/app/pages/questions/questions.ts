@@ -12,27 +12,29 @@ import {
   viewChild,
 } from '@angular/core';
 import { Location } from '@angular/common';
-import { ActivatedRoute, Router, Scroll } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import {
   MatDialog,
   MatDialogContent,
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
-import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { Header } from './components/header/header';
 import { MockInterview } from './components/mock-interview/mock-interview';
 import { QGroup, QItem, QuestionList, questionKey } from './components/question-list/question-list';
 import { QuestionReader } from './components/question-reader/question-reader';
+import { SidebarGroup, TopicSidebar } from './components/topic-sidebar/topic-sidebar';
 import {
   CategoryModel,
   QuestionModel,
   Level,
   TOPIC_GROUPS,
-  TRACKS,
   Track,
   isTrack,
   levelOf,
@@ -79,7 +81,6 @@ function readLevel(): 'all' | Level {
 const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' : '0');
 
 /** Below this width the list and reader share one pane (see questions.css). */
-const SINGLE_PANE_QUERY = '(max-width: 760px)';
 
 @Component({
   selector: 'app-questions',
@@ -88,264 +89,95 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
     QuestionList,
     QuestionReader,
     MockInterview,
+    TopicSidebar,
     MatButton,
+    MatIconButton,
+    MatSidenav,
+    MatSidenavContainer,
+    MatSidenavContent,
     MatDialogContent,
     MatDialogTitle,
-    MatIconButton,
-    MatProgressBar,
     MatProgressSpinner,
   ],
   host: {
     '(document:keydown)': 'onKeydown($event)',
-    '(window:popstate)': 'onPopState()',
   },
   template: `
     <div class="page-shell">
       <div class="radial-glow radial-glow-overlay"></div>
 
-      <div class="page-wrapper">
-        <!-- Two-column layout -->
-        <div class="grid-sidebar-main">
-          <!-- LEFT SIDEBAR -->
-          <aside class="sidebar" [class.sidebar--collapsed]="sidebarCollapsed()">
-            <div class="glass-panel sidebar-panel">
-              <div class="sidebar-head">
-                <div class="mode-pill" role="group" aria-label="Interview track">
-                  @for (t of tracks; track t.id) {
-                    <button
-                      type="button"
-                      (click)="switchMode(t.id)"
-                      class="btn-mode-tab"
-                      [class]="'btn-mode-tab btn-mode-tab--' + t.id"
-                      [class.btn-mode-tab--active]="mode() === t.id"
-                      [attr.aria-pressed]="mode() === t.id"
-                      [title]="
-                        t.id === 'foundations'
-                          ? 'Foundations: JavaScript, TypeScript & the web'
-                          : t.label
-                      "
-                    >
-                      <i [class]="'ti ' + t.icon"></i><span class="mode-label">{{ t.label }}</span>
-                    </button>
-                  }
-                </div>
-                <button
-                  matIconButton
-                  type="button"
-                  data-tone="neutral"
-                  class="sidebar-toggle btn-xs"
-                  (click)="toggleSidebar()"
-                  [attr.aria-expanded]="!sidebarCollapsed()"
-                  [attr.aria-label]="sidebarCollapsed() ? 'Expand topics' : 'Collapse topics'"
-                  [title]="
-                    sidebarCollapsed() ? 'Show topic names' : 'Collapse topics (F for focus mode)'
-                  "
-                >
-                  <i
-                    [class]="
-                      sidebarCollapsed()
-                        ? 'ti ti-layout-sidebar-left-expand'
-                        : 'ti ti-layout-sidebar-left-collapse'
-                    "
-                  ></i>
-                </button>
-              </div>
-
-              <!-- All Topics -->
+      <mat-sidenav-container class="q-container" [hasBackdrop]="true">
+        <!-- Topics: open over the page on demand -->
+        <mat-sidenav
+          class="q-drawer"
+          mode="over"
+          aria-label="Topics"
+          [fixedInViewport]="true"
+          [fixedTopGap]="navHeight"
+          [fixedBottomGap]="drawerBottomGap()"
+          [(opened)]="drawerOpen"
+        >
+          <div class="drawer-layout">
+            <div class="drawer-head">
+              <h2 class="drawer-title">Topics</h2>
               <button
-                (click)="selectCategory(null)"
-                class="btn-tab"
-                [class.btn-tab--active]="selectedCategory() === null"
-                title="All Topics"
-              >
-                <span class="flex-row-center gap-2">
-                  <span class="icon-box icon-box-default">
-                    <i class="ti ti-apps"></i>
-                  </span>
-                  <span class="tab-text">All Topics</span>
-                </span>
-                <span
-                  class="badge badge-s cat-badge"
-                  [title]="
-                    masteredInMode() +
-                    ' of ' +
-                    totalDatabaseQuestions() +
-                    levelSuffix() +
-                    ' mastered'
-                  "
-                  >{{ masteredInMode() }}/{{ totalDatabaseQuestions() }}</span
-                >
-              </button>
-              <mat-progress-bar
-                mode="determinate"
-                class="overall-progress progress-xs"
-                aria-label="Mastered"
-                [value]="(masteredInMode() / (totalDatabaseQuestions() || 1)) * 100"
-              />
-
-              <div class="divider-hz"></div>
-
-              <!-- Category list, in sections -->
-              <div class="sidebar-list">
-                @for (group of sidebarGroups(); track group.title) {
-                  <p class="sidebar-group" [title]="group.title">
-                    <span class="sidebar-group-text">{{ group.title }}</span>
-                  </p>
-                  @for (cat of group.cats; track cat.id) {
-                    <button
-                      (click)="selectCategory(cat)"
-                      class="btn-tab"
-                      [class.btn-tab--active]="selectedCategory()?.id === cat.id"
-                      [title]="cat.title"
-                    >
-                      <span class="flex-row-center overflow-hidden-nowrap gap-2 flex-1 min-w-0">
-                        <span
-                          class="icon-box"
-                          [style.color]="cat.color"
-                          [style.background]="cat.color + '18'"
-                        >
-                          <i [class]="'ti ' + cat.icon"></i>
-                        </span>
-                        <span class="tab-text tab-text--wrap">{{ cat.title }}</span>
-                      </span>
-                      @let total = categoryTotal(cat);
-                      <span
-                        class="badge badge-s cat-badge shrink-0"
-                        [attr.data-tone]="
-                          total > 0 && categoryDone(cat) === total ? 'positive' : 'neutral'
-                        "
-                        [class.cat-badge--empty]="total === 0"
-                        [title]="categoryDone(cat) + ' of ' + total + levelSuffix() + ' mastered'"
-                        >{{ categoryDone(cat) }}/{{ total }}</span
-                      >
-                    </button>
-                  }
-                }
-              </div>
-
-              <!-- Expanded desktop sidebar: collapse lives here so the track switch gets the full width -->
-              <button
-                matButton
+                matIconButton
                 type="button"
                 data-tone="neutral"
-                class="sidebar-collapse btn-xs"
-                (click)="toggleSidebar()"
-                [attr.aria-expanded]="true"
-                title="Collapse topics (F)"
+                aria-label="Close topics"
+                title="Close (Esc)"
+                (click)="drawerOpen.set(false)"
               >
-                <i matButtonIcon class="ti ti-layout-sidebar-left-collapse"></i>
-                Collapse topics
-                <kbd>F</kbd>
+                <i class="ti ti-x"></i>
               </button>
             </div>
-          </aside>
-
-          <!-- RIGHT MAIN PANEL -->
-          <main class="main-content">
-            <app-header
-              [activeFilter]="activeFilter()"
-              [counts]="filterCounts()"
-              [level]="levelFilter()"
-              [query]="searchFilter()"
-              (levelChange)="setLevel($event)"
-              (searchChange)="onSearch($event)"
-              (filterChange)="onFilterChange($event)"
-              (randomChallenge)="mockOpen.set(true)"
+            <app-topic-sidebar
+              [mode]="mode()"
+              [selectedId]="selectedCategory()?.id ?? null"
+              [groups]="sidebarTopics()"
+              [mastered]="masteredInMode()"
+              [total]="totalDatabaseQuestions()"
+              [levelSuffix]="levelSuffix()"
+              (modeChange)="switchMode($event)"
+              (categorySelect)="pickTopic($event)"
             />
+          </div>
+        </mat-sidenav>
 
-            <!-- Mock Me -->
-            @if (mockOpen()) {
-              <!-- Mock Me is its own chunk, fetched the first time it's opened -->
-              @defer (on immediate) {
-                <app-mock-interview
-                  #mockCard
-                  [prepared]="preparedSet()"
-                  [starred]="starredSet()"
-                  [mode]="mode()"
-                  [topics]="modeCategories()"
-                  (preparedChange)="setPrepared($event.id, $event.prepared)"
-                  (starQuestions)="starAll($event)"
-                  (closed)="closeMock()"
+        <mat-sidenav-content class="q-content">
+          <!-- Mock Me -->
+          @if (mockOpen()) {
+            <!-- Mock Me is its own chunk, fetched the first time it's opened -->
+            @defer (on immediate) {
+              <app-mock-interview
+                #mockCard
+                [prepared]="preparedSet()"
+                [starred]="starredSet()"
+                [mode]="mode()"
+                [topics]="modeCategories()"
+                (preparedChange)="setPrepared($event.id, $event.prepared)"
+                (starQuestions)="starAll($event)"
+                (closed)="closeMock()"
+              />
+            } @loading (after 150ms; minimum 300ms) {
+              <div class="defer-loading" aria-live="polite">
+                <mat-progress-spinner
+                  mode="indeterminate"
+                  class="inline-spinner"
+                  [diameter]="16"
+                  [strokeWidth]="2"
                 />
-              } @loading (after 150ms; minimum 300ms) {
-                <div class="defer-loading" aria-live="polite">
-                  <mat-progress-spinner
-                    mode="indeterminate"
-                    class="inline-spinner"
-                    [diameter]="16"
-                    [strokeWidth]="2"
-                  />
-                  Loading Mock Me…
-                </div>
-              }
-            }
-
-            <!-- Which filters are on, with a way to remove each one -->
-            @if (appliedFilters().length) {
-              <div class="filter-bar" role="status">
-                <span class="filter-bar-count">
-                  Showing <strong>{{ items().length }}</strong> of {{ scopeTotal() }}
-                </span>
-                @for (f of appliedFilters(); track f.kind) {
-                  <button
-                    matButton="tonal"
-                    type="button"
-                    data-tone="info"
-                    class="filter-bar-chip chip btn-xs"
-                    (click)="clearFilter(f.kind)"
-                    [attr.aria-label]="'Remove filter: ' + f.label"
-                    [title]="'Remove filter: ' + f.label"
-                  >
-                    {{ f.label }}
-                    <i matButtonIcon iconPositionEnd class="ti ti-x"></i>
-                  </button>
-                }
-                @if (appliedFilters().length > 1) {
-                  <button
-                    matButton
-                    type="button"
-                    data-tone="neutral"
-                    class="filter-bar-clear btn-xs"
-                    (click)="clearAllFilters()"
-                  >
-                    Clear all
-                  </button>
-                }
+                Loading Mock Me…
               </div>
             }
+          }
 
-            <!-- Question list + answer reader -->
-            @if (active(); as item) {
-              <!-- Phones only: the list hides the reader, so offer a way back in -->
-              @if (resumed() && !readerOpen()) {
-                <button
-                  type="button"
-                  class="resume-chip"
-                  [class.resume-chip--node]="mode() === 'nodejs'"
-                  (click)="select(item)"
-                >
-                  <i class="ti ti-player-play"></i>
-                  <span class="resume-text">
-                    <span class="resume-label">Continue where you left off</span>
-                    <span class="resume-q">{{ item.q }}</span>
-                  </span>
-                  <i class="ti ti-chevron-right"></i>
-                </button>
-              }
-              <div class="split" [class.split--reading]="readerOpen()">
-                <app-question-list
-                  class="split-list"
-                  [groups]="groups()"
-                  [activeKey]="item.key"
-                  [searchFilter]="searchFilter()"
-                  [preparedSet]="preparedSet()"
-                  [starredSet]="starredSet()"
-                  [showLevel]="levelFilter() === 'all'"
-                  (selected)="select($event)"
-                  (togglePrepared)="togglePrepared($event)"
-                />
+          <div class="q-split">
+            <!-- Answer reader -->
+            <div class="q-main">
+              @if (active(); as item) {
                 <app-question-reader
-                  class="split-reader"
+                  class="reader-shell"
                   [item]="item"
                   [position]="activeIndex() + 1"
                   [total]="items().length"
@@ -359,23 +191,111 @@ const SINGLE_PANE_QUERY = '(max-width: 760px)';
                   (togglePractice)="togglePractice()"
                   (prev)="go(-1)"
                   (next)="go(1)"
-                  (back)="closeReader()"
+                  (openTopics)="drawerOpen.set(true)"
                   (toggleStarred)="toggleActiveStarred()"
                   (showShortcuts)="openShortcuts()"
                 />
-              </div>
-            } @else {
-              <div class="glass-panel empty-state-panel">
-                <div class="empty-state-icon">
-                  <i class="ti ti-search-off"></i>
+              } @else {
+                <div class="glass-panel empty-state-panel reader-shell">
+                  <div class="empty-state-icon">
+                    <i class="ti ti-search-off"></i>
+                  </div>
+                  <p class="empty-headline">No questions match your current filters</p>
+                  <p class="empty-sub">
+                    Remove a filter in the question panel, or pick another topic.
+                  </p>
+                  <button matButton="filled" type="button" (click)="drawerOpen.set(true)">
+                    <i matButtonIcon class="ti ti-layout-sidebar-left-expand"></i>
+                    Choose a topic
+                  </button>
                 </div>
-                <p class="empty-headline">No questions match your current filters</p>
-                <p class="empty-sub">Remove a filter above, or pick another topic.</p>
+              }
+            </div>
+
+            <!-- Questions: search, filters, Mock Me and the list, always at hand -->
+            <section class="q-panel" aria-label="Questions">
+              <div class="q-panel-head">
+                <button
+                  matButton="tonal"
+                  type="button"
+                  data-tone="neutral"
+                  class="q-topic-btn"
+                  title="Choose a topic (F)"
+                  (click)="drawerOpen.set(true)"
+                >
+                  <i matButtonIcon class="ti ti-layout-sidebar-left-expand"></i>
+                  <span class="q-topic-name">{{ selectedCategory()?.title ?? 'All topics' }}</span>
+                </button>
+                <span class="q-count">{{ items().length }} questions</span>
               </div>
-            }
-          </main>
-        </div>
-      </div>
+
+              <app-header
+                [activeFilter]="activeFilter()"
+                [counts]="filterCounts()"
+                [level]="levelFilter()"
+                [query]="searchFilter()"
+                (levelChange)="setLevel($event)"
+                (searchChange)="onSearch($event)"
+                (filterChange)="onFilterChange($event)"
+                (randomChallenge)="startMock()"
+              />
+
+              <!-- Which filters are on, with a way to remove each one -->
+              @if (appliedFilters().length) {
+                <div class="filter-bar" role="status">
+                  <span class="filter-bar-count">
+                    Showing <strong>{{ items().length }}</strong> of {{ scopeTotal() }}
+                  </span>
+                  @for (f of appliedFilters(); track f.kind) {
+                    <button
+                      matButton="tonal"
+                      type="button"
+                      data-tone="info"
+                      class="filter-bar-chip chip btn-xs"
+                      (click)="clearFilter(f.kind)"
+                      [attr.aria-label]="'Remove filter: ' + f.label"
+                      [title]="'Remove filter: ' + f.label"
+                    >
+                      {{ f.label }}
+                      <i matButtonIcon iconPositionEnd class="ti ti-x"></i>
+                    </button>
+                  }
+                  @if (appliedFilters().length > 1) {
+                    <button
+                      matButton
+                      type="button"
+                      data-tone="neutral"
+                      class="filter-bar-clear btn-xs"
+                      (click)="clearAllFilters()"
+                    >
+                      Clear all
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (items().length) {
+                <app-question-list
+                  class="q-list"
+                  [groups]="groups()"
+                  [activeKey]="active()?.key ?? null"
+                  [searchFilter]="searchFilter()"
+                  [preparedSet]="preparedSet()"
+                  [starredSet]="starredSet()"
+                  [showLevel]="levelFilter() === 'all'"
+                  (selected)="select($event)"
+                  (togglePrepared)="togglePrepared($event)"
+                />
+              } @else {
+                <p class="q-empty">
+                  <i class="ti ti-search-off"></i>
+                  No questions match. Remove a filter or pick another topic.
+                </p>
+              }
+            </section>
+          </div>
+        </mat-sidenav-content>
+      </mat-sidenav-container>
 
       <ng-template #shortcutsTpl>
         <h2 mat-dialog-title>Keyboard shortcuts</h2>
@@ -408,7 +328,6 @@ export class Questions implements OnInit {
   activeFilter = signal<string>('all');
   selectedCategory = signal<CategoryModel | null>(null);
   mode = signal<AppMode>('angular');
-  readonly tracks = TRACKS;
   /** Core = fundamentals; Senior = internals, trade-offs, design and production scenarios. */
   levelFilter = signal<'all' | Level>(readLevel());
 
@@ -428,25 +347,22 @@ export class Questions implements OnInit {
   selectedKey = signal<string | null>(null);
   /** Last selected position, used when the selected question drops out of the filtered list. */
   private anchorIndex = signal(0);
-  /** Single-pane (mobile) layout: show the reader instead of the list. */
-  readerOpen = signal(false);
+  /** Topics drawer: closed by default, opened on demand. */
+  drawerOpen = signal(false);
+  /** The drawer sits below the fixed nav bar, and above the mobile tab bar on phones. */
+  protected readonly navHeight = cssPx('--nav-h', 60);
+  private readonly phone = toSignal(
+    inject(BreakpointObserver)
+      .observe('(max-width: 640px)')
+      .pipe(map((r) => r.matches)),
+    { initialValue: false },
+  );
+  protected readonly drawerBottomGap = computed(() => (this.phone() ? cssPx('--tabbar-h', 60) : 0));
   private urlReady = signal(false);
-  private urlSync = signal(0);
-  /** The selection was restored from the last visit and not yet opened. */
-  resumed = signal(false);
   shortcutsOpen = signal(false);
   private readonly dialog = inject(MatDialog);
   private readonly shortcutsTpl = viewChild.required<TemplateRef<unknown>>('shortcutsTpl');
   private shortcutsRef?: MatDialogRef<unknown>;
-  /** Layout density, remembered across visits: topics as an icon rail, stats as one line. */
-  sidebarCollapsed = signal(readFlag('prep_sidebar_collapsed', false));
-
-  /** True while a history entry we pushed for the mobile reader is on top of the stack. */
-  private readerHistoryEntry = false;
-  /** Page scroll of the list when the mobile reader opened, restored on close. */
-  private listScrollY = 0;
-  /** Waiting for the router to finish its own handling of a Back that closed the reader. */
-  private pendingPop = false;
 
   readonly shortcuts = [
     { keys: ['J', '→'], label: 'Next question' },
@@ -455,10 +371,10 @@ export class Questions implements OnInit {
     { keys: ['M'], label: 'Mark as mastered / unprepared' },
     { keys: ['S'], label: 'Star / unstar' },
     { keys: ['/'], label: 'Search questions' },
-    { keys: ['F'], label: 'Focus mode (collapse topics)' },
+    { keys: ['F'], label: 'Open / close topics' },
     { keys: ['P'], label: 'Practice mode: hide answers until revealed' },
     { keys: ['Space'], label: 'Practice mode: reveal the answer' },
-    { keys: ['Esc'], label: 'Close / back to list' },
+    { keys: ['Esc'], label: 'Close topics' },
     { keys: ['?'], label: 'Show this help' },
     { keys: ['Enter'], label: 'Mock Me: start session' },
     { keys: ['Space'], label: 'Mock Me: reveal / hide answer' },
@@ -500,22 +416,12 @@ export class Questions implements OnInit {
     effect(() => {
       const topic = this.selectedCategory()?.id;
       const q = this.selectedKey() ? this.active()?.id : undefined;
-      this.urlSync(); // re-run after Back pops to an entry holding an older URL
       if (!this.urlReady()) return;
       const tree = this.router.createUrlTree(['/questions'], { queryParams: { topic, q } });
       // Keep the router's history state (navigationId) so its scroll restoration still works
       this.location.replaceState(this.router.serializeUrl(tree), '', this.location.getState());
     });
 
-    // The router scrolls after its own popstate handling; restore our position after it
-    this.router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
-      if (e instanceof Scroll && this.pendingPop) {
-        this.pendingPop = false;
-        setTimeout(() => this.finishPop());
-      }
-    });
-
-    effect(() => writeFlag('prep_sidebar_collapsed', this.sidebarCollapsed()));
     effect(() => writeFlag('prep_practice', this.practice()));
 
     // Remember the last opened question per mode, to resume on the next visit
@@ -565,6 +471,18 @@ export class Questions implements OnInit {
     const placed = new Set(groups.flatMap((g) => g.cats.map((c) => c.id)));
     const rest = this.modeCategories().filter((c) => !placed.has(c.id));
     return rest.length ? [...groups, { title: 'More', cats: rest }] : groups;
+  });
+
+  /** Sidebar sections with each topic's mastered / total count at the selected level. */
+  sidebarTopics = computed<SidebarGroup[]>(() => {
+    const prepared = this.preparedSet();
+    return this.sidebarGroups().map((g) => ({
+      title: g.title,
+      topics: g.cats.map((cat) => {
+        const qs = this.atLevel(cat);
+        return { cat, total: qs.length, done: qs.filter((q) => prepared.has(q.id)).length };
+      }),
+    }));
   });
 
   visibleCategories = computed(() => {
@@ -649,15 +567,6 @@ export class Questions implements OnInit {
       unprepared: scope.length - done,
     };
   });
-
-  categoryTotal(cat: CategoryModel): number {
-    return this.atLevel(cat).length;
-  }
-
-  categoryDone(cat: CategoryModel): number {
-    const prepared = this.preparedSet();
-    return this.atLevel(cat).filter((q) => prepared.has(q.id)).length;
-  }
 
   /**
    * The rating shown in the reader, kept consistent with the mastered flag: mastered shows
@@ -749,7 +658,6 @@ export class Questions implements OnInit {
     if (topic) this.selectedCategory.set(topic);
     if (q && qCat) {
       this.selectedKey.set(questionKey(qCat.id, q));
-      this.readerOpen.set(true);
     } else if (rawQ) {
       // Links shared before ids existed carry the question text
       this.openLegacyLink(rawQ);
@@ -767,7 +675,6 @@ export class Questions implements OnInit {
     if (!found) return;
     this.mode.set(trackOf(found.cat.id));
     this.selectedKey.set(questionKey(found.cat.id, found.question.id));
-    this.readerOpen.set(true);
     afterNextRender(() => this.revealActive(false), { injector: this.injector });
   }
 
@@ -788,7 +695,6 @@ export class Questions implements OnInit {
         : null;
     this.selectedCategory.set(topic ?? null);
     this.selectedKey.set(questionKey(cat.id, q));
-    this.resumed.set(true);
   }
 
   switchMode(m: AppMode) {
@@ -818,58 +724,25 @@ export class Questions implements OnInit {
   private resetSelection() {
     this.selectedKey.set(null);
     this.anchorIndex.set(0);
-    this.resumed.set(false);
-    this.closeReader();
   }
 
+  /** Picking a question brings its answer into view. */
   select(item: QItem) {
     this.selectedKey.set(item.key);
     this.anchorIndex.set(this.items().indexOf(item));
-    this.resumed.set(false);
-    this.openReader();
     afterNextRender(() => this.revealActive(), { injector: this.injector });
   }
 
-  /**
-   * On phones the reader replaces the list, so it gets its own history entry:
-   * the browser/phone Back button then returns to the list instead of leaving the page.
-   */
-  private openReader() {
-    if (!this.readerOpen() && window.matchMedia(SINGLE_PANE_QUERY).matches) {
-      this.listScrollY = window.scrollY;
-      history.pushState(history.state, '', location.href);
-      this.readerHistoryEntry = true;
-    }
-    this.readerOpen.set(true);
+  /** Mock Me covers the page; the drawer gets out of its way. */
+  startMock() {
+    this.drawerOpen.set(false);
+    this.mockOpen.set(true);
   }
 
-  closeReader() {
-    if (this.readerHistoryEntry) {
-      history.back(); // onPopState finishes closing
-      return;
-    }
-    this.readerOpen.set(false);
-  }
-
-  onPopState() {
-    if (!this.readerHistoryEntry) return;
-    this.readerHistoryEntry = false;
-    this.readerOpen.set(false);
-    this.pendingPop = true;
-    // The router may also handle this Back (resetting scroll and URL); if it doesn't, stop waiting
-    setTimeout(() => (this.pendingPop = false), 1000);
-    afterNextRender(() => this.finishPop(), { injector: this.injector });
-  }
-
-  /** Puts the list back where it was and re-syncs the URL to the current question. */
-  private finishPop() {
-    window.scrollTo({ top: this.listScrollY });
-    this.urlSync.update((n) => n + 1);
-  }
-
-  /** Focus mode: collapse topics and stats together, or bring both back. */
-  toggleSidebar() {
-    this.sidebarCollapsed.update((v) => !v);
+  /** Picking a topic in the drawer closes it; its questions show in the panel. */
+  pickTopic(cat: CategoryModel | null) {
+    this.selectCategory(cat);
+    this.drawerOpen.set(false);
   }
 
   openShortcuts() {
@@ -937,7 +810,7 @@ export class Questions implements OnInit {
       return;
     }
     if (e.key === 'f') {
-      this.toggleSidebar();
+      this.drawerOpen.update((v) => !v);
       e.preventDefault();
       return;
     }
@@ -978,8 +851,8 @@ export class Questions implements OnInit {
         this.toggleActiveStarred();
         break;
       case 'Escape':
-        if (!this.readerOpen()) return;
-        this.closeReader();
+        if (!this.drawerOpen()) return;
+        this.drawerOpen.set(false);
         break;
       default:
         return;
@@ -990,29 +863,23 @@ export class Questions implements OnInit {
   /** Keeps the active row visible in the list and brings the reader's top into view. */
   private revealActive(scrollPage = true) {
     const root = this.host.nativeElement;
-    const reader = root.querySelector<HTMLElement>('.split-reader');
-    if (!reader) return;
-    const navOffset =
-      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) + 16 || 76;
 
-    if (window.matchMedia(SINGLE_PANE_QUERY).matches) {
-      if (!scrollPage) return;
-      window.scrollTo({ top: window.scrollY + reader.getBoundingClientRect().top - navOffset });
-      return;
-    }
-
+    // Keep the current question visible in the panel's list (its own scroller, never the page)
     const row = root.querySelector<HTMLElement>('.ql-row--active');
-    const list = root.querySelector<HTMLElement>('.split-list');
+    const list = root.querySelector<HTMLElement>('.q-list');
     if (row && list) {
-      // Scroll only the list's own scroller, never the page
       const r = row.getBoundingClientRect();
       const l = list.getBoundingClientRect();
       if (r.top < l.top + 44) list.scrollTop -= l.top + 44 - r.top;
       else if (r.bottom > l.bottom) list.scrollTop += r.bottom - l.bottom + 8;
     }
 
+    // Bring the top of the answer into view when it's above the viewport
+    const reader = root.querySelector<HTMLElement>('.reader-shell');
+    if (!scrollPage || !reader) return;
     const top = reader.getBoundingClientRect().top;
-    if (scrollPage && top < navOffset) window.scrollTo({ top: window.scrollY + top - navOffset });
+    const offset = this.navHeight + 16;
+    if (top < offset) window.scrollTo({ top: window.scrollY + top - offset });
   }
 
   private loadState() {
@@ -1058,4 +925,10 @@ export class Questions implements OnInit {
     this.starredSet.set(updated);
     writeJson('prep_starred', [...updated]);
   }
+}
+
+/** A pixel length from a CSS custom property on :root (e.g. --nav-h: 60px). */
+function cssPx(name: string, fallback: number): number {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return Number.isFinite(v) ? v : fallback;
 }

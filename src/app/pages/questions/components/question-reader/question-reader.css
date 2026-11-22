@@ -17,7 +17,7 @@
 }
 
 .reader-back {
-  display: none;
+  flex-shrink: 0;
 }
 
 .reader-cat {
@@ -165,13 +165,8 @@ kbd {
   color: var(--color-text-subtle);
 }
 
-/* Single-pane mode: the reader replaces the list and gets a back button */
+/* Phones: a tighter reader */
 @media (max-width: 760px) {
-  .reader-back {
-    display: inline-flex;
-    flex-shrink: 0;
-  }
-
   .reader-pos,
   .reader-shortcuts {
     display: none;

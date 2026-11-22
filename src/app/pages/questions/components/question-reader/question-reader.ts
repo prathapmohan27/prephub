@@ -19,10 +19,11 @@ import { RATINGS, ReviewRating } from '@features/questions/reviews';
           data-tone="neutral"
           type="button"
           class="reader-back"
-          (click)="back.emit()"
+          (click)="openTopics.emit()"
+          title="Choose a topic (F)"
         >
-          <i matButtonIcon class="ti ti-arrow-left"></i>
-          Questions
+          <i matButtonIcon class="ti ti-layout-sidebar-left-expand"></i>
+          Topics
         </button>
         <span
           class="reader-cat"
@@ -191,7 +192,8 @@ export class QuestionReader {
 
   readonly prev = output<void>();
   readonly next = output<void>();
-  readonly back = output<void>();
+  /** Opens the topics drawer. */
+  readonly openTopics = output<void>();
   readonly toggleStarred = output<void>();
   readonly showShortcuts = output<void>();
   readonly reveal = output<void>();

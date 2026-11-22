@@ -744,6 +744,24 @@ details[open] .topic-chevron {
   background: rgb(var(--c-indigo) / 0.18);
 }
 
+.study-link--external {
+  background: rgb(var(--c-violet) / 0.1);
+  border-color: rgb(var(--c-violet) / 0.3);
+  color: var(--t-violet-300);
+}
+.study-link--external:hover {
+  background: rgb(var(--c-violet) / 0.18);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .topic-empty {
   font-size: 0.8rem;
   color: var(--color-text-faint);

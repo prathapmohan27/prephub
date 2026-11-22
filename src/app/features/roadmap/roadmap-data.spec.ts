@@ -63,6 +63,19 @@ describe('roadmap data', () => {
     for (const phase of ROADMAP_PHASES) expect(phase.exercise.lookFor.length).toBeGreaterThan(0);
   });
 
+  it('gives every external reference an https URL and a label unique within its topic', () => {
+    for (const topic of topics) {
+      const refs = topic.references ?? [];
+      for (const r of refs) {
+        expect(new URL(r.href).protocol, `${topic.id} → ${r.href}`).toBe('https:');
+      }
+      const labels = refs.map((r) => r.label);
+      expect(new Set(labels).size, `${topic.id} has duplicate reference labels`).toBe(
+        labels.length,
+      );
+    }
+  });
+
   it('links only to lessons and question topics that exist', () => {
     const known: Record<string, Set<string>> = {
       '/core-concepts': new Set(CORE_CONCEPTS.map((c) => c.id)),

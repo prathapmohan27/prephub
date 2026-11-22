@@ -216,8 +216,15 @@ html[data-theme='light'] {
   font-size: 1.15em;
   line-height: 1;
 }
+/* A fixed square box, so the glyph is centred geometrically rather than on the text baseline */
 .mat-mdc-icon-button .ti {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mat-icon-button-icon-size, 18px);
+  height: var(--mat-icon-button-icon-size, 18px);
   font-size: var(--mat-icon-button-icon-size, 18px);
+  line-height: 1;
 }
 /* Material spaces only its own icon elements (.mat-icon); give Tabler icons the same gap */
 .mat-mdc-button-base > .ti[matButtonIcon]:not([iconPositionEnd]) {
@@ -226,10 +233,15 @@ html[data-theme='light'] {
 .mat-mdc-button-base > .ti[matButtonIcon][iconPositionEnd] {
   margin-inline-start: 6px;
 }
-.mat-mdc-icon-button {
+/* Centre with flex instead of Material's padding, which assumes no border: a bordered button
+   (e.g. the theme toggle) would otherwise squeeze the icon and push it off-centre.
+   Doubled class: Material injects its own `.mat-mdc-icon-button { display: inline-block }` at
+   runtime, after this stylesheet, so a single class loses the tie and the centring never applies. */
+.mat-mdc-icon-button.mat-mdc-button-base {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
 }
 
 /* ---- Tones: colour a button by meaning (any variant) ---- */

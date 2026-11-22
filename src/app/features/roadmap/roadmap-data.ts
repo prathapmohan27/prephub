@@ -13,6 +13,12 @@ export interface StudyLink {
   query?: Record<string, string>;
 }
 
+/** A link outside PrepHub (System Design Primer, papers, official docs). Opens in a new tab. */
+export interface ExternalRef {
+  label: string;
+  href: string;
+}
+
 export interface RoadmapTopic {
   id: string;
   title: string;
@@ -29,6 +35,8 @@ export interface RoadmapTopic {
   dependsOn: string[];
   /** Matching PrepHub lessons. */
   study?: StudyLink[];
+  /** Further reading outside PrepHub. */
+  references?: ExternalRef[];
 }
 
 export interface RoadmapPhase {
@@ -74,6 +82,16 @@ const practice = (label: string, topic: string): StudyLink => ({
   link: ['/questions'],
   query: { topic },
 });
+const ref = (label: string, href: string): ExternalRef => ({ label, href });
+
+const PRIMER = 'https://github.com/donnemartin/system-design-primer';
+const primer = (label: string, anchor: string) =>
+  ref(`System Design Primer: ${label}`, `${PRIMER}#${anchor}`);
+const primerSolution = (label: string, folder: string) =>
+  ref(
+    `System Design Primer solution: ${label}`,
+    `${PRIMER}/blob/master/solutions/system_design/${folder}/README.md`,
+  );
 
 /** Checklist shown between Phase 4 and Phase 5. */
 export const SYSTEM_DESIGN_GATE: string[] = [
@@ -125,12 +143,14 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Sequential vs random I/O',
           'Why serialization and payload size matter at scale',
           'Memory limits of a Node.js process (heap size, garbage collection pauses)',
+          'The classic "latency numbers every programmer should know" table predates NVMe SSDs and faster networks: use it for orders of magnitude, not exact values',
         ],
         howDeep:
           'Know the orders of magnitude (nanoseconds, microseconds, milliseconds), not exact numbers. Enough to explain why Redis answers in under a millisecond and a cross-region call takes about 100 ms.',
         example:
           'A product page makes 12 sequential calls from Node.js to PostgreSQL, each about 2 ms, plus one cross-region call to a payment API at 120 ms. The cross-region call dominates, so caching it or moving it off the critical path matters more than tuning SQL.',
         dependsOn: ['processes-threads'],
+        references: [primer('Latency numbers', 'latency-numbers-every-programmer-should-know')],
       },
       {
         id: 'data-structures-systems',
@@ -143,6 +163,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'LSM trees, at a high level (Cassandra, DynamoDB, RocksDB)',
           'Heaps and sorted sets (leaderboards, schedulers, top-K)',
           'Tries (autocomplete) and Bloom filters (cheap "definitely not present" checks)',
+          'Probabilistic counting: HyperLogLog (unique visitors) and Count-Min sketch (approximate top-K and heavy hitters)',
           'Big-O for reads and writes on each of these',
         ],
         howDeep:
@@ -373,12 +394,14 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'What a reverse proxy does: TLS termination, routing, compression, buffering, caching',
           'Nginx in front of Node.js',
           'X-Forwarded-For and X-Forwarded-Proto, and which proxy headers to trust',
+          'Load balancer vs reverse proxy: a load balancer spreads traffic across many servers; a reverse proxy is still useful in front of a single server, and one product (Nginx, ALB) often does both',
         ],
         howDeep:
           'Light to medium. Know what sits between the browser and your Node.js process and what each layer changes.',
         example:
           'A NestJS app behind an ALB sees every request coming from the load balancer’s IP address, so per-IP rate limiting blocks all users at once. Enable trust proxy and read the client IP from X-Forwarded-For.',
         dependsOn: ['http'],
+        references: [primer('Load balancer vs reverse proxy', 'load-balancer-vs-reverse-proxy')],
       },
       {
         id: 'request-lifecycle',
@@ -409,11 +432,13 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'ETag, Last-Modified and 304 Not Modified',
           'CDN edge caching, cache keys and invalidation',
           'Gzip vs Brotli',
+          'Pull CDNs (fetch from the origin on first request) vs push CDNs (you upload content ahead of time), and when each fits',
         ],
         howDeep: 'Medium. Set correct cache headers for a single-page app and for an API.',
         example:
           'Angular builds produce hashed file names, so main.abc123.js can be cached for a year with immutable, while index.html uses no-cache so users get new releases. Serve both from S3 through CloudFront.',
         dependsOn: ['request-lifecycle'],
+        references: [primer('Content delivery network', 'content-delivery-network')],
       },
       {
         id: 'realtime-communication',
@@ -719,6 +744,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A Node.js query built with string concatenation is open to SQL injection; use parameterized queries ($1) with pg or an ORM. In MongoDB, passing req.body.email directly lets { "$ne": null } bypass a login check, so validate input with class-validator.',
         dependsOn: ['cookies-cors'],
         study: [practice('Security questions', 'nodejs-security')],
+        references: [ref('OWASP Top 10', 'https://owasp.org/www-project-top-ten/')],
       },
     ],
     exercise: {
@@ -867,6 +893,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Eventual consistency',
           'Read-your-writes and monotonic reads',
           'Causal consistency (advanced)',
+          'Weak consistency: best effort, reads may never see a write (VoIP, live video, multiplayer game state)',
           'Picking the weakest model a feature can tolerate',
         ],
         howDeep:
@@ -874,6 +901,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A bank balance in PostgreSQL must be strongly consistent. A product view counter can be updated in Redis and written to the database every minute. Users accept a stale count; they do not accept a stale balance.',
         dependsOn: ['replication'],
+        references: [primer('Consistency patterns', 'consistency-patterns')],
       },
       {
         id: 'cap-pacelc',
@@ -990,6 +1018,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A three-node MongoDB replica set loses its primary. The two remaining nodes are a majority, so they elect a new primary within seconds. If the network splits one against two, the single node steps down and refuses writes, which prevents split brain. This is why replica sets use an odd number of members.',
         dependsOn: ['replication', 'time-ordering'],
+        references: [ref('The Raft consensus algorithm', 'https://raft.github.io/')],
       },
     ],
     exercise: {
@@ -1047,6 +1076,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         learn: [
           'Nines: 99% ≈ 3.65 days, 99.9% ≈ 8.8 hours, 99.99% ≈ 53 minutes, 99.999% ≈ 5 minutes of downtime a year',
           'Serial dependencies multiply: three services at 99.9% give about 99.7%',
+          'Redundant copies in parallel add up: 1 − (1 − A)ⁿ, so two independent 99.9% replicas give about 99.9999%',
           'SLI (what you measure), SLO (your target), SLA (the contract)',
           'Error budgets',
           'Latency vs throughput; P50, P95, P99 and why averages hide problems',
@@ -1055,6 +1085,13 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Your NestJS API depends on RDS, ElastiCache and a payment provider, each 99.95%. Calling all three on every request caps you near 99.85%. Removing Redis from the critical path (fallback to the database) raises it.',
         dependsOn: ['requirements', 'estimation-math'],
+        references: [
+          primer('Availability in numbers', 'availability-in-numbers'),
+          ref(
+            'Google SRE book: Service Level Objectives',
+            'https://sre.google/sre-book/service-level-objectives/',
+          ),
+        ],
       },
       {
         id: 'building-blocks',
@@ -1146,6 +1183,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           '4. Data model (5 min)',
           '5. High-level design (10 min)',
           '6. Deep dives, bottlenecks and failure handling (15 min)',
+          'Scaling iteratively: find the current bottleneck, fix it (load balancer, cache, replicas, shards, queues), then look for the next one',
           'Talking through trade-offs and stating assumptions out loud',
         ],
         howDeep: 'Deep. Practise it until the structure is automatic.',
@@ -1153,6 +1191,12 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'For a URL shortener: clarify read-heavy ratio, estimate 100:1 reads, define POST /urls and GET /:code, choose a key-value model, draw LB + service + cache + DB, then deep-dive into ID generation and cache hit rate.',
         dependsOn: ['requirements', 'sla-slo-sli', 'building-blocks'],
         study: [practice('System design questions', 'nodejs-system-design')],
+        references: [
+          primer(
+            'How to approach a system design interview',
+            'how-to-approach-a-system-design-interview-question',
+          ),
+        ],
       },
       {
         id: 'trade-offs',
@@ -1179,12 +1223,19 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Class diagrams and interfaces',
           'Applying SOLID and patterns to a concrete problem',
           'Common LLD problems: parking lot, rate limiter, LRU cache, elevator, splitwise',
+          'Classic object-oriented design prompts: hash map, call center, deck of cards, chat server',
         ],
         howDeep: 'Medium. Solve one LLD problem a week in TypeScript.',
         example:
           'A rate limiter in TypeScript: a RateLimiter interface with TokenBucket and SlidingWindow strategies, a storage interface with in-memory and Redis implementations, and a NestJS guard that uses it.',
         dependsOn: ['design-patterns'],
         study: [practice('LLD questions', 'lld-design')],
+        references: [
+          primer(
+            'Object-oriented design questions',
+            'object-oriented-design-interview-questions-with-solutions',
+          ),
+        ],
       },
     ],
     exercise: {
@@ -1226,6 +1277,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         depth: 'must',
         why: 'Knowing when a bigger machine is enough saves a lot of complexity.',
         learn: [
+          'Performance problem (slow for a single user) vs scalability problem (fast for one user, slow under load)',
           'Vertical scaling and its limits',
           'Horizontal scaling and the stateless requirement',
           'Auto scaling policies: target tracking on CPU, request count or queue depth',
@@ -1239,6 +1291,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How scaling works', 'how-scaling-works'),
           practice('Clustering and scaling questions', 'nodejs-clustering'),
         ],
+        references: [primer('Performance vs scalability', 'performance-vs-scalability')],
       },
       {
         id: 'load-balancing',
@@ -1268,6 +1321,8 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         learn: [
           'Cache layers: browser, CDN, reverse proxy, application, database',
           'Cache-aside, read-through, write-through and write-behind',
+          'Refresh-ahead: reload hot keys before they expire, if you can predict which ones will be read',
+          'Caching query results vs caching assembled objects, and why objects are easier to invalidate',
           'TTL and invalidation strategies',
           'Eviction policies: LRU, LFU',
           'Measuring hit rate',
@@ -1280,6 +1335,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How caching works', 'how-caching-works'),
           practice('Caching questions', 'nodejs-caching'),
         ],
+        references: [primer('Cache', 'cache')],
       },
       {
         id: 'cache-failure-modes',
@@ -1307,6 +1363,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Query and index tuning first',
           'Read replicas and read/write splitting',
           'Connection pooling',
+          'Federation (functional partitioning): separate databases per domain, such as users, orders and catalog',
           'Partitioning, then sharding',
           'Separate read models (CQRS) and denormalized views',
           'Archiving old data',
@@ -1315,6 +1372,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'An order history page is slow. Order of attack: add the missing index, cache the first page in Redis, move reads to an RDS replica, partition the orders table by month, and only then consider sharding.',
         dependsOn: ['partitioning-sharding', 'replication'],
+        references: [primer('Federation', 'federation')],
       },
       {
         id: 'search-indexes',
@@ -1384,6 +1442,12 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'An Angular interceptor sends an x-request-id header; NestJS logs it with pino in every line and passes it on. OpenTelemetry traces show that 1.8 s of a 2 s checkout was spent waiting on the Inventory service.',
         dependsOn: ['sla-slo-sli', 'why-distributed-hard'],
         study: [practice('Backend operations questions', 'nodejs-backend-operations')],
+        references: [
+          ref(
+            'Google SRE book: Monitoring distributed systems',
+            'https://sre.google/sre-book/monitoring-distributed-systems/',
+          ),
+        ],
       },
       {
         id: 'high-availability',
@@ -1487,7 +1551,14 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
       'You can explain stampede, penetration and avalanche, and fix each.',
       'You can say what the user sees when each dependency fails.',
     ],
-    unlocks: ['cs-rate-limiter', 'cs-search-autocomplete', 'cs-ticket-booking'],
+    unlocks: [
+      'cs-scale-to-millions',
+      'cs-rate-limiter',
+      'cs-search-autocomplete',
+      'cs-ticket-booking',
+      'cs-web-crawler',
+      'cs-collaborative-editing',
+    ],
   },
   {
     id: 'microservices-architecture',
@@ -1540,7 +1611,8 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         learn: [
           'REST: public APIs and CRUD, cacheable, universally supported',
           'GraphQL: client-driven fetching for varied UIs; watch for N+1 and caching',
-          'gRPC: fast typed service-to-service calls with streaming; poor browser support',
+          'RPC vs REST as a design choice: RPC exposes actions and couples client to server; REST exposes resources and suits public, cacheable APIs',
+          'gRPC: fast typed service-to-service calls with streaming; browsers need gRPC-Web or Connect through a proxy',
           'WebSockets and SSE: real-time to clients',
           'AMQP (RabbitMQ), Kafka, SQS: asynchronous messaging',
           'MQTT: only for IoT and constrained devices',
@@ -1550,6 +1622,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Angular talks to a BFF over REST. Internal NestJS services call each other with gRPC (@nestjs/microservices). Order events go through Kafka or SNS+SQS so new consumers can subscribe without changing the Order Service.',
         dependsOn: ['rest-api-design', 'realtime-communication', 'sync-vs-async'],
+        references: [primer('Remote procedure call (RPC)', 'remote-procedure-call-rpc')],
       },
       {
         id: 'api-gateway-bff',
@@ -1639,6 +1712,31 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         dependsOn: ['saga-outbox', 'replication'],
       },
       {
+        id: 'batch-stream-processing',
+        title: 'Batch and stream processing: MapReduce, scatter-gather and windowing',
+        depth: 'should',
+        why: 'Rankings, trends, reports and search indexes are computed from large data sets, not inside a request.',
+        learn: [
+          'MapReduce: map, shuffle by key, reduce, and why the idea outlived Hadoop (Spark, EMR, Glue)',
+          'Scatter-gather: send a query to many shards in parallel and merge the answers; the slowest shard sets the latency',
+          'Batch (bounded data, run on a schedule) vs stream (unbounded data, processed continuously)',
+          'Windows in stream processing: tumbling, sliding and session; event time vs processing time; late events',
+          'Stream processors: Kafka Streams, Apache Flink, Kinesis Data Analytics, and when a simple consumer is enough',
+          'Lambda vs Kappa architecture, at a high level',
+        ],
+        howDeep:
+          'Light to medium. Explain how a nightly batch job and a streaming job would each compute the same metric, and what each costs in freshness and complexity.',
+        example:
+          '"Top products per category in the last hour": order events go from Kafka into a Flink job with a one-hour sliding window that writes results to a Redis sorted set per category. A nightly Spark job on S3 recomputes exact daily rankings and corrects any drift.',
+        dependsOn: ['cdc-data-pipelines', 'message-brokers'],
+        references: [
+          ref(
+            'MapReduce paper (Google, 2004)',
+            'https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/',
+          ),
+        ],
+      },
+      {
         id: 'cqrs-event-sourcing',
         title: 'CQRS and Event Sourcing',
         depth: 'advanced',
@@ -1724,7 +1822,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
       'You can choose between REST, gRPC and a message broker for each interaction.',
       'You can walk through a saga failure with compensations.',
     ],
-    unlocks: ['cs-ecommerce', 'cs-payment', 'cs-notifications', 'cs-chat'],
+    unlocks: ['cs-ecommerce', 'cs-payment', 'cs-notifications', 'cs-chat', 'cs-top-k'],
   },
   {
     id: 'production-cloud',
@@ -1975,6 +2073,36 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         study: [design('URL shortener', 'url-shortener')],
       },
       {
+        id: 'cs-scale-to-millions',
+        title: 'Scale from one server to millions of users on AWS',
+        depth: 'must',
+        why: 'Interviewers often ask you to grow one design step by step. This case study is every Phase 6 technique applied in the order you would really need them.',
+        learn: [
+          'Start with one box: app and database on a single instance, and what breaks first',
+          'Separate the database, add a load balancer and stateless app servers, move static files to S3 and a CDN',
+          'Add a cache, then read replicas; measure before each step',
+          'Federation and sharding once a single primary cannot keep up with writes',
+          'Queues for slow work, auto scaling, multi-AZ and finally multi-region',
+          'Which metric tells you each step is needed (CPU, connections, replica lag, P99)',
+        ],
+        howDeep:
+          'Deep. Given a user count (1K, 100K, 1M, 10M), say what the architecture looks like at that size and which bottleneck forced the last change.',
+        example:
+          'A NestJS app and PostgreSQL on one EC2 instance → RDS Multi-AZ + ALB + ECS tasks → CloudFront for the Angular build and images → ElastiCache for sessions and hot reads → RDS read replicas → SQS workers for emails and reports → federated databases for orders and catalog → a second region for disaster recovery.',
+        dependsOn: [
+          'design-framework',
+          'load-balancing',
+          'caching-strategies',
+          'database-scaling',
+          'high-availability',
+        ],
+        study: [
+          concept('How scaling works', 'how-scaling-works'),
+          concept('Back-of-the-envelope estimation', 'back-of-the-envelope-estimation'),
+        ],
+        references: [primerSolution('Scaling to millions of users on AWS', 'scaling_aws')],
+      },
+      {
         id: 'cs-rate-limiter',
         title: 'Distributed rate limiter',
         depth: 'must',
@@ -2001,7 +2129,8 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Precomputing top suggestions',
           'Updating rankings without slowing reads',
         ],
-        howDeep: 'Medium.',
+        howDeep:
+          'Medium. Explain how suggestions stay under about 100 ms and how a new trending query reaches the suggestions within minutes.',
         example:
           'Top suggestions per prefix are precomputed by a batch job into Redis or OpenSearch and served through a CDN-cached API, with debounced requests from the Angular input.',
         dependsOn: ['search-indexes', 'caching-strategies'],
@@ -2033,7 +2162,8 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Double-entry ledger',
           'Webhooks and reconciliation with the provider',
         ],
-        howDeep: 'Deep.',
+        howDeep:
+          'Deep. Walk through a payment that times out halfway and show that the customer is charged exactly once and the ledger still balances.',
         example:
           'A ledger table in PostgreSQL with immutable entries, idempotency keys, a webhook consumer that deduplicates provider events, and a nightly reconciliation job.',
         dependsOn: ['idempotency', 'saga-outbox', 'high-availability'],
@@ -2045,7 +2175,8 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         depth: 'should',
         why: 'Fan-out, retries, user preferences and third-party providers.',
         learn: ['Fan-out per channel', 'Retries and DLQs', 'Rate limits per provider'],
-        howDeep: 'Medium.',
+        howDeep:
+          'Medium. Show what happens when the email provider is down for an hour, and how a user who opted out never gets a message.',
         example:
           'SNS fans out to email, SMS and push queues, each with its own worker and provider circuit breaker.',
         dependsOn: ['message-brokers', 'resilience-patterns'],
@@ -2057,7 +2188,8 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         depth: 'should',
         why: 'Stateful connections, ordering and presence at scale.',
         learn: ['WebSocket scaling', 'Message ordering and storage', 'Online presence'],
-        howDeep: 'Medium to deep.',
+        howDeep:
+          'Medium to deep. Deliver a message between users connected to different gateways, keep per-conversation order, and sync history to a device that was offline.',
         example:
           'NestJS WebSocket gateways behind an NLB, Redis pub/sub between gateways, messages in a partitioned store keyed by conversation.',
         dependsOn: ['realtime-communication', 'partitioning-sharding'],
@@ -2068,12 +2200,61 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         title: 'News feed',
         depth: 'should',
         why: 'Fan-out on write vs fan-out on read, and the celebrity problem.',
-        learn: ['Fan-out strategies', 'Feed caching', 'Ranking (overview)'],
-        howDeep: 'Medium.',
+        learn: [
+          'Fan-out strategies',
+          'Feed caching',
+          'Ranking (overview)',
+          'Timeline search: indexing new posts into a search engine and querying across shards',
+        ],
+        howDeep:
+          'Medium. Compare fan-out on write and on read with numbers, and handle an account with 50 million followers.',
         example:
           'Precomputed feeds in Redis lists for normal users, merged at read time with posts from accounts that have millions of followers.',
         dependsOn: ['caching-strategies', 'message-brokers'],
         study: [design('News feed', 'news-feed')],
+        references: [primerSolution('Twitter timeline and search', 'twitter')],
+      },
+      {
+        id: 'cs-web-crawler',
+        title: 'Web crawler',
+        depth: 'should',
+        why: 'A pure back-end pipeline: huge scale, politeness rules, duplicate detection and work spread across many machines.',
+        learn: [
+          'The URL frontier: priority and per-host queues',
+          'Politeness: robots.txt and per-domain rate limits',
+          'Duplicate URLs and near-duplicate pages (Bloom filters, content hashes)',
+          'Partitioning work by host so one worker owns each domain',
+          'Recrawl scheduling and storing pages in object storage',
+        ],
+        howDeep:
+          'Medium. Estimate pages per second for a billion pages a month, and show how the crawler avoids overloading any single site.',
+        example:
+          'Node.js fetch workers on ECS read per-host SQS queues, check robots.txt rules cached in Redis, skip URLs a Redis Bloom filter has already seen, store raw HTML in S3 and publish "page fetched" events for the indexer.',
+        dependsOn: [
+          'async-load-leveling',
+          'data-structures-systems',
+          'partitioning-sharding',
+          'consistent-hashing',
+        ],
+        references: [primerSolution('Web crawler', 'web_crawler')],
+      },
+      {
+        id: 'cs-top-k',
+        title: 'Top-K, trending and sales ranking',
+        depth: 'should',
+        why: 'Counting at scale is a classic question, as in "top 10 products per category", "trending hashtags" or "top K requests in the last 5 minutes".',
+        learn: [
+          'Exact counting vs approximate counting (Count-Min sketch, heap of size K)',
+          'Time windows: last hour, last day, all time',
+          'Batch recomputation vs streaming updates, and combining the two',
+          'Serving results from a precomputed store',
+        ],
+        howDeep:
+          'Medium. Say where exactness matters (sales rank shown to sellers) and where an approximation is fine (trending topics).',
+        example:
+          'Order events flow from Kafka into a streaming job that keeps per-category counts in one-hour windows and writes the top 100 to Redis sorted sets (ZINCRBY, ZRANGE … REV). A nightly job recomputes exact rankings from S3 with Athena.',
+        dependsOn: ['batch-stream-processing', 'data-structures-systems', 'redis-fundamentals'],
+        references: [primerSolution('Sales rank by category', 'sales_rank')],
       },
       {
         id: 'cs-ticket-booking',
@@ -2081,7 +2262,8 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         depth: 'should',
         why: 'Contention on a small set of rows, seat holds and fairness.',
         learn: ['Seat holds with expiry', 'Locking strategies', 'Virtual waiting rooms'],
-        howDeep: 'Medium.',
+        howDeep:
+          'Medium. Prove that two users can never book the same seat, and show what happens when a hold expires during payment.',
         example:
           'Seat holds in Redis with a TTL, confirmed in PostgreSQL with a unique constraint on (event_id, seat_id), and a queue in front during big on-sales.',
         dependsOn: ['transactions-isolation', 'async-load-leveling', 'distributed-locks'],
@@ -2096,8 +2278,10 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Pre-signed and multipart uploads',
           'Processing pipelines',
           'Adaptive bitrate streaming',
+          'File sync (Dropbox-style): chunking, deduplication by content hash, and resolving edits made offline on two devices',
         ],
-        howDeep: 'Medium.',
+        howDeep:
+          "Medium. Upload a 5 GB file over a flaky connection, and sync an edit to a user's other devices without re-uploading the whole file.",
         example:
           'Angular uploads directly to S3 with a pre-signed URL; an S3 event triggers transcoding; CloudFront serves HLS segments.',
         dependsOn: ['http-caching-cdn', 'message-brokers'],
@@ -2163,14 +2347,40 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         study: [design('Ride sharing', 'ride-sharing')],
       },
       {
+        id: 'cs-collaborative-editing',
+        title: 'Collaborative editing (Google Docs)',
+        depth: 'advanced',
+        why: 'Several people editing the same data at once is the hardest form of concurrency a user can see.',
+        learn: [
+          'Operational transformation (OT) vs CRDTs',
+          'A central sequencing server vs peer-to-peer merging',
+          'Presence and cursors over WebSockets',
+          'Snapshots plus an operation log for history and recovery',
+          'Working offline and merging on reconnect',
+        ],
+        howDeep:
+          'Light to medium. Explain why two concurrent inserts at the same position must converge, and which approach you would pick and why.',
+        example:
+          'Angular sends edits as Yjs (CRDT) updates over a WebSocket to a NestJS gateway that owns each document, broadcasts them to other editors through Redis pub/sub, and persists snapshots and updates to PostgreSQL and S3.',
+        dependsOn: [
+          'realtime-communication',
+          'time-ordering',
+          'consistency-models',
+          'design-framework',
+        ],
+        study: [design('Chat system (WebSocket scaling)', 'chat-system')],
+        references: [ref('Conflict-free replicated data types (crdt.tech)', 'https://crdt.tech/')],
+      },
+      {
         id: 'cs-distributed-infra',
-        title: 'Distributed infrastructure: cache, ID generator, load balancer',
+        title: 'Distributed infrastructure: cache, key-value store, ID generator, load balancer',
         depth: 'advanced',
         why: 'Designing the building blocks themselves tests distributed systems depth.',
         learn: [
           'Consistent hashing and replication',
           'Time-ordered IDs',
           'Health checking and failover',
+          'A Dynamo-style key-value store: quorum reads and writes, hinted handoff, Merkle-tree anti-entropy and LSM storage',
         ],
         howDeep: 'Light to medium, after the others.',
         example:
@@ -2181,6 +2391,55 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           design('Unique ID generator', 'unique-id-generator'),
           design('Distributed load balancer', 'load-balancer'),
         ],
+        references: [
+          ref(
+            'Dynamo paper (Amazon, 2007)',
+            'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf',
+          ),
+        ],
+      },
+      {
+        id: 'real-world-architectures',
+        title: 'Real-world architectures: papers and engineering blogs',
+        depth: 'advanced',
+        why: 'Most interview building blocks come from a few landmark systems. Knowing why they were built gives your trade-offs real evidence.',
+        learn: [
+          'Storage: Google File System, Bigtable, Dynamo, Spanner',
+          'Processing: MapReduce and its successors (Spark, Flink)',
+          'Coordination and logs: Chubby / ZooKeeper, Kafka',
+          'For each one: the problem it solved, the key design choice, and what it gave up',
+          'Reading engineering blogs from your target companies before an interview',
+        ],
+        howDeep:
+          'Light. Read the abstract and design section of two or three papers; aim for "Dynamo chose availability and resolved conflicts on read", not the full details.',
+        example:
+          'When you propose DynamoDB for carts in an interview, cite the Dynamo paper: Amazon accepted occasional merged carts in exchange for always accepting "add to cart", even during failures.',
+        dependsOn: [
+          'consensus-coordination',
+          'replication',
+          'consistent-hashing',
+          'message-brokers',
+        ],
+        references: [
+          primer('Real-world architectures', 'real-world-architectures'),
+          ref(
+            'Dynamo paper (Amazon, 2007)',
+            'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf',
+          ),
+          ref(
+            'Bigtable paper (Google, 2006)',
+            'https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/',
+          ),
+          ref(
+            'Google File System paper (2003)',
+            'https://research.google/pubs/the-google-file-system/',
+          ),
+          ref(
+            'Spanner paper (Google, 2012)',
+            'https://research.google/pubs/spanner-googles-globally-distributed-database-2/',
+          ),
+          ref('Engineering blogs list', 'https://github.com/kilimchoi/engineering-blogs'),
+        ],
       },
     ],
     exercise: {
@@ -2190,6 +2449,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         'Run the framework out loud or with a friend, drawing as you go.',
         'Compare with the PrepHub solution and list what you missed.',
         'Repeat the same problem two weeks later.',
+        'Once the list above feels routine, try stretch prompts without a PrepHub solution: a stock exchange, an online multiplayer card game, a recommendation system, social-graph search, a personal-finance aggregator (Mint), and serving one product from several data centers.',
       ],
       lookFor: [
         'Requirements and estimates finished in the first ten minutes',

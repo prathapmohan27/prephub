@@ -111,6 +111,10 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
           {{ currentHint() }} Durations are rough estimates at 8–10 hours a week, assuming many
           topics are revision for you.
         </p>
+        <p class="depth-hint">
+          Short on time? Interview in a few weeks: Must know plus a few case studies. A couple of
+          months: add Should know and most case studies. Longer: everything, including Advanced.
+        </p>
 
         <div class="rm-layout">
           <!-- ── Sticky phase list ────────────────────────────────────── -->
@@ -310,6 +314,24 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
                                     aria-hidden="true"
                                   ></i>
                                   {{ s.label }}
+                                </a>
+                              }
+                            </div>
+                          }
+
+                          @if (topic.references?.length) {
+                            <div class="topic-deps">
+                              <span class="builds-on-label">Further reading</span>
+                              @for (r of topic.references; track r.href) {
+                                <a
+                                  class="study-link study-link--external"
+                                  [href]="r.href"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <i class="ti ti-external-link" aria-hidden="true"></i>
+                                  {{ r.label }}
+                                  <span class="sr-only">(opens in a new tab)</span>
                                 </a>
                               }
                             </div>

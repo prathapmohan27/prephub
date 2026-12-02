@@ -1955,6 +1955,142 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         study: [practice('DevOps questions', 'nodejs-devops')],
       },
       {
+        id: 'graceful-shutdown',
+        title: 'Graceful shutdown',
+        depth: 'must',
+        why: 'Every deploy, scale-in and node replacement kills processes; done badly, each one drops requests and half-finished jobs.',
+        learn: [
+          'Signals: SIGTERM asks the process to stop, SIGKILL ends it with no cleanup',
+          'Shutdown order: fail readiness, stop accepting new connections, finish in-flight requests, close the database, Redis and queue clients, exit',
+          'A hard deadline: force exit before the platform sends SIGKILL',
+          'Keep-alive connections: close idle sockets and send Connection: close on the last responses',
+          'Background workers: stop pulling new messages and let in-flight ones finish or return to the queue',
+          'Why PID 1 matters in a container: npm and shell-form CMD do not forward signals',
+        ],
+        howDeep:
+          'Medium to deep. Write the shutdown sequence for a NestJS API and a queue worker, with timings.',
+        example:
+          'A NestJS app calls app.enableShutdownHooks(). On SIGTERM it flips /health/ready to 503, waits a few seconds for the ALB to stop routing, lets app.close() finish in-flight requests, closes the Prisma or TypeORM pool and the Redis client in onApplicationShutdown, then exits before the 30-second stop timeout. An SQS worker stops polling and lets the visibility timeout return unfinished messages.',
+        dependsOn: ['containers', 'load-balancing'],
+        study: [practice('Node.js error handling questions', 'nodejs-error-handling')],
+      },
+      {
+        id: 'health-checks',
+        title: 'Liveness vs readiness health checks',
+        depth: 'must',
+        why: 'A health check decides whether a process is restarted or taken out of traffic. Mixing the two turns a small blip into a full outage.',
+        learn: [
+          'Liveness: is the process stuck? Failing it restarts the process. Keep it shallow, with no dependency calls',
+          'Readiness: can it serve traffic now? Failing it removes the instance from the load balancer without restarting it',
+          'Startup probes for slow boots, so liveness does not kill an app that is still warming up',
+          'Which dependencies belong in readiness: only the ones without which every request fails',
+          'Thresholds, intervals and timeouts, and how they add up to detection time',
+          'Cascading failure: a shared dependency in every check can fail the whole fleet at once',
+        ],
+        howDeep: 'Medium. Define both endpoints for a service and justify every check in them.',
+        example:
+          'GET /health/live returns 200 as long as the event loop responds. GET /health/ready, built with @nestjs/terminus, checks the PostgreSQL pool and returns 503 while shutting down. If Redis is only a cache, it is left out of readiness so a Redis restart degrades latency instead of removing every task from the ALB.',
+        dependsOn: ['load-balancing', 'containers'],
+        study: [
+          concept('How load balancers work', 'how-load-balancers-work'),
+          practice('DevOps questions', 'nodejs-devops'),
+        ],
+      },
+      {
+        id: 'traffic-draining',
+        title: 'Load balancer and traffic draining',
+        depth: 'must',
+        why: 'Removing an instance safely needs the load balancer and the process to agree on timing; otherwise clients get 502s.',
+        learn: [
+          'Connection draining (ALB deregistration delay): the target stops getting new requests while existing ones finish',
+          'The race: the process gets SIGTERM before every load balancer node has stopped routing to it, so wait briefly before closing the server',
+          'Matching timeouts: deregistration delay < app shutdown deadline < container stop timeout',
+          'Keep-alive timeouts: the app idle timeout must be longer than the load balancer idle timeout, or the server closes sockets the load balancer is still using',
+          'Long-lived connections (WebSockets, SSE): ask clients to reconnect elsewhere instead of waiting forever',
+          'Slow start for new targets, so a cold instance is not flooded',
+        ],
+        howDeep: 'Medium. Draw the timeline of one ECS task being replaced, second by second.',
+        example:
+          'The ALB idle timeout is 60 seconds, so Node.js sets server.keepAliveTimeout to 65 seconds and headersTimeout a little higher. Deregistration delay is 20 seconds, the NestJS shutdown deadline 25 seconds and the ECS stopTimeout 30 seconds. Deploys then show no 502s.',
+        dependsOn: ['graceful-shutdown', 'health-checks'],
+        references: [
+          ref(
+            'AWS: ALB target group deregistration delay',
+            'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#deregistration-delay',
+          ),
+        ],
+      },
+      {
+        id: 'docker-health-stop',
+        title: 'Docker health checks and stop timeout',
+        depth: 'should',
+        why: 'The container runtime sends the signals and enforces the deadlines; the app has to be built to receive them.',
+        learn: [
+          'HEALTHCHECK in a Dockerfile vs health checks in ECS task definitions, Compose and Kubernetes',
+          'Exec-form CMD ["node", "dist/main.js"] so Node.js is PID 1 and gets SIGTERM; or use tini / docker run --init',
+          'docker stop: SIGTERM, wait the stop timeout (10 seconds by default), then SIGKILL',
+          'Setting the timeout: --stop-timeout, ECS stopTimeout, Kubernetes terminationGracePeriodSeconds',
+          'Kubernetes preStop hooks to wait for endpoints to update before shutdown',
+          'depends_on with condition: service_healthy in Docker Compose',
+        ],
+        howDeep:
+          'Medium. Prove that docker stop triggers your shutdown logs instead of exiting after 10 seconds.',
+        example:
+          'A Dockerfile ending in CMD npm run start:prod never forwards SIGTERM to Node.js, so every deploy waits 10 seconds and kills open requests. Switching to CMD ["node", "dist/main.js"], adding a HEALTHCHECK that calls /health/live, and setting stopTimeout to 30 seconds in the ECS task definition fixes both.',
+        dependsOn: ['containers', 'graceful-shutdown', 'health-checks'],
+        references: [
+          ref(
+            'Docker: HEALTHCHECK instruction',
+            'https://docs.docker.com/reference/dockerfile/#healthcheck',
+          ),
+        ],
+      },
+      {
+        id: 'blue-green-deployment',
+        title: 'Blue-green deployment',
+        depth: 'should',
+        why: 'Two full environments make release and rollback a traffic switch instead of a redeploy.',
+        learn: [
+          'Blue serves production, green gets the new version, then traffic switches all at once or in weighted steps',
+          'Switching at the load balancer (listener or weighted target groups) vs at DNS, and why DNS caching makes DNS slow to switch back',
+          'Smoke tests against green through a test listener before the switch',
+          'The shared database: schema changes must work with both versions (expand and contract)',
+          'Cost of running two environments, and when canary or rolling is a better fit',
+          'Sessions, caches and background workers during the switch',
+        ],
+        howDeep: 'Medium. Compare blue-green with rolling and canary for a given service.',
+        example:
+          'ECS with CodeDeploy starts the green task set behind a second target group, runs smoke tests on a test listener on port 8443, then shifts the ALB listener 10% and then 100% to green. Blue stays up for 30 minutes so a rollback is one listener change.',
+        dependsOn: ['cicd-deployments', 'traffic-draining'],
+        study: [practice('DevOps questions', 'nodejs-devops')],
+        references: [
+          ref(
+            'AWS: blue/green deployments with CodeDeploy on ECS',
+            'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-bluegreen.html',
+          ),
+        ],
+      },
+      {
+        id: 'automated-rollback',
+        title: 'Automated rollback',
+        depth: 'should',
+        why: 'People are slow to notice a bad deploy at night; automatic rollback brings recovery time from tens of minutes down to a few.',
+        learn: [
+          'Rollback triggers: failing health checks, alarms on error rate and latency, SLO burn rate',
+          'Bake time: watch each step for a fixed period before going further',
+          'ECS deployment circuit breaker, CodeDeploy alarms, Argo Rollouts analysis',
+          'What cannot be rolled back automatically: destructive migrations, sent emails, published events',
+          'Roll back vs roll forward, and why immutable, versioned images make rollback safe',
+          'Feature flags as an instant rollback for one feature without a deploy',
+        ],
+        howDeep:
+          'Medium. Name the exact metrics and thresholds that would roll back your service, and what they would miss.',
+        example:
+          'The ECS deployment circuit breaker rolls back when new tasks keep failing health checks. CodeDeploy watches CloudWatch alarms for 5xx rate above 1% and p99 latency above 800 ms during a 10-minute bake; if either fires it moves the ALB back to blue and the pipeline is marked failed.',
+        dependsOn: ['blue-green-deployment', 'observability', 'sla-slo-sli'],
+        study: [practice('DevOps questions', 'nodejs-devops')],
+      },
+      {
         id: 'data-protection',
         title: 'Data protection: encryption, secrets and privacy',
         depth: 'must',
@@ -2030,18 +2166,23 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         'Deploy an Angular + NestJS app: Angular on S3 + CloudFront, NestJS on ECS Fargate behind an ALB in private subnets.',
         'Use RDS PostgreSQL (Multi-AZ) and ElastiCache, with credentials in Secrets Manager.',
         'Add a GitHub Actions pipeline with a rolling or blue-green deploy.',
+        'Add liveness and readiness endpoints and graceful shutdown, then deploy while a load test runs.',
+        'Make a deploy fail on purpose (a crashing build, or a forced 5xx) and confirm it rolls back on its own.',
         'Add structured logs, a request ID, OpenTelemetry traces and one SLO-based alarm.',
       ],
       lookFor: [
         'Only CloudFront and the load balancer are reachable from the internet',
         'No secrets in the image or the repository',
         'A deploy and a rollback that need no manual steps',
+        'Zero 5xx errors during a deploy under load',
+        'Deregistration delay, shutdown deadline and stop timeout set in increasing order',
         'One request can be followed across logs and traces by its id',
       ],
     },
     readyWhen: [
       'You can map every box in a design to an AWS service and a subnet.',
       'You can release a breaking database change with zero downtime.',
+      'You can explain, second by second, what happens to in-flight requests when a container is replaced.',
       'You can find which service made a request slow.',
     ],
   },

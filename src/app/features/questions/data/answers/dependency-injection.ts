@@ -660,17 +660,44 @@ export class OrderEditor {
 
   'providedin-and-route-level-providers': {
     summary:
-      "`providedIn: 'root'` registers a tree-shakable singleton in the application root injector, which is the right default. `'platform'` shares one instance across several apps on the same page, and `'any'` (deprecated) gave each lazy injector its own copy. Route-level `providers` create an environment injector for that route subtree, so services there are created when the route first loads and are shared only by that feature, which is the standalone replacement for lazy-module providers.",
+      "`providedIn: 'root'` registers a tree-shakable singleton in the application root injector, which is the right default. `'platform'` shares one instance across several apps on the same page, and leaving `providedIn` out means the service must be listed in a `providers` array. `'any'` and an NgModule class are both deprecated since Angular 15. Route-level `providers` create an environment injector for that route subtree, so services there are created when the route first loads and are shared only by that feature, which is the standalone replacement for lazy-module providers.",
     details: [
+      {
+        type: 'paragraph',
+        text: '`providedIn` is a property of `@Injectable()` that tells the dependency injection system which injector registers and creates the service, without listing it in any `providers` array.',
+      },
       { type: 'heading3', text: 'The options' },
       {
         type: 'bullets',
         items: [
-          "**`'root'`**: one instance for the whole app, created on first use, removed from the bundle if never injected. Use for almost every shared service.",
-          "**`'platform'`**: one instance shared by all applications bootstrapped on the page (micro frontends sharing one platform). Rarely needed.",
-          "**`'any'`**: deprecated; it gave each lazy-loaded module injector its own instance. Use route-level providers instead.",
-          '**No `providedIn`**: the class must be listed in some `providers` array; best for scoped services (per component or per feature).',
+          "**`'root'`** (active, recommended): one shared instance for the whole app, created on first use, removed from the bundle if never injected. Use for almost every shared service. `ng generate service` adds it for you.",
+          "**`'platform'`** (active): one instance shared by all applications bootstrapped on the same page, for example micro frontends sharing one platform. Rarely needed.",
+          '**`null` or omitted** (active): the service is not provided automatically. You must add it to a component, route or NgModule `providers` array; best for scoped services (per component or per feature). Note that this, not `root`, is what the decorator does when you leave the property out.',
+          "**`'any'`** (deprecated since v15): one instance shared by eagerly loaded modules, and a separate instance for each lazy-loaded module. Use route-level providers instead.",
+          '**An NgModule class, e.g. `providedIn: UserModule`** (deprecated since v15): registered in that module’s injector, so available only where the module is imported. It was meant for tree-shakable module-scoped services, but often caused circular imports. Use `root` or route-level providers instead.',
         ],
+      },
+      {
+        type: 'code',
+        lang: 'typescript',
+        code: `@Injectable({ providedIn: 'root' }) // app-wide singleton
+export class AuthService {}
+
+@Injectable({ providedIn: 'platform' }) // shared by every app on the page
+export class ShellEventBus {}
+
+@Injectable() // not provided: add it to a providers array
+export class WizardStore {}
+
+@Component({ providers: [WizardStore] }) // one instance per Wizard
+export class Wizard {}
+
+// Deprecated since v15, still seen in older code:
+@Injectable({ providedIn: 'any' }) // separate copy per lazy module
+export class LegacyCache {}
+
+@Injectable({ providedIn: UserModule }) // only where UserModule is imported
+export class LegacyUserService {}`,
       },
       {
         type: 'paragraph',
@@ -740,7 +767,8 @@ export const ADMIN_ROUTES: Routes = [
       {
         type: 'bullets',
         items: [
-          "Still using `providedIn: 'any'` in new code.",
+          "Still using `providedIn: 'any'` or `providedIn: SomeModule` in new code; both are deprecated since Angular 15.",
+          "Assuming `@Injectable()` with no `providedIn` defaults to `'root'`; it is not provided at all, and injecting it throws NullInjectorError.",
           'Expecting route providers to be destroyed and recreated on every visit.',
           'Putting feature-only services in root, bloating the initial bundle and coupling features.',
         ],

@@ -4,6 +4,13 @@ export const answers: AnswerMap = {
   'http-methods-and-when-to-use-each': {
     summary:
       '`GET` reads a resource, `POST` creates one (or triggers a non-idempotent action), `PUT` replaces a resource entirely, `PATCH` partially updates it, and `DELETE` removes it. The key properties to mention are **safety** (GET does not change state) and **idempotency** (GET, PUT and DELETE can be repeated with the same result; POST cannot, PATCH is not guaranteed to be).',
+    sources: [
+      {
+        label: 'MDN: HTTP request methods',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods',
+      },
+      { label: 'RFC 9110: HTTP Semantics', url: 'https://www.rfc-editor.org/rfc/rfc9110.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -151,6 +158,16 @@ setNewsletter(id: number, enabled: boolean) {
   'ways-to-send-data-to-an-api': {
     summary:
       'Four places: **path params** identify the resource (`/users/42`), **query params** filter, sort or paginate (`?page=2&sort=name`), **headers** carry metadata like auth tokens, content type and correlation ids, and the **body** carries the payload being created or updated (JSON, form data, files). Pick the location by what the data means, not by convenience.',
+    sources: [
+      {
+        label: 'Angular docs: Making HTTP requests',
+        url: 'https://angular.dev/guide/http/making-requests',
+      },
+      {
+        label: 'MDN: An overview of HTTP',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -207,6 +224,13 @@ this.http.patch<User>(
   'body-in-a-get-request': {
     summary:
       'Not with Angular `HttpClient.get()` — its signature has no body parameter, only `url` and `options`. Browsers also refuse it: `fetch` throws a TypeError if you give a GET request a body, and `XMLHttpRequest` silently drops it. At the protocol level a GET body is not forbidden, but it has no defined meaning, so servers and proxies may ignore or reject it.',
+    sources: [
+      {
+        label: 'MDN: GET',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET',
+      },
+      { label: 'RFC 9110: HTTP Semantics', url: 'https://www.rfc-editor.org/rfc/rfc9110.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -304,6 +328,13 @@ this.http.post<Page<Product>>('/api/products/search', criteria);
   'making-an-api-call-with-httpclient': {
     summary:
       'Register the client with `provideHttpClient()` in `app.config.ts`, `inject(HttpClient)` into a service, and call `get/post/put/patch/delete`, which return a cold `Observable` — nothing is sent until something subscribes (the `async` pipe, `subscribe()`, `toSignal()` or `httpResource()`). Keep the calls in a service and type the response with a generic, e.g. `http.get<User[]>(url)`.',
+    sources: [
+      { label: 'Angular docs: Setting up HttpClient', url: 'https://angular.dev/guide/http/setup' },
+      {
+        label: 'Angular docs: Making HTTP requests',
+        url: 'https://angular.dev/guide/http/making-requests',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -697,6 +728,13 @@ export class PostsComponent {
   'async-pipe-vs-manual-unsubscribe': {
     summary:
       'Layer it: components never call `HttpClient` directly — they call a data service (or a store/facade) that owns URLs, typing, mapping and caching, while interceptors handle auth, errors and loading. For consumption, prefer the `async` pipe or `toSignal()` because they subscribe and unsubscribe automatically. Manual subscriptions are for side effects (submitting a form, navigation after save) and should be cleaned up with `takeUntilDestroyed()`.',
+    sources: [
+      { label: 'Angular docs: AsyncPipe', url: 'https://angular.dev/api/common/AsyncPipe' },
+      {
+        label: 'Angular docs: takeUntilDestroyed',
+        url: 'https://angular.dev/api/core/rxjs-interop/takeUntilDestroyed',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -783,6 +821,9 @@ export class UserListComponent {
   'how-an-http-interceptor-works': {
     summary:
       '`HttpInterceptorFn` is a function `(req: HttpRequest, next: HttpHandlerFn) => Observable<HttpEvent>`. For outgoing requests you clone and modify `req` before calling `next(req)`; for incoming responses you pipe RxJS operators onto the Observable that `next` returns (`map`, `tap`, `catchError`, `retry`, `finalize`). Interceptors run in registration order on the way out and reverse order on the way back.',
+    sources: [
+      { label: 'Angular docs: Interceptors', url: 'https://angular.dev/guide/http/interceptors' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -934,6 +975,9 @@ provideHttpClient(withInterceptors([loggingInterceptor]));`,
   'interceptor-for-common-error-responses': {
     summary:
       'Write an `HttpInterceptorFn` that pipes `catchError` onto `next(req)`, switches on `error.status` (0 network, 401, 403, 404, 422, 5xx), performs the global reaction — redirect to login, show a toast, log — and then re-throws with `throwError(() => err)` so the calling code can still react. Optionally `retry` transient failures for idempotent requests first.',
+    sources: [
+      { label: 'Angular docs: Interceptors', url: 'https://angular.dev/guide/http/interceptors' },
+    ],
     details: [
       { type: 'heading3', text: 'Error-handling interceptor' },
       {
@@ -1031,6 +1075,10 @@ this.http.get('/api/optional-banner', { context: new HttpContext().set(SILENT_ER
   'global-vs-component-level-error-handling': {
     summary:
       'Global handling (an HTTP error interceptor plus a custom `ErrorHandler`) deals with concerns that are the same everywhere — 401 redirect, offline/5xx toasts, logging to Sentry. Component-level handling (`catchError` or the `error` callback) deals with what only that screen knows — showing field validation errors, a fallback UI, or a retry button. Good apps use both: global for consistency, local for context, and the interceptor re-throws so the component can still react.',
+    sources: [
+      { label: 'Angular docs: ErrorHandler', url: 'https://angular.dev/api/core/ErrorHandler' },
+      { label: 'Angular docs: Interceptors', url: 'https://angular.dev/guide/http/interceptors' },
+    ],
     details: [
       { type: 'heading3', text: 'The two layers' },
       {
@@ -1121,6 +1169,10 @@ providers: [
   'preventing-duplicate-api-requests': {
     summary:
       'It depends on where duplicates come from. For user actions use `exhaustMap` (ignore clicks while a request is running) or disable the button; for search/filter use `debounceTime` + `distinctUntilChanged` + `switchMap` (cancel stale requests); for the same data needed in many places share one request with `shareReplay` or a cached service/signal store; and for concurrent identical GETs, an interceptor can de-duplicate in-flight requests.',
+    sources: [
+      { label: 'RxJS docs: shareReplay', url: 'https://rxjs.dev/api/operators/shareReplay' },
+      { label: 'RxJS docs: exhaustMap', url: 'https://rxjs.dev/api/operators/exhaustMap' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1207,6 +1259,13 @@ export const dedupeInterceptor: HttpInterceptorFn = (req, next) => {
   'sharing-one-api-response-across-components': {
     summary:
       'Move the data into a shared singleton service (or store) that fetches once and caches the result, and let all components read from it. The simplest RxJS version is `shareReplay(1)` on the HTTP observable; the modern signal version is a service that loads into a `signal` once and exposes it read-only. For larger apps use NgRx / SignalStore, and add an invalidation strategy (TTL, manual refresh, clearing on logout).',
+    sources: [
+      { label: 'RxJS docs: shareReplay', url: 'https://rxjs.dev/api/operators/shareReplay' },
+      {
+        label: 'Angular docs: Reactive data fetching with httpResource',
+        url: 'https://angular.dev/guide/http/http-resource',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

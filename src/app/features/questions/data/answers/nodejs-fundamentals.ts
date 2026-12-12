@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'node-js-vs-browser-javascript': {
     summary:
       "Node.js is a JavaScript runtime built on Chrome's V8 engine plus libuv, designed for running JavaScript outside the browser — typically servers, CLIs and tooling. The language is the same, but the environment differs: Node has no DOM or `window`, and instead gives you system APIs (file system, network sockets, processes, streams) and a module system, all built around a non-blocking event loop.",
+    sources: [
+      {
+        label: 'Node.js Learn: Differences between Node.js and the browser',
+        url: 'https://nodejs.org/learn/getting-started/differences-between-nodejs-and-the-browser',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -73,6 +79,12 @@ const text = await readFile('./config.json', 'utf8'); // direct file system acce
   'what-libuv-does': {
     summary:
       "libuv is the C library that gives Node.js its event loop and asynchronous I/O. It wraps the OS's non-blocking mechanisms (epoll on Linux, kqueue on macOS, IOCP on Windows) behind one API, and provides a thread pool (default 4 threads) for operations the OS cannot do asynchronously — file system calls, DNS `lookup`, some `crypto` and `zlib` work.",
+    sources: [
+      {
+        label: 'libuv documentation: Design overview',
+        url: 'https://docs.libuv.org/en/v1.x/design.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -137,6 +149,12 @@ for (let i = 1; i <= 6; i++) {
   'synchronous-vs-asynchronous-code': {
     summary:
       'Synchronous code runs line by line and blocks the thread until each operation completes — in Node that means the entire process (every request) waits. Asynchronous code starts an operation, hands it off to libuv/the OS, and continues; the result arrives later via a callback, promise or `await`. In a server you should almost always use the async APIs.',
+    sources: [
+      {
+        label: 'Node.js Learn: Overview of blocking vs non-blocking',
+        url: 'https://nodejs.org/learn/asynchronous-work/overview-of-blocking-vs-non-blocking',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -206,6 +224,12 @@ http.createServer((req, res) => {
   'node-fundamentals-how-the-event-loop-works': {
     summary:
       "The event loop is the mechanism (implemented by libuv) that lets Node's single JavaScript thread process asynchronous work. After your main script runs, the loop repeatedly cycles through phases — timers, pending callbacks, poll (I/O), check (`setImmediate`), close — running any callbacks whose operations are ready. Between every callback it drains the microtask queues (`process.nextTick`, then promises). When nothing is left to wait for, the process exits.",
+    sources: [
+      {
+        label: 'Node.js Learn: The Node.js event loop',
+        url: 'https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -360,6 +384,12 @@ console.log('2: end of script');
   'phases-of-the-event-loop': {
     summary:
       "Each iteration of the libuv event loop goes through six phases in order: **timers** (expired `setTimeout`/`setInterval`), **pending callbacks** (some deferred system-level I/O errors), **idle/prepare** (internal), **poll** (retrieve new I/O events and run their callbacks; may block here waiting), **check** (`setImmediate` callbacks), and **close callbacks** (e.g. `socket.on('close')`). Microtasks — `process.nextTick` then promises — run between every callback.",
+    sources: [
+      {
+        label: 'Node.js Learn: The Node.js event loop (phases)',
+        url: 'https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -427,6 +457,16 @@ queueMicrotask(() => console.log('not a phase: promise/microtask queue'));`,
   'process-nexttick-vs-setimmediate': {
     summary:
       '`process.nextTick()` queues a callback to run immediately after the current operation finishes — before promises and before the event loop continues to any phase. `setImmediate()` queues a callback for the **check** phase of the event loop, i.e. after I/O polling. The names are confusingly swapped: nextTick is actually the more "immediate" one.',
+    sources: [
+      {
+        label: 'Node.js Learn: Understanding process.nextTick()',
+        url: 'https://nodejs.org/learn/asynchronous-work/understanding-processnexttick',
+      },
+      {
+        label: 'Node.js Learn: Understanding setImmediate()',
+        url: 'https://nodejs.org/learn/asynchronous-work/understanding-setimmediate',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -499,6 +539,12 @@ c.on('ready', () => console.log('ready!')); // works thanks to nextTick`,
   'settimeout-vs-setimmediate': {
     summary:
       '`setTimeout(fn, 0)` schedules `fn` for the **timers** phase once at least ~1 ms has passed; `setImmediate(fn)` schedules it for the **check** phase, right after the poll phase. When both are called from the main module their order is non-deterministic (it depends on process performance/timer granularity), but when both are called inside an I/O callback, `setImmediate` always runs first.',
+    sources: [
+      {
+        label: 'Node.js Learn: The Node.js event loop (setImmediate vs setTimeout)',
+        url: 'https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -557,6 +603,10 @@ fs.readFile(import.meta.filename, () => {
   'commonjs-vs-es-modules': {
     summary:
       'CommonJS is Node\'s original module system: `require()` loads modules **synchronously** at runtime and `module.exports` exports a value. ES Modules are the JavaScript standard: `import`/`export` are **static** declarations, resolved and linked before code runs, loaded asynchronously, support top-level `await` and enable tree-shaking. Node picks the system by file extension (`.cjs`/`.mjs`) or the `"type"` field in package.json.',
+    sources: [
+      { label: 'Node.js docs: ECMAScript modules', url: 'https://nodejs.org/api/esm.html' },
+      { label: 'Node.js docs: CommonJS modules', url: 'https://nodejs.org/api/modules.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -717,6 +767,12 @@ declare namespace MyLegacySdk {
   'module-caching': {
     summary:
       'The first time a module is loaded, Node executes it and caches the result keyed by its resolved absolute filename. Every later `require()`/`import` of the same file returns the **same cached instance** without running the code again. This makes modules effectively singletons — useful for shared state like a DB pool, but a source of surprises if you expect fresh state.',
+    sources: [
+      {
+        label: 'Node.js docs: CommonJS modules (caching)',
+        url: 'https://nodejs.org/api/modules.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -784,6 +840,9 @@ const fresh = require('./config'); // executes config.js again
   'worker-threads-and-when-to-use-them': {
     summary:
       'The `worker_threads` module runs JavaScript in parallel threads inside the same process, each with its own V8 isolate and event loop. Workers communicate via message passing (`postMessage`) and can share memory with `SharedArrayBuffer`. Use them for **CPU-bound** work — image processing, hashing, parsing large files, compression — not for I/O, which Node already handles asynchronously.',
+    sources: [
+      { label: 'Node.js docs: Worker threads', url: 'https://nodejs.org/api/worker_threads.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -960,6 +1019,9 @@ app.post('/resize', async (req, res) => {
   'fork-vs-spawn-vs-exec': {
     summary:
       "`spawn()` launches any command and **streams** its stdout/stderr — best for long-running processes or large output. `exec()` runs a command **in a shell** and **buffers** the whole output into a callback — convenient for short commands, but limited by `maxBuffer` and risky with untrusted input. `fork()` is a special `spawn()` for **Node.js scripts** that sets up an IPC channel so parent and child can exchange messages with `send()`/`on('message')`.",
+    sources: [
+      { label: 'Node.js docs: Child process', url: 'https://nodejs.org/api/child_process.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1042,6 +1104,13 @@ process.on('message', async ({ month }) => {
   'set-up-typescript-in-node-js': {
     summary:
       'Install `typescript` and `@types/node` as dev dependencies, create a `tsconfig.json` with Node-appropriate settings (`"module": "nodenext"`, a modern `target`, `strict: true`, `outDir`/`rootDir`), compile with `tsc` to JavaScript for production, and use a fast runner like `tsx` (or Node\'s built-in type stripping in recent versions) during development.',
+    sources: [
+      {
+        label: 'Node.js Learn: Running TypeScript natively',
+        url: 'https://nodejs.org/learn/typescript/run-natively',
+      },
+      { label: 'Node.js docs: Modules: TypeScript', url: 'https://nodejs.org/api/typescript.html' },
+    ],
     details: [
       {
         type: 'paragraph',

@@ -6,6 +6,16 @@ export const answers: AnswerMap = {
   'microtasks-vs-macrotasks-order': {
     summary:
       'It prints `1, 5, 7, 3, 4, 6, 2`: all synchronous code first, then every microtask (`then`, `queueMicrotask`, the code after `await`) in the order they were queued, and only then the `setTimeout` callback. Microtasks always drain completely before the event loop takes the next macrotask.',
+    sources: [
+      {
+        label: 'MDN: Using microtasks',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide',
+      },
+      {
+        label: 'MDN: JavaScript execution model',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -96,6 +106,16 @@ export const answers: AnswerMap = {
   'var-vs-let-in-a-settimeout-loop': {
     summary:
       'It prints `var: 3` three times, then `let: 0`, `let: 1`, `let: 2`: `var` has one binding for the whole function, so every callback reads its final value, while `let` in a `for` header creates a fresh binding per iteration that each closure captures.',
+    sources: [
+      {
+        label: 'MDN: let',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let',
+      },
+      {
+        label: 'MDN: Closures',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -186,6 +206,16 @@ export const answers: AnswerMap = {
   'this-method-detached-arrow-callback': {
     summary:
       'It prints `hi Asha`, `hi undefined`, `hi undefined`, `callback: false`, `arrow callback: Asha`: `this` is decided by how a function is called, except arrow functions, which take `this` from the surrounding scope.',
+    sources: [
+      {
+        label: 'MDN: this',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this',
+      },
+      {
+        label: 'MDN: Arrow function expressions',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -276,6 +306,13 @@ export const answers: AnswerMap = {
   'hoisting-and-the-temporal-dead-zone': {
     summary:
       'It prints `function`, `undefined`, `declared`, `ReferenceError`, `undefined`: function declarations are hoisted with their body, `var` is hoisted and set to `undefined`, and `let` is hoisted but unusable until its line runs (the temporal dead zone).',
+    sources: [
+      { label: 'MDN: Hoisting', url: 'https://developer.mozilla.org/en-US/docs/Glossary/Hoisting' },
+      {
+        label: 'MDN: let (temporal dead zone)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -365,6 +402,16 @@ export const answers: AnswerMap = {
   'async-return-values-and-uncaught-rejections': {
     summary:
       'It prints `true`, `42`, `plain value`, `after fail()`, and then Node crashes with `Error: boom`: an `async` function always returns a promise, `await` on a plain value just wraps it, and calling an async function that throws without `await` or `.catch` creates an unhandled rejection.',
+    sources: [
+      {
+        label: 'MDN: async function',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function',
+      },
+      {
+        label: 'MDN: unhandledrejection event',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/unhandledrejection_event',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -454,6 +501,16 @@ export const answers: AnswerMap = {
   'references-const-and-shallow-copies': {
     summary:
       "It prints `Ben`, `Delhi`, `[ 'a', 'b' ]`, `false true`, `TypeError`: assignment copies a reference, spread makes a shallow copy (nested objects are still shared), and `const` stops reassignment, not mutation.",
+    sources: [
+      {
+        label: 'MDN: const',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const',
+      },
+      {
+        label: 'MDN: Spread syntax',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -544,6 +601,12 @@ export const answers: AnswerMap = {
   'counter-factory-and-shared-closures': {
     summary:
       'It prints `3 1 3`: each call to `makeCounter` creates its own `count`, both functions returned from one call share that same variable, and destructuring the functions does not copy the state.',
+    sources: [
+      {
+        label: 'MDN: Closures',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -634,6 +697,16 @@ export const answers: AnswerMap = {
   'predict-type-coercion': {
     summary:
       'It prints `12`, `2`, `33`, `123`, `true`, `true false`, `false`, an empty line, `[object Object]`, `1,23`, `2`: `+` concatenates as soon as one side is a string, other arithmetic operators convert to numbers, and `==` follows a fixed set of conversion rules.',
+    sources: [
+      {
+        label: 'MDN: Type coercion',
+        url: 'https://developer.mozilla.org/en-US/docs/Glossary/Type_coercion',
+      },
+      {
+        label: 'MDN: Addition (+)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -724,6 +797,16 @@ export const answers: AnswerMap = {
   'prototypes-shadowing-class-fields-vs-methods': {
     summary:
       'It prints `Rex makes a woof sound`, `false true`, `false true`, `own patched`: methods live once on the prototype, class fields (including arrow fields) are copied onto every instance, and an own property shadows anything up the prototype chain.',
+    sources: [
+      {
+        label: 'MDN: Public class fields',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Public_class_fields',
+      },
+      {
+        label: 'MDN: Inheritance and the prototype chain',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
+      },
+    ],
     details: [
       {
         type: 'callout',
@@ -813,6 +896,16 @@ export const answers: AnswerMap = {
   'promise-all-vs-allsettled-with-a-rejection': {
     summary:
       "It prints `all rejected: b-failed` and then `[ 'a', 'x b-failed', 'c' ]`: `Promise.all` rejects as soon as any input rejects, while `Promise.allSettled` always waits for every input and reports each result.",
+    sources: [
+      {
+        label: 'MDN: Promise.all()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all',
+      },
+      {
+        label: 'MDN: Promise.allSettled()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled',
+      },
+    ],
     details: [
       {
         type: 'callout',

@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'optimizing-an-angular-app': {
     summary:
       "**Lazy loading** splits features into chunks loaded on demand (`loadComponent`/`loadChildren`, `@defer`). **OnPush** makes Angular skip components whose inputs didn't change. **trackBy** (now `track` in `@for`) lets Angular reuse DOM rows instead of recreating them when a list updates. **Caching** avoids repeating identical HTTP calls — in a service, with `shareReplay`, or with an HTTP interceptor — plus browser/CDN caching of assets.",
+    sources: [
+      {
+        label: 'Angular docs: Runtime performance optimization',
+        url: 'https://angular.dev/best-practices/runtime-performance',
+      },
+      {
+        label: 'Angular docs: Deferred loading with @defer',
+        url: 'https://angular.dev/guide/templates/defer',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -172,6 +182,12 @@ export class OrdersComponent {
   'virtual-scrolling-and-pagination': {
     summary:
       'Never load or render everything. On the API, paginate (`?page=2&size=50` or cursor-based `?after=<id>&limit=50`) with a server-enforced max page size. In the UI, either show pages (paginator, or infinite scroll that fetches the next page near the end) and/or render only visible rows with CDK virtual scrolling (`cdk-virtual-scroll-viewport` + `*cdkVirtualFor`), so 100k records cost the same DOM as ~20.',
+    sources: [
+      {
+        label: 'Angular CDK: Scrolling (virtual scroll)',
+        url: 'https://material.angular.dev/cdk/scrolling/overview',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -298,6 +314,9 @@ export class LogViewerComponent {
   'ssr-vs-csr': {
     summary:
       'With **CSR**, the server sends a nearly empty HTML shell plus JavaScript; the browser downloads and runs the app to build the page. With **SSR**, the server runs the Angular app per request and sends fully rendered HTML, so content appears fast and is crawlable; the browser then **hydrates** it (reuses the DOM and attaches event listeners). Angular supports SSR, prerendering (SSG) and per-route render modes via `@angular/ssr`.',
+    sources: [
+      { label: 'Angular docs: Server and hybrid rendering', url: 'https://angular.dev/guide/ssr' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -389,6 +408,13 @@ export const serverRoutes: ServerRoute[] = [
   'analysing-and-reducing-the-bundle': {
     summary:
       'I start from the build output: `ng build` prints initial vs lazy chunks with estimated transfer sizes, and `ng build --stats-json` gives a metafile I load into the esbuild bundle analyzer to see which packages sit in the initial chunk and why. Then I move code out of the initial chunk (lazy routes with `loadComponent`/`loadChildren`, `@defer` for heavy below-the-fold UI), fix tree-shaking blockers (CommonJS deps, side-effectful barrels, whole-library imports) and lock the result in with `budgets` in `angular.json`.',
+    sources: [
+      { label: 'Angular docs: Building Angular apps', url: 'https://angular.dev/tools/cli/build' },
+      {
+        label: 'Angular docs: Deferred loading with @defer',
+        url: 'https://angular.dev/guide/templates/defer',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -484,6 +510,16 @@ npx source-map-explorer dist/<app>/browser/main-*.js`,
   'defer-and-incremental-hydration-for-cwv': {
     summary:
       "Both reduce the JavaScript that must download, parse and execute before the page is usable. `@defer` splits non-critical UI into lazy chunks, so the main thread is free sooner (better LCP render delay, Total Blocking Time and INP). Incremental hydration (`hydrate on ...` triggers) goes further with SSR: the server renders the full HTML, but each block's code is only fetched and hydrated when its trigger fires. The rules are: never defer the LCP element, and give placeholders a reserved size so they do not cause CLS.",
+    sources: [
+      {
+        label: 'Angular docs: Incremental hydration',
+        url: 'https://angular.dev/guide/incremental-hydration',
+      },
+      {
+        label: 'Angular docs: Deferred loading with @defer',
+        url: 'https://angular.dev/guide/templates/defer',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -584,6 +620,12 @@ providers: [
   'how-ngoptimizedimage-helps-lcp-and-cls': {
     summary:
       '`NgOptimizedImage` (the `ngSrc` directive) enforces image best practices. For **CLS** it requires `width`/`height` (or `fill`), so the browser reserves space before the image loads. For **LCP** the `priority` attribute marks the hero image as high priority (`fetchpriority="high"`, eager loading, and a preload hint when rendered with SSR), while every other image is lazy-loaded by default. With an image loader it also generates a responsive `srcset`, so the browser downloads the right size, and in dev mode it warns about common mistakes.',
+    sources: [
+      {
+        label: 'Angular docs: Getting started with NgOptimizedImage',
+        url: 'https://angular.dev/guide/image-optimization',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Basic usage' },
       {
@@ -668,6 +710,13 @@ providers: [provideImgixLoader('https://my-shop.imgix.net/')]
   'finding-slow-change-detection': {
     summary:
       'I record the slow interaction in the Angular DevTools **Profiler**, which shows each change-detection cycle as a bar and which components took the time and what triggered it. Then I confirm in the Chrome **Performance** panel, where Angular adds its own track so long tasks can be traced to component templates. The usual culprits are function calls or impure pipes in templates, big `@for` lists with a bad `track`, and noisy zone triggers like `mousemove` or `setInterval`; the fixes are OnPush, signals with `computed()`, pure pipes, a stable `track`, and keeping noisy events outside Angular or going zoneless.',
+    sources: [
+      { label: 'Angular docs: Angular DevTools', url: 'https://angular.dev/tools/devtools' },
+      {
+        label: 'Angular docs: Profiling with the Chrome DevTools',
+        url: 'https://angular.dev/best-practices/profiling-with-chrome-devtools',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -772,6 +821,12 @@ provideZoneChangeDetection({ eventCoalescing: true });
   'moving-work-to-a-web-worker': {
     summary:
       "Move work to a web worker when it is CPU-heavy and long enough to block the main thread (parsing a large CSV/JSON, sorting or filtering tens of thousands of rows, image processing, crypto, diffing), because a long task freezes input and hurts INP. Do not use one for DOM work (workers have no DOM) or small tasks, where `postMessage` serialisation costs more than it saves. In Angular, `ng generate web-worker` sets up the build, you create it with `new Worker(new URL('./x.worker', import.meta.url), { type: 'module' })`, and wrap it in a service that exposes a signal or Observable.",
+    sources: [
+      {
+        label: 'Angular docs: Background processing using web workers',
+        url: 'https://angular.dev/ecosystem/web-workers',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'When it helps (and when it does not)' },
       {

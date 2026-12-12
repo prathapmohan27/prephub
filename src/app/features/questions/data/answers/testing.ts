@@ -4,6 +4,7 @@ export const answers: AnswerMap = {
   'angular-testing-frameworks-you-have-used': {
     summary:
       "Yes — structure the answer around the testing pyramid: unit/component tests with Angular's `TestBed` (run by Vitest in new Angular CLI projects, Jasmine + Karma in older ones, or Jest), HTTP tests with `HttpTestingController`, and end-to-end tests with Playwright or Cypress. Then give one concrete example of what you tested and why it mattered.",
+    sources: [{ label: 'Angular docs: Testing', url: 'https://angular.dev/guide/testing' }],
     details: [
       {
         type: 'paragraph',
@@ -99,6 +100,12 @@ it('loads users', () => {
   'mocking-a-service': {
     summary:
       "Replace the real service in the test's DI container with a fake: `providers: [{ provide: UserService, useValue: mockUserService }]`, where the mock is an object of spies (`vi.fn()`, `jasmine.createSpyObj`, `jest.fn()`) returning controlled data such as `of(users)`. The component under test then gets the mock injected without any code changes.",
+    sources: [
+      {
+        label: 'Angular docs: Testing services',
+        url: 'https://angular.dev/guide/testing/services',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -187,6 +194,13 @@ vi.spyOn(service, 'checkout').mockReturnValue(of({ orderId: 'A1' }));
   'testing-before-the-backend-is-ready': {
     summary:
       'Use the API contract (OpenAPI/Swagger or agreed JSON samples) as the source of truth and mock the backend at the network boundary: typed models generated from the contract, `HttpTestingController` in unit tests, a mock server such as MSW (Mock Service Worker) or json-server — or an Angular mock interceptor behind an environment flag — for running the app, and Playwright route mocking for E2E. Then add contract tests so drift is caught when the real API arrives.',
+    sources: [
+      { label: 'Mock Service Worker docs', url: 'https://mswjs.io/docs/' },
+      {
+        label: 'Angular docs: Testing HTTP requests',
+        url: 'https://angular.dev/guide/testing/http',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -291,6 +305,12 @@ test('order history renders', async ({ page }) => {
   'testbed-and-componentfixture-setup': {
     summary:
       '`TestBed.configureTestingModule()` builds a small DI environment for the test — you import the standalone component and override its dependencies with fakes. `TestBed.createComponent()` returns a `ComponentFixture`, which gives you the component instance, its host DOM (`nativeElement` / `debugElement`) and control over change detection (`await fixture.whenStable()` or `detectChanges()`). Then you act on the DOM and assert on what the user would see.',
+    sources: [
+      {
+        label: 'Angular docs: Basics of testing components',
+        url: 'https://angular.dev/guide/testing/components-basics',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -388,6 +408,12 @@ describe('ProductListComponent', () => {
   'testing-signal-inputs-and-outputs': {
     summary:
       "Set signal inputs through the fixture with `fixture.componentRef.setInput('name', value)` — you can't assign to an `input()` signal directly because it is read-only. For outputs, subscribe to the `OutputEmitterRef` (`component.addToCart.subscribe(...)`), trigger the UI action, and assert on what was emitted. For realistic binding tests, render the component inside a small test host component.",
+    sources: [
+      {
+        label: 'Angular docs: Basics of testing components',
+        url: 'https://angular.dev/guide/testing/components-basics',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Component under test' },
       {
@@ -483,6 +509,12 @@ it('works through real template bindings', async () => {
   'testing-http-with-httptestingcontroller': {
     summary:
       'Provide the real `HttpClient` with `provideHttpClient()` followed by `provideHttpClientTesting()`, which swaps the backend for an in-memory mock. Call the service, use `HttpTestingController.expectOne()` to assert that exactly one matching request was made (URL, method, params, body, headers), answer it with `req.flush(data)` or an error, and finish with `verify()` to fail on any unexpected or unhandled requests.',
+    sources: [
+      {
+        label: 'Angular docs: Testing HTTP requests',
+        url: 'https://angular.dev/guide/testing/http',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -589,6 +621,7 @@ describe('ProductService', () => {
   'testing-timers-and-debounced-search': {
     summary:
       "Control time instead of waiting for it. In zone.js projects the classic tools are `fakeAsync()` with `tick()` / `flush()`. In zoneless projects — the default for new Angular apps — those don't work, so you use the test runner's fake timers: `vi.useFakeTimers()`, then `await vi.advanceTimersByTimeAsync(300)` to move past a debounce, and `await vi.runAllTimersAsync()` to let rendering finish. Promises and observables that resolve immediately can simply be awaited.",
+    sources: [{ label: 'Vitest API: vi (fake timers)', url: 'https://vitest.dev/api/vi.html' }],
     details: [
       {
         type: 'paragraph',
@@ -698,6 +731,16 @@ it('debounces (zone-based)', fakeAsync(() => {
   'testing-onpush-and-zoneless-components': {
     summary:
       '`fixture.whenStable()` returns a promise that resolves when Angular has no pending work — scheduled change detection and other registered pending tasks — so after `await fixture.whenStable()` the DOM reflects the latest state. In zoneless apps the fixture auto-detects changes, so you change state the Angular way (signals, `setInput()`, DOM events), then `await fixture.whenStable()`. For OnPush, remember that a plain field mutation is not a notification — use signals or `markForCheck()`, exactly as in production.',
+    sources: [
+      {
+        label: 'Angular docs: Angular without ZoneJS (Zoneless)',
+        url: 'https://angular.dev/guide/zoneless',
+      },
+      {
+        label: 'Angular docs: Basics of testing components',
+        url: 'https://angular.dev/guide/testing/components-basics',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -771,6 +814,16 @@ it('does NOT update for a plain field mutation (OnPush)', async () => {
   'testing-a-functional-guard-or-interceptor': {
     summary:
       "Functional guards and interceptors are plain functions that call `inject()`, so run them inside `TestBed.runInInjectionContext(() => authGuard(route, state))` with mocked dependencies and assert on the return value (`true` or a `UrlTree`). For an end-to-end check of the routing config use `RouterTestingHarness`. Test interceptors through the real pipeline: `provideHttpClient(withInterceptors([authTokenInterceptor]))` plus `provideHttpClientTesting()`, then inspect the captured request's headers.",
+    sources: [
+      {
+        label: 'Angular docs: Testing HTTP requests',
+        url: 'https://angular.dev/guide/testing/http',
+      },
+      {
+        label: 'Angular docs: Control route access with guards',
+        url: 'https://angular.dev/guide/routing/route-guards',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The code under test' },
       {
@@ -886,6 +939,12 @@ it('does not send the token to third-party URLs', () => {
   'component-harnesses': {
     summary:
       "A component harness is a test-only class from `@angular/cdk/testing` that exposes a component's behaviour through a high-level API — `button.click()`, `select.open()`, `input.setValue('x')` — instead of raw CSS selectors. Angular Material ships harnesses for its components (`MatButtonHarness`, `MatInputHarness`, …) and you can write your own by extending `ComponentHarness`. They make tests readable, resistant to DOM refactors, and automatically wait for Angular to stabilise.",
+    sources: [
+      {
+        label: 'Angular docs: Component harnesses overview',
+        url: 'https://angular.dev/guide/testing/component-harnesses-overview',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -975,6 +1034,10 @@ await laptop.addToCart();`,
   'vitest-vs-karma-jasmine-vs-jest': {
     summary:
       'New Angular CLI projects use **Vitest** through the `@angular/build:unit-test` builder, running in Node with jsdom by default (a real browser is optional). Karma + Jasmine was the long-time default but Karma is deprecated, though the builder can still run it via `runner: "karma"`. Jest was only ever supported experimentally by the CLI and is usually used via community presets. The `TestBed` API is identical across all of them — what changes is speed, the environment (real browser vs simulated DOM) and the mocking/assertion syntax.',
+    sources: [
+      { label: 'Angular docs: Testing', url: 'https://angular.dev/guide/testing' },
+      { label: 'Vitest guide', url: 'https://vitest.dev/guide/' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1057,6 +1120,16 @@ expect(x).toBeTrue();                              expect(x).toBe(true);`,
   'unit-vs-end-to-end-test-coverage': {
     summary:
       'Unit and component tests cover logic and every state of a single unit — services, pipes, signals/computed, guards, interceptors, and component rendering with mocked dependencies — because they are fast and pinpoint failures. End-to-end tests with Playwright or Cypress cover a handful of critical user journeys through the real app in a real browser: login, search → add to cart → checkout, permissions. Push each check to the lowest level that can catch the bug.',
+    sources: [
+      {
+        label: 'Martin Fowler: The Practical Test Pyramid',
+        url: 'https://martinfowler.com/articles/practical-test-pyramid.html',
+      },
+      {
+        label: 'Playwright docs: Best practices',
+        url: 'https://playwright.dev/docs/best-practices',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1118,6 +1191,12 @@ test('customer can search and add a product to the cart', async ({ page }) => {
   'avoiding-flaky-tests': {
     summary:
       "A flaky test passes or fails without any code change. The usual causes are timing (real timers, `setTimeout` waits, not awaiting `whenStable()`), shared state leaking between tests (module-level mocks, fake timers or `localStorage` not reset), order dependence, real network or dates, and brittle selectors. Fix them by making the test deterministic: fake the clock, await Angular's stability, reset state in `beforeEach`/`afterEach`, mock the network and `Date`, and query by stable, user-facing attributes.",
+    sources: [
+      {
+        label: 'Playwright docs: Best practices',
+        url: 'https://playwright.dev/docs/best-practices',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

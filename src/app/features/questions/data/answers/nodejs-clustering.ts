@@ -4,6 +4,7 @@ export const answers: AnswerMap = {
   'clustering-and-why-it-is-needed': {
     summary:
       'Clustering means running several Node.js processes (workers) of the same app, usually one per CPU core, that share the same server port. A single Node process runs your JavaScript on one thread, so it can only use one core; clustering lets one machine use all its cores and keeps the service up if one worker crashes.',
+    sources: [{ label: 'Node.js docs: Cluster', url: 'https://nodejs.org/api/cluster.html' }],
     details: [
       {
         type: 'paragraph',
@@ -60,6 +61,7 @@ export const answers: AnswerMap = {
   'implement-the-cluster-module': {
     summary:
       'Use the built-in `node:cluster` module: in the primary process (`cluster.isPrimary`) fork one worker per CPU with `cluster.fork()` and restart workers on `exit`; in each worker, start the HTTP server normally. All workers can call `listen()` on the same port and the primary distributes connections between them.',
+    sources: [{ label: 'Node.js docs: Cluster', url: 'https://nodejs.org/api/cluster.html' }],
     details: [
       {
         type: 'paragraph',
@@ -161,6 +163,9 @@ setInterval(() => process.send({ type: 'stats', requests }), 5000);`,
   'how-cluster-distributes-requests': {
     summary:
       'Node supports two strategies. The default on every platform except Windows is round-robin (`SCHED_RR`): the primary accepts each TCP connection and hands it to the next worker in turn. The other (`SCHED_NONE`) lets the primary create the listening socket and pass it to workers, which then compete to accept connections — the OS decides, which often leads to uneven load.',
+    sources: [
+      { label: 'Node.js docs: Cluster (how it works)', url: 'https://nodejs.org/api/cluster.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -224,6 +229,7 @@ cluster.schedulingPolicy = cluster.SCHED_RR;   // round-robin
   'share-state-between-workers': {
     summary:
       'Workers are separate processes with separate memory, so you cannot share JavaScript objects. Either keep the app stateless and put shared state in an external store like Redis or a database (the standard answer), or pass messages through the primary with IPC (`process.send` / `worker.send`) for small, non-critical coordination.',
+    sources: [{ label: 'Node.js docs: Cluster', url: 'https://nodejs.org/api/cluster.html' }],
     details: [
       {
         type: 'paragraph',
@@ -311,6 +317,12 @@ if (cluster.isPrimary) {
   'pm2-process-management': {
     summary:
       'PM2 is a production process manager for Node.js. It keeps apps alive (auto-restart on crash), runs them in cluster mode across all cores with `-i max`, supports zero-downtime reloads, collects logs, monitors CPU/memory, and can generate startup scripts so apps come back after a server reboot.',
+    sources: [
+      {
+        label: 'PM2 docs: Cluster mode',
+        url: 'https://pm2.keymetrics.io/docs/usage/cluster-mode/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

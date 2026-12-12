@@ -4,6 +4,17 @@ export const answers: AnswerMap = {
   'design-a-rate-limiter': {
     summary:
       'Clarify the rules (limit per user, API key or IP; how many requests per window; what happens when exceeded), choose an algorithm — fixed window, sliding window log/counter, or token bucket — and store counters in a shared, fast store like Redis with atomic operations so all Node instances agree. Expose it as middleware that returns `429 Too Many Requests` with `Retry-After` and rate-limit headers.',
+    sources: [
+      {
+        label:
+          'Cloudflare blog: How we built rate limiting capable of scaling to millions of domains',
+        url: 'https://blog.cloudflare.com/counting-things-a-lot-of-different-things/',
+      },
+      {
+        label: 'Azure Architecture Center: Rate Limiting pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -218,6 +229,12 @@ const randomCode = () => Array.from({ length: 7 }, () => ALPHABET[randomInt(62)]
   'design-a-notification-system': {
     summary:
       'Expose a single Notification API that accepts an event (who, which template, data), checks user preferences and rate limits, renders the content per channel, and enqueues one job per channel. Separate worker pools for email, SMS and push call the providers (SES/SendGrid, Twilio, FCM/APNs) with retries, backoff, fallbacks and a dead-letter queue. Delivery status is tracked in a database, and idempotency keys prevent duplicate sends.',
+    sources: [
+      {
+        label: 'microservices.io: Transactional outbox',
+        url: 'https://microservices.io/patterns/data/transactional-outbox.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Requirements' },
       {

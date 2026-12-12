@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'wildcard-as-the-first-route': {
     summary:
       "Every navigation matches it. The router uses a first-match-wins strategy in array order, and `**` matches any URL, so all routes after it become unreachable — the app would show the Not Found page (or perform the wildcard's redirect) for every URL, including the home page. That is why the wildcard must always be last.",
+    sources: [
+      {
+        label: 'Angular docs: Define routes',
+        url: 'https://angular.dev/guide/routing/define-routes',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -125,6 +131,12 @@ export const productResolver: ResolveFn<Product> = route => {
   'multiple-router-outlets': {
     summary:
       'Yes. Besides the primary `<router-outlet>`, you can add **named (auxiliary) outlets** like `<router-outlet name="sidebar">` and target them with routes that have `outlet: \'sidebar\'`. Their state is encoded in the URL in parentheses, e.g. `/inbox(sidebar:chat)`. You also get multiple outlets naturally through **nested routes**, where each parent component has its own `<router-outlet>` for its children.',
+    sources: [
+      {
+        label: 'Angular docs: Show routes with outlets',
+        url: 'https://angular.dev/guide/routing/show-routes-with-outlets',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Named outlets' },
       {
@@ -199,6 +211,12 @@ this.router.navigate([{ outlets: { popup: null } }]); // close`,
   'tracking-every-route-change': {
     summary:
       'Subscribe to `Router.events`, filter for `NavigationEnd` (plus `NavigationError`/`NavigationCancel` if you want failures), and send `urlAfterRedirects` to your analytics service. Do it once in a root-level service started at bootstrap (e.g. via `provideAppInitializer`), so it covers every route. For timing, pair `NavigationStart` with `NavigationEnd`.',
+    sources: [
+      {
+        label: 'Angular docs: Router lifecycle and events',
+        url: 'https://angular.dev/guide/routing/lifecycle-and-events',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Router event sequence' },
       {
@@ -285,6 +303,12 @@ function routePattern(snapshot: ActivatedRouteSnapshot): string {
   'lazy-loading-with-loadcomponent': {
     summary:
       "`loadComponent: () => import('./x').then(m => m.XComponent)` lazy-loads one standalone component. `loadChildren` lazy-loads a set of routes — either a `Routes` array exported from a file (modern) or an NgModule that calls `RouterModule.forChild()` (legacy). Both return a Promise, so the bundler creates a separate chunk downloaded on first navigation.",
+    sources: [
+      {
+        label: 'Angular docs: Define routes (lazily loaded components and routes)',
+        url: 'https://angular.dev/guide/routing/define-routes',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'loadComponent — one standalone component' },
       {
@@ -530,6 +554,16 @@ export class AppRoutingModule {}`,
   'lazy-loading-and-preloading-strategies': {
     summary:
       "Lazy loading downloads a route's code only when the user navigates there, making the initial load fast. Preloading is the complement: after the app has started, the router downloads lazy chunks in the background so later navigation is instant. Angular ships `NoPreloading` (default) and `PreloadAllModules`; you can write a custom `PreloadingStrategy` (e.g. preload only routes flagged with `data: { preload: true }`, or based on network speed).",
+    sources: [
+      {
+        label: 'Angular docs: Define routes',
+        url: 'https://angular.dev/guide/routing/define-routes',
+      },
+      {
+        label: 'Angular docs: PreloadAllModules',
+        url: 'https://angular.dev/api/router/PreloadAllModules',
+      },
+    ],
     details: [
       {
         type: 'flow',
@@ -605,6 +639,12 @@ provideRouter(routes, withPreloading(SelectivePreloadingStrategy));`,
   'route-guard-types': {
     summary:
       '`canMatch` decides whether a route config may even be matched (and its lazy chunk loaded); `canActivate` decides whether a matched route may be entered; `canActivateChild` does the same for every child of a route; `canDeactivate` decides whether the user may leave the current component (unsaved changes); and `resolve` is not a yes/no guard but pre-fetches data before the component activates.',
+    sources: [
+      {
+        label: 'Angular docs: Control route access with guards',
+        url: 'https://angular.dev/guide/routing/route-guards',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'All five on one config' },
       {
@@ -716,6 +756,13 @@ export const authGuard: CanActivateFn = (route, state) => {
   'canmatch-vs-canload': {
     summary:
       'Both can stop a lazy route\'s code from being downloaded, but `canLoad` is deprecated and limited: it only applies to `loadChildren` routes and only runs until the chunk is loaded once. `canMatch` replaces it — it works on any route (eager or lazy), runs on every navigation, and returning `false` means "this route does not match", so the router keeps looking for another route with the same path instead of cancelling.',
+    sources: [
+      { label: 'Angular docs: CanMatchFn', url: 'https://angular.dev/api/router/CanMatchFn' },
+      {
+        label: 'Angular docs: CanLoad (deprecated)',
+        url: 'https://angular.dev/api/router/CanLoad',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The behaviour difference' },
       {
@@ -778,6 +825,12 @@ export const routes: Routes = [
   'restricting-routes-with-guards': {
     summary:
       'Create a functional `CanActivateFn` (or `CanMatchFn`) that checks the auth service and returns `true`, or a `UrlTree` to `/login` (with a `returnUrl`) or `/forbidden`. Attach it with `canActivate: [authGuard]` to individual routes, `canActivateChild` on a parent to cover a whole section, or `canMatch` on lazy routes so the code is not even downloaded. After login, navigate back to `returnUrl`.',
+    sources: [
+      {
+        label: 'Angular docs: Control route access with guards',
+        url: 'https://angular.dev/guide/routing/route-guards',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Guard that waits for async auth state' },
       {
@@ -938,6 +991,12 @@ export const routes: Routes = [
   resolvers: {
     summary:
       "A resolver is a function (`ResolveFn<T>`) attached to a route's `resolve` property that fetches data BEFORE the route activates. The router waits for it to emit, then puts the result in `ActivatedRoute.data` (or a component input), so the component renders with its data already present. If it errors, the navigation fails; if it emits nothing, the navigation is cancelled.",
+    sources: [
+      {
+        label: 'Angular docs: Data resolvers',
+        url: 'https://angular.dev/guide/routing/data-resolvers',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Defining and using a resolver' },
       {

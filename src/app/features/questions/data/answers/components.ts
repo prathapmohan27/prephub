@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'standalone-components': {
     summary:
       'A standalone component declares its own dependencies in its `imports` array instead of being declared in an NgModule. Since Angular 19 components are standalone by default, so you no longer need NgModules at all: less boilerplate, clearer dependencies, easier lazy loading and better tree-shaking.',
+    sources: [
+      {
+        label: 'Angular docs: Anatomy of a component',
+        url: 'https://angular.dev/guide/components',
+      },
+      {
+        label: 'Angular docs: Migration to standalone',
+        url: 'https://angular.dev/reference/migrations/standalone',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -140,6 +150,12 @@ export class FeatureModule {}`,
   'lifecycle-hooks-order-and-purpose': {
     summary:
       'Order: constructor → `ngOnChanges` → `ngOnInit` → `ngDoCheck` → `ngAfterContentInit` → `ngAfterContentChecked` → `ngAfterViewInit` → `ngAfterViewChecked`; then on every change detection `ngOnChanges` (if inputs changed) → `ngDoCheck` → `ngAfterContentChecked` → `ngAfterViewChecked`; finally `ngOnDestroy`. The "Init" hooks run once, the "Checked" hooks run every cycle.',
+    sources: [
+      {
+        label: 'Angular docs: Component lifecycle',
+        url: 'https://angular.dev/guide/components/lifecycle',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -438,6 +454,16 @@ this.user.name = 'C';            // ❌ same reference → no ngOnChanges (but v
   'content-projection-and-viewchild': {
     summary:
       "Content projection lets a parent pass markup into a child, which renders it where it places `<ng-content>` (optionally with `select` slots). `ViewChild`/`viewChild()` queries elements or components in a component's OWN template, while `ContentChild`/`contentChild()` queries the projected content. View queries resolve in `ngAfterViewInit`, content queries in `ngAfterContentInit`.",
+    sources: [
+      {
+        label: 'Angular docs: Content projection with ng-content',
+        url: 'https://angular.dev/guide/components/content-projection',
+      },
+      {
+        label: 'Angular docs: Referencing component children with queries',
+        url: 'https://angular.dev/guide/components/queries',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -520,6 +546,16 @@ export class TabsComponent {
   'ng-content-vs-ng-template': {
     summary:
       '`<ng-content>` is a placeholder that projects content the parent passes in — it is always rendered once, eagerly, and the child cannot repeat or delay it. `<ng-template>` defines a block of markup that is NOT rendered until code (`*ngTemplateOutlet`, `ViewContainerRef`, a structural directive) instantiates it — zero, one or many times, optionally with context data.',
+    sources: [
+      {
+        label: 'Angular docs: Create template fragments with ng-template',
+        url: 'https://angular.dev/guide/templates/ng-template',
+      },
+      {
+        label: 'Angular docs: Content projection with ng-content',
+        url: 'https://angular.dev/guide/components/content-projection',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -591,6 +627,12 @@ export class ListComponent<T extends { id: number; name: string }> {
   'creating-components-dynamically': {
     summary:
       'When the component type is only known at runtime, I render it with `NgComponentOutlet` in the template if possible, or `ViewContainerRef.createComponent()` in code when I need the `ComponentRef` to set inputs, subscribe to outputs or control its lifetime. Combined with a lazy `import()`, it is worth it for plugin-style UIs: dashboard widgets from config, CMS blocks, dialogs. For a small fixed set of variants, a plain `@switch` is simpler and fully type-checked.',
+    sources: [
+      {
+        label: 'Angular docs: Programmatically rendering components',
+        url: 'https://angular.dev/guide/components/programmatic-rendering',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Option 1: `NgComponentOutlet` in the template' },
       {
@@ -704,6 +746,16 @@ export class PluginSlot {
   'designing-a-reusable-component-api': {
     summary:
       'I design from the consumer side: the smallest set of typed inputs for data and configuration, outputs that describe user intent rather than internal events, `model()` only for genuine two-way state, content projection for markup the consumer owns, and template slots (`TemplateRef` with a typed context) when the consumer must render per-item content. Everything else stays private, so the component can change inside without breaking callers.',
+    sources: [
+      {
+        label: 'Angular docs: Accepting data with input properties',
+        url: 'https://angular.dev/guide/components/inputs',
+      },
+      {
+        label: 'Angular docs: Custom events with outputs',
+        url: 'https://angular.dev/guide/components/outputs',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Inputs: data and configuration' },
       {
@@ -824,6 +876,13 @@ export class SelectList<T> {
   'smart-vs-presentational-with-signals': {
     summary:
       'Smart (container) components know where data comes from: they inject stores and services, read route params, and turn user intent into actions. Presentational components only receive data through `input()`, emit intent through `output()`, and hold at most local UI state, so they are easy to reuse and test. Signals make the boundary cleaner: the container passes signal values down, uses `computed()` for view models, and presentational components stay `OnPush` with no subscriptions.',
+    sources: [
+      {
+        label: 'Angular docs: Accepting data with input properties',
+        url: 'https://angular.dev/guide/components/inputs',
+      },
+      { label: 'Angular docs: Signals', url: 'https://angular.dev/guide/signals' },
+    ],
     details: [
       { type: 'heading3', text: 'Responsibilities' },
       {

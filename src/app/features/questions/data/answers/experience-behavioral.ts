@@ -1081,6 +1081,12 @@ Use TestBed with a mocked UserService. Do not use deprecated APIs."`,
   'giving-and-receiving-code-review-feedback': {
     summary:
       'When giving feedback, be kind and specific: comment on the code, not the person, explain the why, ask questions rather than issue commands, and clearly separate blocking issues from nits. When receiving it, assume good intent, do not get defensive, ask for clarification, and either change the code or explain your reasoning — then take larger debates to a quick call.',
+    sources: [
+      {
+        label: 'Google engineering practices: How to write code review comments',
+        url: 'https://google.github.io/eng-practices/review/reviewer/comments.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1645,6 +1651,12 @@ Use TestBed with a mocked UserService. Do not use deprecated APIs."`,
   'running-an-incident-and-post-mortem': {
     summary:
       "Choose an incident where you were the one coordinating, not only fixing. Walk through how you stabilised first (rollback or mitigation), communicated clearly, found the root cause afterwards, and ran a blameless post-mortem whose action items actually got done. This differs from 'a bug you caused': the focus is how you led the response.",
+    sources: [
+      {
+        label: 'Google SRE book: Postmortem culture',
+        url: 'https://sre.google/sre-book/postmortem-culture/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'What the interviewer is assessing' },
       {
@@ -1995,6 +2007,12 @@ Use TestBed with a mocked UserService. Do not use deprecated APIs."`,
   'setting-code-review-standards': {
     summary:
       "Explain how you make review standards explicit, automate everything a machine can check, and keep human review for design, correctness and readability. Show how you agreed the standards with the team instead of imposing them, kept reviews fast, and adjusted them over time. A concrete example of improving a team's review culture makes it convincing.",
+    sources: [
+      {
+        label: 'Google engineering practices: The standard of code review',
+        url: 'https://google.github.io/eng-practices/review/reviewer/standard.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'What the interviewer is assessing' },
       {

@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'reactive-forms-in-real-apps': {
     summary:
       'Reactive Forms give you a model-driven, observable form state in the component class. Because every control exposes `valueChanges` and `statusChanges` streams, you can react to input in real time — live validation, debounced search/autosave, dependent fields, async server checks, dynamic add/remove of controls — and test all of it without a DOM.',
+    sources: [
+      {
+        label: 'Angular docs: Reactive forms',
+        url: 'https://angular.dev/guide/forms/reactive-forms',
+      },
+      {
+        label: 'Angular docs: Validating form input',
+        url: 'https://angular.dev/guide/forms/form-validation',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -109,6 +119,7 @@ canSubmit = toSignal(this.form.statusChanges.pipe(map((s) => s === 'VALID')), { 
   'setvalue-vs-patchvalue': {
     summary:
       '`setValue` replaces the value of a FormGroup/FormArray and requires an object that matches the whole structure exactly — missing or extra keys throw an error. `patchValue` updates only the keys you pass and silently ignores unknown ones. Use `setValue` when you have the complete model, `patchValue` for partial updates.',
+    sources: [{ label: 'Angular docs: FormGroup', url: 'https://angular.dev/api/forms/FormGroup' }],
     details: [
       {
         type: 'paragraph',
@@ -168,6 +179,13 @@ this.form.controls.firstName.setValue('X', { onlySelf: true });`,
   'dynamic-forms-with-formarray': {
     summary:
       'A `FormArray` holds an ordered, variable-length list of controls or groups. You expose it via a getter, push/remove `FormGroup`s at runtime (`push`, `removeAt`, `insert`, `clear`), and render it in the template with `formArrayName` plus `@for` and `[formGroupName]="$index"`.',
+    sources: [
+      { label: 'Angular docs: FormArray', url: 'https://angular.dev/api/forms/FormArray' },
+      {
+        label: 'Angular docs: Reactive forms',
+        url: 'https://angular.dev/guide/forms/reactive-forms',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -303,6 +321,12 @@ form.setControl('phones', new FormArray(user.phones.map((p) => new FormControl(p
   'show-or-hide-fields-based-on-a-selection': {
     summary:
       "Listen to the selector control's `valueChanges` and, for each dependent field, both **show/hide it in the template** with `@if` and **enable/disable it in the form model** (or add/remove the control). Disabling is key: a disabled control is excluded from `form.value` and its validators do not run, so hidden required fields don't block submission.",
+    sources: [
+      {
+        label: 'Angular docs: Reactive forms',
+        url: 'https://angular.dev/guide/forms/reactive-forms',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -393,6 +417,12 @@ form.setControl('phones', new FormArray(user.phones.map((p) => new FormControl(p
   'forms-from-json-configuration': {
     summary:
       'Define a typed field config (key, type, label, validators, options, visibility rules), loop over it to build a `FormGroup` with `FormControl`s and mapped validators, and render each field with `@for` + `@switch` on its type (or a small field component per type). The form becomes data — it can come from the server, a CMS, or a JSON file.',
+    sources: [
+      {
+        label: 'Angular docs: Building dynamic forms',
+        url: 'https://angular.dev/guide/forms/dynamic-forms',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -528,6 +558,13 @@ export class DynamicForm {
   'splitting-a-50-field-form': {
     summary:
       'No. I keep **one form model** (a single root `FormGroup` owned by a parent or a form service) but split the **UI** into section components, each bound to its own nested `FormGroup`. That gives small, testable components while validation, value and submit stay in one place.',
+    sources: [
+      {
+        label: 'Angular docs: Reactive forms',
+        url: 'https://angular.dev/guide/forms/reactive-forms',
+      },
+      { label: 'Angular docs: Typed forms', url: 'https://angular.dev/guide/forms/typed-forms' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -610,6 +647,13 @@ export class AddressSection {}`,
   'sharing-one-form-across-stepper-steps': {
     summary:
       "Create the complete `FormGroup` once — in the stepper parent or, better, in a form service provided at the stepper's component level — with one nested group per step. Each step component injects the service (or receives its nested group as an input) and binds only to its section. Step validity is just `form.controls.stepX.valid`, and the final submit reads the whole form.",
+    sources: [
+      {
+        label: 'Angular docs: Reactive forms',
+        url: 'https://angular.dev/guide/forms/reactive-forms',
+      },
+      { label: 'Angular CDK: Stepper', url: 'https://material.angular.dev/cdk/stepper/overview' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -717,6 +761,12 @@ export class AccountStep {
   'debug-a-dropdown-toggled-by-many-events': {
     summary:
       "First reproduce it, then make the state changes observable: subscribe to the control's `statusChanges` (or `events` in Angular 18+) and log with a stack trace (`console.trace`) or set a breakpoint inside it to see exactly which code path called `enable()`/`disable()`. The real fix is usually to stop toggling from many places and derive the disabled state from **one** function of the inputs.",
+    sources: [
+      {
+        label: 'Angular docs: AbstractControl (events, enable, disable)',
+        url: 'https://angular.dev/api/forms/AbstractControl',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'how-change-detection-works': {
     summary:
       'Change detection keeps the DOM in sync with component state. Something notifies Angular that state may have changed (with Zone.js: any async event; zoneless: signals, `markForCheck`, template events), then Angular walks the component tree from the root, re-evaluates each template binding, compares it with the previous value, and updates only the DOM nodes whose values changed.',
+    sources: [
+      {
+        label: 'Angular docs: Runtime performance optimization',
+        url: 'https://angular.dev/best-practices/runtime-performance',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -235,6 +241,12 @@ this.rows.push(newRow);         // ✅ Default child's @for shows the new row
   'default-vs-onpush': {
     summary:
       '`Default` checks a component on every change-detection cycle. `OnPush` checks it only when: an input reference changes, an event handler in its template (or a child) fires, `markForCheck()` is called (e.g. by `AsyncPipe`), or a signal it reads changes. Otherwise Angular skips it and its whole subtree, which is much faster but requires immutable data.',
+    sources: [
+      {
+        label: 'Angular docs: Skipping component subtrees',
+        url: 'https://angular.dev/best-practices/skipping-subtrees',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -303,6 +315,16 @@ this.users = this.users.map(u => u.id === 1 ? { ...u, name: 'X' } : u); // ✅`,
   'implementing-onpush-with-markforcheck': {
     summary:
       'Set `changeDetection: ChangeDetectionStrategy.OnPush` in the `@Component` decorator. Then make sure every state change reaches the view through an OnPush-friendly path: new input references, template events, the `async` pipe, signals — or, when you update a field from a subscription/callback yourself, inject `ChangeDetectorRef` and call `markForCheck()`.',
+    sources: [
+      {
+        label: 'Angular docs: Skipping component subtrees',
+        url: 'https://angular.dev/best-practices/skipping-subtrees',
+      },
+      {
+        label: 'Angular docs: ChangeDetectorRef',
+        url: 'https://angular.dev/api/core/ChangeDetectorRef',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -381,6 +403,12 @@ price = toSignal(inject(PriceFeed).prices$, { initialValue: 0 });
   'markforcheck-vs-detectchanges': {
     summary:
       "`markForCheck()` doesn't run change detection — it marks the component and all its ancestors as dirty so the NEXT scheduled cycle checks them (needed for OnPush). `detectChanges()` runs change detection immediately and synchronously on this component and its children only, without touching ancestors. Use markForCheck by default; detectChanges for detached views or when you need the DOM updated right now.",
+    sources: [
+      {
+        label: 'Angular docs: ChangeDetectorRef',
+        url: 'https://angular.dev/api/core/ChangeDetectorRef',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -454,6 +482,12 @@ export class LiveChartComponent {
   'change-detection-at-route-or-module-level': {
     summary:
       'Not directly — `ChangeDetectionStrategy` is a per-component setting; there is no option on a route or NgModule. What you can do: make routed/layout components OnPush (which effectively gates their whole subtree), configure how change detection is scheduled app-wide (`provideZoneChangeDetection({ eventCoalescing: true })` or `provideZonelessChangeDetection()`), set OnPush as the CLI schematic default, and trigger checks manually via `ChangeDetectorRef` or `ApplicationRef.tick()`.',
+    sources: [
+      {
+        label: 'Angular docs: Skipping component subtrees',
+        url: 'https://angular.dev/best-practices/skipping-subtrees',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -528,6 +562,12 @@ platformBrowserDynamic().bootstrapModule(AppModule, { ngZoneEventCoalescing: tru
   'change-detection-without-zone-js': {
     summary:
       'Without Zone.js, Angular no longer runs change detection after every async task. Instead, specific notifications schedule a run: a signal read in a template changes, `ChangeDetectorRef.markForCheck()` (including via the `async` pipe), an event listener bound in a template fires, `ComponentRef.setInput()`, or views being attached/removed. You enable it with `provideZonelessChangeDetection()`.',
+    sources: [
+      {
+        label: 'Angular docs: Angular without ZoneJS (Zoneless)',
+        url: 'https://angular.dev/guide/zoneless',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

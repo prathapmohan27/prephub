@@ -91,6 +91,13 @@ interface ApiError {
   'design-an-autocomplete-component': {
     summary:
       'I build it as a reusable combobox: an input that emits debounced queries, a data source that fetches suggestions with cancellation of stale requests, an in-memory cache keyed by query, and an accessible listbox popup following the ARIA combobox pattern with full keyboard support. The key concerns are request efficiency (debounce, distinct, switchMap, caching), race conditions, and accessibility — not just the dropdown styling.',
+    sources: [
+      {
+        label: 'W3C WAI: Combobox pattern',
+        url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/',
+      },
+      { label: 'RxJS docs: switchMap', url: 'https://rxjs.dev/api/operators/switchMap' },
+    ],
     details: [
       { type: 'heading3', text: '1. Requirements' },
       {
@@ -230,6 +237,13 @@ export class AutocompleteComponent {
   'design-an-infinite-scrolling-feed': {
     summary:
       'A feed is a paginated, append-only list: I fetch pages with cursor-based pagination, trigger the next page with an IntersectionObserver sentinel near the bottom, store posts in a normalized client cache, and render with virtualization once the list gets long. I add optimistic interactions (like, comment), a "new posts" banner instead of jumping content, and make sure keyboard and screen-reader users can still reach the footer and navigate posts.',
+    sources: [
+      {
+        label: 'MDN: Intersection Observer API',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API',
+      },
+      { label: 'W3C WAI: Feed pattern', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/feed/' },
+    ],
     details: [
       { type: 'heading3', text: '1. Requirements' },
       {
@@ -370,6 +384,12 @@ export class FeedStore {
   'design-a-shared-component-library': {
     summary:
       'I separate the design system into layers: design tokens (colors, spacing, typography as CSS custom properties), unstyled or lightly styled accessible primitives, and composed components with a small, stable public API. It ships as a versioned library (or a workspace library in a monorepo) with Storybook-style docs, visual and a11y tests, semantic versioning and a deprecation policy — so apps can theme it and upgrade safely without forking.',
+    sources: [
+      {
+        label: 'Angular docs: Creating libraries',
+        url: 'https://angular.dev/tools/libraries/creating-libraries',
+      },
+    ],
     details: [
       { type: 'heading3', text: '1. Requirements' },
       {
@@ -486,6 +506,16 @@ export class DsButton {
   'design-a-real-time-dashboard': {
     summary:
       'I load an initial snapshot over HTTP, then subscribe to a push channel (WebSocket for bidirectional or SSE for server-to-client) through a single connection service with reconnect and backoff. Incoming events are buffered and applied to signal-based stores in batches so the UI updates at a sane rate, widgets are lazy and independent, and changes are announced accessibly without flooding screen readers.',
+    sources: [
+      {
+        label: 'MDN: Using server-sent events',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events',
+      },
+      {
+        label: 'MDN: The WebSocket API',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API',
+      },
+    ],
     details: [
       { type: 'heading3', text: '1. Requirements' },
       {
@@ -622,6 +652,13 @@ export class MetricStore {
   'design-an-offline-first-app': {
     summary:
       'Offline-first means the UI always reads from a local store (IndexedDB) and the network is a sync mechanism, not a dependency. A service worker caches the app shell and static assets, reads come from local data and refresh in the background, and writes go into a persistent outbox queue that syncs when connectivity returns, with a conflict-resolution strategy agreed with the backend.',
+    sources: [
+      {
+        label: 'Angular docs: Service worker overview',
+        url: 'https://angular.dev/ecosystem/service-workers',
+      },
+      { label: 'web.dev: The offline cookbook', url: 'https://web.dev/articles/offline-cookbook' },
+    ],
     details: [
       { type: 'heading3', text: '1. Requirements' },
       {
@@ -770,6 +807,13 @@ export class SyncEngine {
   'design-a-large-multi-step-form': {
     summary:
       'I model it as a wizard driven by a configuration of steps, with one form model split into per-step groups, each step a routed, lazily loaded component. State is the single source of truth in a service, saved as a server-side draft so users can resume, with per-step validation, conditional steps derived from earlier answers, and a final review step. Accessibility focuses on focus management between steps, clear error summaries and a progress indicator.',
+    sources: [
+      {
+        label: 'Angular docs: Reactive forms',
+        url: 'https://angular.dev/guide/forms/reactive-forms',
+      },
+      { label: 'Angular CDK: Stepper', url: 'https://material.angular.dev/cdk/stepper/overview' },
+    ],
     details: [
       { type: 'heading3', text: '1. Requirements' },
       {
@@ -916,6 +960,9 @@ export const WIZARD_ROUTES: Routes = [{
   'structuring-a-codebase-for-many-teams': {
     summary:
       'I start with a monorepo of workspace libraries organized by domain and layer (feature, data-access, ui, util), enforce module boundaries with tags and lint rules, give each domain a clear owning team via CODEOWNERS, share one design system, and run CI only on affected projects. That gives team autonomy with a single version of Angular and dependencies; micro frontends only become worth it when teams truly need independent deployments or different release cadences.',
+    sources: [
+      { label: 'Angular docs: Angular coding style guide', url: 'https://angular.dev/style-guide' },
+    ],
     details: [
       { type: 'heading3', text: '1. Requirements to clarify' },
       {

@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'unit-vs-integration-vs-end-to-end-tests': {
     summary:
       'A unit test checks one small piece of logic (a function or class) in isolation, with dependencies mocked — fast and precise. An integration test checks that several real pieces work together, such as a route + service + real test database. An end-to-end test drives the whole running system the way a user or client would — the most realistic, but slowest and most brittle.',
+    sources: [
+      {
+        label: 'Martin Fowler: The Practical Test Pyramid',
+        url: 'https://martinfowler.com/articles/practical-test-pyramid.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -61,6 +67,10 @@ test('user can check out', async ({ page }) => {
   'node-js-testing-frameworks': {
     summary:
       'Jest is the most widely used all-in-one framework (runner, assertions, mocks, coverage). Vitest is a fast Jest-compatible alternative popular with ESM/TypeScript and Vite projects. Mocha + Chai + Sinon is the classic modular stack, and Node now has a built-in runner, `node:test`. Supertest is used for HTTP testing and Playwright/Cypress for end-to-end tests.',
+    sources: [
+      { label: 'Node.js docs: Test runner', url: 'https://nodejs.org/api/test.html' },
+      { label: 'Vitest guide', url: 'https://vitest.dev/guide/' },
+    ],
     details: [
       { type: 'heading3', text: 'The main options' },
       {
@@ -119,6 +129,9 @@ describe('sum', () => {
   'test-async-code-in-jest': {
     summary:
       'Make Jest wait for the async work to finish: use an `async` test with `await` (preferred), or return the promise, and use `.resolves` / `.rejects` for promise assertions. For callback APIs use the `done` argument, and for timers use fake timers (`jest.useFakeTimers()`). If Jest does not wait, the test passes before the assertion runs.',
+    sources: [
+      { label: 'Jest docs: Testing asynchronous code', url: 'https://jestjs.io/docs/asynchronous' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -279,6 +292,10 @@ export function createUserService(deps: { repo: UserRepo; mailer: Mailer }) {
   'mock-modules-in-jest': {
     summary:
       'Use `jest.fn()` for standalone mock functions, `jest.spyOn(obj, "method")` to watch or override one method of a real object, and `jest.mock("module")` to replace a whole module (auto-mocked or with a factory). Prefer injecting dependencies so tests can pass fakes without module mocking, and restore mocks between tests.',
+    sources: [
+      { label: 'Jest docs: Mock functions', url: 'https://jestjs.io/docs/mock-functions' },
+      { label: 'Jest docs: Manual mocks', url: 'https://jestjs.io/docs/manual-mocks' },
+    ],
     details: [
       { type: 'heading3', text: '1. jest.fn — a fake function' },
       {
@@ -357,6 +374,7 @@ jest.spyOn(Math, 'random').mockReturnValue(0.5);`,
   'test-express-routes-with-supertest': {
     summary:
       'Export the Express `app` separately from the `app.listen()` call, then pass it to Supertest: `await request(app).get("/users").expect(200)`. Supertest runs the app on an ephemeral port in-process, so you test real routing, middleware, validation and status codes without starting a server. Mock external services or use a test database.',
+    sources: [{ label: 'SuperTest on GitHub', url: 'https://github.com/forwardemail/supertest' }],
     details: [
       { type: 'heading3', text: 'Structure the app for testing' },
       {
@@ -436,6 +454,13 @@ describe('POST /users', () => {
   'measure-test-coverage': {
     summary:
       'Test coverage measures which parts of the code ran during tests — statements, branches, functions and lines. In Node you measure it with `jest --coverage` (Istanbul or V8 provider), `vitest --coverage`, `c8`/`nyc`, or `node --test --experimental-test-coverage`, and enforce minimum thresholds in CI. High coverage shows what was executed, not that it was verified correctly.',
+    sources: [
+      { label: 'Vitest guide: Coverage', url: 'https://vitest.dev/guide/coverage' },
+      {
+        label: 'Node.js docs: Test runner (collecting code coverage)',
+        url: 'https://nodejs.org/api/test.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The four metrics' },
       {
@@ -508,6 +533,12 @@ npx vitest run --coverage`,
   'testing-strategy-for-a-node-api': {
     summary:
       'I put pure business rules (pricing, validation, state transitions) in fast unit tests with no I/O. Most of my confidence comes from integration tests that send real HTTP requests through the app to a real database in a container, because that is where Node services actually break. Contract tests pin the API shape between the service and its consumers, and a few end-to-end smoke tests run after deploy. I decide by risk and cost, not by a fixed pyramid ratio.',
+    sources: [
+      {
+        label: 'Martin Fowler: The Practical Test Pyramid',
+        url: 'https://martinfowler.com/articles/practical-test-pyramid.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Where each kind of test earns its place' },
       {
@@ -608,6 +639,7 @@ describe('POST /orders', () => {
   'real-database-vs-mocks-in-tests': {
     summary:
       'Yes, for anything that touches queries I use the real database engine, ideally the same major version as production, started with Testcontainers. In-memory substitutes such as `mongodb-memory-server` are a reasonable compromise when Docker is not available, and SQLite pretending to be Postgres is a trap. Mocking the repository is fine for unit-testing business rules, but it cannot catch a wrong query, a missing unique index or a transaction bug.',
+    sources: [{ label: 'Testcontainers for Node.js', url: 'https://node.testcontainers.org/' }],
     details: [
       { type: 'heading3', text: 'The three options' },
       {
@@ -716,6 +748,10 @@ await replSet.stop();`,
   'testing-time-retries-and-timers': {
     summary:
       'I make time an explicit dependency: code asks an injected clock for "now" and uses timers the test can control, so tests never sleep. For timer-driven code I use fake timers and advance them with the async variants (`advanceTimersByTimeAsync`) so promises between ticks resolve. For retries I inject the delay function or a seeded random source, so backoff and jitter are deterministic and I can assert the exact schedule.',
+    sources: [
+      { label: 'Vitest API: vi (fake timers)', url: 'https://vitest.dev/api/vi.html' },
+      { label: 'Jest docs: Timer mocks', url: 'https://jestjs.io/docs/timer-mocks' },
+    ],
     details: [
       { type: 'heading3', text: '1. Inject a clock instead of calling Date.now()' },
       {
@@ -952,6 +988,7 @@ it('moves a job to failed after 3 attempts', async () => {
   'contract-testing-pact-or-openapi': {
     summary:
       'Contract tests catch the bug where the API and the Angular app each pass their own tests but disagree about the shape of a response. With OpenAPI, the spec is the contract: the Node API is tested against it (every response validated against the schema) and the Angular client is generated from it. With Pact, the Angular side records the interactions it actually uses and the Node provider replays them in CI, which tells you exactly which consumer a change would break.',
+    sources: [{ label: 'Pact docs: Introduction', url: 'https://docs.pact.io/' }],
     details: [
       { type: 'heading3', text: 'Two styles' },
       {
@@ -1073,6 +1110,16 @@ it('honours all consumer pacts', () =>
   'load-testing-with-k6-reading-p95-p99': {
     summary:
       'I write k6 scenarios that model real traffic (an arrival rate, a realistic mix of endpoints, think time and test data) against a production-like environment, and I encode the pass criteria as thresholds such as "p95 under 300 ms and errors under 1%". I read percentiles, not averages: p95 is what 1 in 20 requests is slower than, and p99 is the tail that users with many requests per page will hit. A good run also watches the server side (CPU, event loop lag, database, pool waits) to find what saturates first.',
+    sources: [
+      {
+        label: 'Grafana k6 docs: Thresholds',
+        url: 'https://grafana.com/docs/k6/latest/using-k6/thresholds/',
+      },
+      {
+        label: 'Grafana k6 docs: Metrics',
+        url: 'https://grafana.com/docs/k6/latest/using-k6/metrics/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'A k6 script with scenarios and thresholds' },
       {

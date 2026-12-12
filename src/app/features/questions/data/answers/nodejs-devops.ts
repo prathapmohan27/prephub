@@ -83,6 +83,12 @@ jobs:
   'docker-with-node-js': {
     summary:
       'Docker packages an application with its runtime, OS libraries and dependencies into an image, which runs as an isolated container the same way on a laptop, in CI and in production. For Node.js you build an image from a `node` base image, install dependencies, copy the code and run `node server.js`; Docker Compose then runs it locally alongside Postgres, Redis and so on.',
+    sources: [
+      {
+        label: 'Docker docs: What is a container?',
+        url: 'https://docs.docker.com/learn/content/what-is-a-container/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -168,6 +174,12 @@ docker exec -it <container> sh             # shell into a running container`,
   'write-a-dockerfile-for-node-js': {
     summary:
       'A Dockerfile is a text recipe of instructions (`FROM`, `WORKDIR`, `COPY`, `RUN`, `CMD`…) that Docker executes to build an image layer by layer. A good Node.js Dockerfile uses an official slim/alpine base, copies `package*.json` first so `npm ci` is cached, uses a multi-stage build to keep dev dependencies and build tools out of the final image, runs as a non-root user and starts with `CMD ["node", "dist/server.js"]`.',
+    sources: [
+      {
+        label: 'Docker docs: Dockerfile reference',
+        url: 'https://docs.docker.com/reference/dockerfile/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -241,6 +253,9 @@ Dockerfile`,
   'what-kubernetes-solves': {
     summary:
       'Kubernetes is a container orchestration platform. You declare the desired state — "run 5 replicas of api:1.4 with these resources, behind this Service" — and it keeps reality matching it: scheduling containers onto machines, restarting failed ones, load balancing, rolling deployments and rollbacks, autoscaling, and managing config and secrets. It solves running many containers reliably across a fleet of servers.',
+    sources: [
+      { label: 'Kubernetes docs: Overview', url: 'https://kubernetes.io/docs/concepts/overview/' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -410,6 +425,13 @@ app.set('trust proxy', 1); // trust exactly one hop (Nginx)`,
   'manage-environment-variables-securely': {
     summary:
       'Keep configuration and secrets out of source code: read them from `process.env`, load a git-ignored `.env` only in local development (Node 20.6+ supports `--env-file`), validate everything at startup with a schema, and in production inject secrets from a secrets manager (AWS Secrets Manager, Vault, Kubernetes Secrets) — never bake them into images or log them.',
+    sources: [
+      { label: 'The Twelve-Factor App: Config', url: 'https://12factor.net/config' },
+      {
+        label: 'OWASP: Secrets Management Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Local development' },
       {
@@ -483,6 +505,16 @@ export const config = Object.freeze(parsed.data);
   'health-checks': {
     summary:
       'Health checks are endpoints or commands that orchestrators and load balancers call to decide whether an instance is alive and able to take traffic. Implement a cheap liveness endpoint (`/health` or `/livez`: is the process responsive?) and a readiness endpoint (`/ready`: are DB, cache and other critical dependencies reachable?), and flip readiness to failing during graceful shutdown.',
+    sources: [
+      {
+        label: 'Azure Architecture Center: Health Endpoint Monitoring pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring',
+      },
+      {
+        label: 'Kubernetes docs: Configure liveness, readiness and startup probes',
+        url: 'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -581,6 +613,16 @@ startupProbe:              # slow boot (migrations, cache warm-up)
   'blue-green-vs-canary-vs-rolling': {
     summary:
       'Rolling replaces instances a few at a time and is the cheap default. Blue-green runs a full second environment and switches all traffic at once, so rollback is an instant switch back, but you pay for double capacity during the cutover. Canary sends a small share of real traffic to the new version and widens it only while error rate and latency stay healthy, which limits the blast radius. All three have old and new code running at the same time, so the database schema and APIs must work with both versions.',
+    sources: [
+      {
+        label: 'Martin Fowler: Blue-Green Deployment',
+        url: 'https://martinfowler.com/bliki/BlueGreenDeployment.html',
+      },
+      {
+        label: 'Martin Fowler: Canary Release',
+        url: 'https://martinfowler.com/bliki/CanaryRelease.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How each one shifts traffic' },
       {
@@ -675,6 +717,12 @@ spec:
   'feature-flags-benefits-and-risks': {
     summary:
       'Feature flags separate deploying code from releasing a feature: the code ships turned off and you turn it on at runtime for internal users, a percentage or a customer segment, and turn it off instantly if something breaks. That makes trunk-based development and small, frequent merges possible. The risks are flag debt, untested combinations of flags, and a stale or misconfigured flag changing production behaviour without a deploy.',
+    sources: [
+      {
+        label: 'Martin Fowler: Feature Toggles (aka Feature Flags)',
+        url: 'https://martinfowler.com/articles/feature-toggles.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'What flags give you' },
       {
@@ -750,6 +798,16 @@ async function checkout(user: User, cart: Cart) {
   'infrastructure-as-code-terraform-vs-cdk': {
     summary:
       'Infrastructure as Code means servers, networks, databases and permissions are defined in version-controlled files and created by a tool, so every environment is reproducible, reviewed in pull requests and free of hand-made console changes. Terraform uses declarative HCL, works across many clouds and tracks what it created in a state file. AWS CDK lets you write TypeScript that synthesises CloudFormation, so it is AWS-focused but gives you real programming-language abstractions.',
+    sources: [
+      {
+        label: 'Terraform docs: What is Terraform?',
+        url: 'https://developer.hashicorp.com/terraform/intro',
+      },
+      {
+        label: 'AWS docs: What is the AWS CDK?',
+        url: 'https://docs.aws.amazon.com/cdk/v2/guide/home.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Terraform' },
       {
@@ -857,6 +915,16 @@ new ApiStack(app, 'api-prod', { env: 'prod' });`,
   'small-secure-production-docker-image': {
     summary:
       'Build in one stage with all the tools, then copy only the compiled output and production dependencies into a minimal runtime image such as `node:22-slim` or distroless, pinned by digest. Run as a non-root user with `NODE_ENV=production`, make sure SIGTERM reaches Node, keep secrets out of every layer with BuildKit secret mounts, and scan the image (Trivy or Grype) and publish an SBOM in CI so vulnerable images never reach the registry.',
+    sources: [
+      {
+        label: 'Docker docs: Multi-stage builds',
+        url: 'https://docs.docker.com/build/building/multi-stage/',
+      },
+      {
+        label: 'Docker docs: Building best practices',
+        url: 'https://docs.docker.com/build/building/best-practices/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -949,6 +1017,16 @@ syft acme/api:$GIT_SHA -o spdx-json > sbom.json`,
   'kubernetes-probes-and-autoscaling': {
     summary:
       'Readiness decides whether a pod receives traffic, liveness decides whether Kubernetes restarts it, and startup holds off the other two until a slow-booting app is up. Autoscaling is layered: the Horizontal Pod Autoscaler adds pods based on CPU or custom metrics compared with resource requests, KEDA scales on event sources such as queue depth, and the cluster autoscaler or Karpenter adds nodes when pods cannot be scheduled.',
+    sources: [
+      {
+        label: 'Kubernetes docs: Configure liveness, readiness and startup probes',
+        url: 'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/',
+      },
+      {
+        label: 'Kubernetes docs: Horizontal Pod Autoscaling',
+        url: 'https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1065,6 +1143,16 @@ spec:
   'slis-slos-and-error-budgets': {
     summary:
       'An SLI is a measured indicator of user experience, such as the share of requests that succeed or finish under 300 ms. An SLO is the target for it over a window, such as 99.9% over 30 days, and the error budget is what is left over: 0.1%, about 43 minutes of full downtime in 30 days. Teams alert on how fast the budget is burning rather than on every error, and use the remaining budget to decide between shipping features and reliability work.',
+    sources: [
+      {
+        label: 'Google SRE book: Service level objectives',
+        url: 'https://sre.google/sre-book/service-level-objectives/',
+      },
+      {
+        label: 'Google SRE workbook: Implementing SLOs',
+        url: 'https://sre.google/workbook/implementing-slos/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Choosing SLIs' },
       {
@@ -1246,6 +1334,7 @@ jobs:
   'config-across-environments-without-drift': {
     summary:
       'Build one artifact and inject everything that differs per environment at runtime (12-factor config). The per-environment values live in version control: in IaC variables, Helm or Kustomize overlays, or parameter stores populated by IaC, never in manual console edits. GitOps tools such as Argo CD or Flux then continuously reconcile the cluster with Git, so any drift is detected and reverted, and secrets come from a secret manager rather than the repo.',
+    sources: [{ label: 'The Twelve-Factor App: Config', url: 'https://12factor.net/config' }],
     details: [
       { type: 'heading3', text: 'Where drift comes from' },
       {

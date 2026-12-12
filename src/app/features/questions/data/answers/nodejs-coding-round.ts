@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'implement-promise-all': {
     summary:
       "I return a new Promise, wrap every input in `Promise.resolve` so plain values and thenables work too, and store each result at its original index so the output keeps input order, not finish order. I keep a counter of pending inputs and resolve when it hits zero; the first rejection rejects the whole thing. An empty input resolves immediately with `[]`. That's O(n) time and O(n) space.",
+    sources: [
+      {
+        label: 'MDN: Promise.all()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -147,6 +153,12 @@ function promiseAny<T>(values: Iterable<T>): Promise<Awaited<T>> {
   'implement-retry-with-backoff-and-jitter': {
     summary:
       "I wrap the async function in a loop: try it, and on failure check whether the error is retryable and whether attempts remain; if so, wait and try again, otherwise rethrow the last error. The wait doubles each time — `base * 2^attempt`, capped at a maximum — and I add full jitter by picking a random delay between 0 and that cap so many clients don't retry in lockstep. I also accept an `AbortSignal` so the caller can cancel both the attempts and the waits.",
+    sources: [
+      {
+        label: 'AWS Builders’ Library: Timeouts, retries, and backoff with jitter',
+        url: 'https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -437,6 +449,12 @@ console.log(items.length); // 100, in the same order as ids`,
   'implement-an-lru-cache': {
     summary:
       "An LRU cache needs two things in O(1): look up a key, and know which key was used least recently. In JavaScript a `Map` gives both, because it remembers insertion order — on every `get` or `put` I delete the key and re-insert it to move it to the newest end, and when I'm over capacity I evict `map.keys().next().value`, the oldest. The classic language-neutral answer is a hash map pointing into a doubly linked list, and I can write that too.",
+    sources: [
+      {
+        label: 'MDN: Map',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -613,6 +631,7 @@ class LinkedLRUCache<K, V> {
   'implement-an-eventemitter': {
     summary:
       "I keep a `Map` from event name to an array of listener records. `on` pushes a record, `once` pushes one flagged `once`, `off` removes the matching listener, and `emit` calls each listener with the arguments in order. The two details that matter are: `emit` iterates over a **copy** of the array so listeners added or removed during an emit don't break the loop, and a `once` listener is removed **before** it is called. Like Node, emitting `error` with no listener throws.",
+    sources: [{ label: 'Node.js docs: Events', url: 'https://nodejs.org/api/events.html' }],
     details: [
       {
         type: 'paragraph',
@@ -757,6 +776,9 @@ orders.emit('error', new Error('payment failed')); // handled: payment failed (n
   'implement-promisify': {
     summary:
       "`promisify` takes a function whose last argument is an error-first callback `(err, result)` and returns a new function that returns a Promise. Inside, I call the original with the caller's arguments plus my own callback, and that callback rejects if `err` is set or resolves with `result`. I forward `this` so methods still work, and I honour the `util.promisify.custom` symbol so a function can supply its own promise version, like Node does.",
+    sources: [
+      { label: 'Node.js docs: Util (util.promisify)', url: 'https://nodejs.org/api/util.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1012,6 +1034,10 @@ app.listen(3000);`,
   'count-word-frequencies-with-streams': {
     summary:
       "I never load the whole file — I stream it. `fs.createReadStream` feeds `readline`, and I `for await` over the lines, splitting each line into words with a Unicode-aware regex and counting them in a `Map`. Memory is O(distinct words) instead of O(file size), and `for await` gives me backpressure for free because the stream pauses while I'm processing. At the end I sort the Map entries to get the top N.",
+    sources: [
+      { label: 'Node.js docs: Readline', url: 'https://nodejs.org/api/readline.html' },
+      { label: 'Node.js docs: Stream', url: 'https://nodejs.org/api/stream.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1154,6 +1180,16 @@ async function countWordsByChunk(filePath: string): Promise<Map<string, number>>
   'write-problem-details-error-middleware': {
     summary:
       "I define a small error hierarchy (`AppError` with `status`, `type` and `title`, plus subclasses like `NotFoundError` and `ConflictError`), throw those from services, and register one 4-argument middleware last. It maps known errors and `ZodError` to `application/problem+json` with the right status, adds `instance` and a request id, logs the full error server-side, and turns anything unknown into a generic 500 with no stack or message in production. If headers were already sent, it delegates to Express's default handler with `next(err)`.",
+    sources: [
+      {
+        label: 'RFC 9457: Problem Details for HTTP APIs',
+        url: 'https://www.rfc-editor.org/rfc/rfc9457.html',
+      },
+      {
+        label: 'Express docs: Error handling',
+        url: 'https://expressjs.com/en/guide/error-handling/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Requirements to state first' },
       {

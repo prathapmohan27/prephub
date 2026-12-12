@@ -101,6 +101,12 @@ async function getOrder(id: string) {
   'handling-uncaught-exceptions': {
     summary:
       "Prevent them first (async/await with try/catch, promise `.catch`, an Express error middleware, `error` listeners on emitters and streams). As a last line of defence, register `process.on('uncaughtException')` and `process.on('unhandledRejection')` handlers that **log the error, flush, shut down gracefully and exit with a non-zero code** — then let a supervisor (Kubernetes, systemd, PM2, Docker restart policy) start a fresh process. Do not keep running after an uncaught exception.",
+    sources: [
+      {
+        label: "Node.js docs: Process ('uncaughtException' event)",
+        url: 'https://nodejs.org/api/process.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -256,6 +262,12 @@ export function log(msg) {
   'try-catch-vs-uncaughtexception': {
     summary:
       '`try/catch` is **local, intentional** error handling: it catches errors thrown synchronously inside the block (or rejected promises you `await` inside it) so you can recover and continue. `process.on("uncaughtException")` is a **global last-resort hook** that fires only when an error escapes every handler and reaches the event loop; at that point recovery is unsafe, so it should be used to log, clean up and exit — not to continue.',
+    sources: [
+      {
+        label: "Node.js docs: Process ('uncaughtException' event)",
+        url: 'https://nodejs.org/api/process.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'What try/catch can and cannot catch' },
       {
@@ -329,6 +341,13 @@ process.on('uncaughtException', (err) => {
   'graceful-shutdown': {
     summary:
       'Listen for termination signals (`SIGTERM` from Kubernetes/Docker/PM2, `SIGINT` from Ctrl+C), then: mark the instance unhealthy so the load balancer stops sending traffic, stop accepting new connections with `server.close()`, let in-flight requests finish, close idle keep-alive connections, stop background workers/consumers, close database pools, Redis and message-broker connections, flush logs and exit with code 0. Always add a hard timeout that force-exits if cleanup hangs.',
+    sources: [
+      {
+        label: 'Node.js docs: Process (signal events)',
+        url: 'https://nodejs.org/api/process.html',
+      },
+      { label: 'Node.js docs: HTTP (server.close)', url: 'https://nodejs.org/api/http.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -418,6 +437,12 @@ process.on('uncaughtException', (err) => {
   'custom-error-hierarchy-and-http-mapping': {
     summary:
       'I keep two layers apart. Domain and application code throw errors that describe what went wrong in business terms (`NotFoundError`, `ConflictError`, `ValidationError`, `ForbiddenError`) and carry a stable machine-readable `code`, but they know nothing about HTTP. Infrastructure errors from drivers are wrapped into those domain errors with `Error.cause` at the repository or adapter boundary. Exactly one place, the Express error middleware or a NestJS exception filter, translates them into status codes and a Problem Details body, and everything it does not recognise becomes a logged, generic 500.',
+    sources: [
+      {
+        label: 'RFC 9457: Problem Details for HTTP APIs',
+        url: 'https://www.rfc-editor.org/rfc/rfc9457.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -565,6 +590,16 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
   'how-async-errors-get-lost': {
     summary:
       'Async errors get lost whenever a promise is created and nobody awaits or catches it: a call without `await`, an `async` callback passed to something that ignores its return value (`forEach`, an event listener, `setTimeout`), a `return promise` inside `try` without `await`, or an `error` event on an emitter or stream with no listener. Since Node 15 an unhandled rejection crashes the process, so these become outages instead of silent bugs. I prevent them with lint rules (`no-floating-promises`, `no-misused-promises`), `Promise.all` or `for...of` instead of `forEach`, `stream.pipeline`, and `events.once` or `captureRejections` for emitters.',
+    sources: [
+      {
+        label: "Node.js docs: Process ('unhandledRejection' event)",
+        url: 'https://nodejs.org/api/process.html',
+      },
+      {
+        label: 'typescript-eslint: no-floating-promises',
+        url: 'https://typescript-eslint.io/rules/no-floating-promises/',
+      },
+    ],
     details: [
       { type: 'heading3', text: '1. Floating promises and missing `await`' },
       {
@@ -685,6 +720,12 @@ bus.on('error', (err) => logger.error({ err }, 'order listener failed'));`,
   'asynclocalstorage-for-request-context': {
     summary:
       '`AsyncLocalStorage` from `node:async_hooks` gives each asynchronous call chain its own store, similar to thread-local storage: you call `als.run(store, fn)` and anything that runs inside `fn`, including later `await`s, timers and promise callbacks, can read the same store with `als.getStore()`. I use it to carry a request ID, user and tenant into logs, outgoing headers and database tags without threading a `context` argument through every function. The pitfalls are context loss through libraries that queue callbacks themselves, using `enterWith` instead of `run`, storing too much, and treating it as a substitute for explicit parameters in business logic.',
+    sources: [
+      {
+        label: 'Node.js docs: Asynchronous context tracking (AsyncLocalStorage)',
+        url: 'https://nodejs.org/api/async_context.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How it works' },
       {
@@ -807,6 +848,16 @@ const sql = '/* request_id=' + (getContext()?.requestId ?? '-') + ' */ ' + query
   'surviving-a-failing-dependency': {
     summary:
       'I first classify each dependency as critical (the primary database: without it the request cannot succeed) or optional (a cache, a recommendations API, analytics). Every call gets a timeout, and failures are contained so one slow dependency cannot exhaust shared resources: separate pools and concurrency limits per dependency, a circuit breaker, bounded retries. Critical failures fail fast with a clear 503; optional ones degrade, for example by skipping the cache or serving stale data. Health checks follow the same split, so readiness never fails because an optional dependency is down, which would otherwise cause cascading restarts.',
+    sources: [
+      {
+        label: 'Azure Architecture Center: Circuit Breaker pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker',
+      },
+      {
+        label: 'Azure Architecture Center: Retry pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/retry',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

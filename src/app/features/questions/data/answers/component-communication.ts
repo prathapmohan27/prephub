@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'ways-to-share-data-between-components': {
     summary:
       'By relationship: parent/child via inputs, outputs, `model()` and `viewChild`; siblings or unrelated components via a shared service (signals or `BehaviorSubject`); across routes via route/query params, resolvers or navigation state; feature- or app-wide via NgRx/Signal Store; and across reloads via browser storage.',
+    sources: [
+      {
+        label: 'Angular docs: Accepting data with input properties',
+        url: 'https://angular.dev/guide/components/inputs',
+      },
+      {
+        label: 'Angular docs: Custom events with outputs',
+        url: 'https://angular.dev/guide/components/outputs',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -376,6 +386,16 @@ Real-time      | WebSocket/SSE → store                | order status updates`,
   'router-state-vs-a-shared-service': {
     summary:
       "Neither is universally preferred — they solve different problems. Use the **router** (path params, query params) for state that identifies what the page shows and must survive refresh, deep links, back/forward and sharing. Use a **shared service** for in-memory application state: large objects, data shared by components on the same screen, or state that shouldn't be in the URL.",
+    sources: [
+      {
+        label: 'Angular docs: Read route state',
+        url: 'https://angular.dev/guide/routing/read-route-state',
+      },
+      {
+        label: 'Angular docs: Creating and using services',
+        url: 'https://angular.dev/guide/di/creating-and-using-services',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -510,6 +530,13 @@ export class ProductListComponent {
   'value-shared-across-all-components': {
     summary:
       "Create a root-provided service (`@Injectable({ providedIn: 'root' })`) that owns the value in a private writable `signal` and exposes it read-only (`asReadonly()` / `computed`) plus intent-revealing methods to change it. Any component injects it with `inject()`. If the value is static configuration rather than state, use an `InjectionToken` instead.",
+    sources: [
+      {
+        label: 'Angular docs: Creating and using services',
+        url: 'https://angular.dev/guide/di/creating-and-using-services',
+      },
+      { label: 'Angular docs: Signals', url: 'https://angular.dev/guide/signals' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -576,6 +603,10 @@ private config = inject(APP_CONFIG);`,
   'shared-state-service-with-behaviorsubject': {
     summary:
       'A root-provided service holding state in a private `BehaviorSubject` (exposed with `asObservable()`) or a private `signal` (exposed with `asReadonly()`/`computed()`), with methods that update state immutably. Components inject it and read via the `async` pipe or by calling the signal.',
+    sources: [
+      { label: 'Angular docs: Signals', url: 'https://angular.dev/guide/signals' },
+      { label: 'RxJS docs: Subject (BehaviorSubject)', url: 'https://rxjs.dev/guide/subject' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -691,6 +722,13 @@ export class Header { protected store = inject(TaskStore); }`,
   'admin-update-reflected-everywhere-at-once': {
     summary:
       'Route all reads through a single shared store (signal service, BehaviorSubject service or NgRx). When the admin saves, the store updates its state (optimistically or from the API response), and every component bound to that state re-renders automatically. If other users/tabs must see it too, push the change from the server via WebSocket/SSE (or BroadcastChannel across tabs) into the same store.',
+    sources: [
+      { label: 'Angular docs: Signals', url: 'https://angular.dev/guide/signals' },
+      {
+        label: 'Angular docs: Creating and using services',
+        url: 'https://angular.dev/guide/di/creating-and-using-services',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

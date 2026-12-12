@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'how-express-middleware-works': {
     summary:
       'Middleware are functions `(req, res, next)` that Express runs in the order they were registered. Each one can read or modify `req`/`res`, end the response, or call `next()` to pass control to the next matching middleware; calling `next(err)` skips to the error-handling middleware, which has four arguments `(err, req, res, next)`.',
+    sources: [
+      {
+        label: 'Express docs: Using middleware',
+        url: 'https://expressjs.com/en/guide/using-middleware/',
+      },
+      {
+        label: 'Express docs: Writing middleware',
+        url: 'https://expressjs.com/en/guide/writing-middleware/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -96,6 +106,13 @@ app.delete('/users/:id', requireRole('admin'), deleteUser); // route-level middl
   'app-use-vs-app-get': {
     summary:
       '`app.use(path, fn)` mounts middleware for **every HTTP method** and matches the path as a **prefix** (`/api` matches `/api/users`), stripping that prefix from `req.url` for the handler. `app.get(path, fn)` registers a route handler only for **GET** (and HEAD) requests and matches the path **exactly** (with route params like `/users/:id`).',
+    sources: [
+      { label: 'Express docs: Routing', url: 'https://expressjs.com/en/guide/routing/' },
+      {
+        label: 'Express docs: Using middleware',
+        url: 'https://expressjs.com/en/guide/using-middleware/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -152,6 +169,7 @@ app.all('/health', (req, res) => res.sendStatus(200));`,
   'fastify-vs-express': {
     summary:
       'Both are minimal Node HTTP frameworks. Express is the older, ubiquitous one with a huge middleware ecosystem and a simple linear middleware model. Fastify is designed for performance and structure: schema-based validation and fast JSON serialization (JSON Schema), a lifecycle of typed hooks, an encapsulated plugin system, built-in logging (Pino), first-class async/await and TypeScript — typically handling noticeably more requests/sec with lower overhead.',
+    sources: [{ label: 'Fastify docs', url: 'https://fastify.dev/docs/latest/' }],
     details: [
       {
         type: 'paragraph',
@@ -224,6 +242,10 @@ await app.listen({ port: 3000 });`,
   'nestjs-vs-express': {
     summary:
       'NestJS is an opinionated, TypeScript-first framework for building server-side applications. It runs **on top of** an HTTP adapter (Express by default, or Fastify) and adds architecture: modules, dependency injection, decorators for controllers/routes, and a defined request pipeline (middleware → guards → interceptors → pipes → handler → exception filters). Express is an unopinionated minimal library; Nest gives you an Angular-like structure for large teams.',
+    sources: [
+      { label: 'NestJS docs: Introduction', url: 'https://docs.nestjs.com/' },
+      { label: 'NestJS docs: First steps', url: 'https://docs.nestjs.com/first-steps' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -314,6 +336,10 @@ export class UsersModule {}`,
   'nest-guards-interceptors-and-pipes': {
     summary:
       "**Guards** decide whether a request may proceed (`canActivate` → true/false) — used for authentication and authorization. **Pipes** transform and validate the handler's arguments (e.g. `ParseIntPipe`, `ValidationPipe`). **Interceptors** wrap the handler call itself (before and after, via RxJS) for logging, caching, timeouts and response mapping. They run in the order: middleware → guards → interceptors (before) → pipes → handler → interceptors (after) → exception filters on error.",
+    sources: [
+      { label: 'NestJS docs: Guards', url: 'https://docs.nestjs.com/guards' },
+      { label: 'NestJS docs: Interceptors', url: 'https://docs.nestjs.com/interceptors' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -426,6 +452,9 @@ export class LoggingInterceptor implements NestInterceptor {
   'nest-validation-with-class-validator': {
     summary:
       'Define a DTO class with `class-validator` decorators (`@IsEmail()`, `@IsString()`, `@Length()`, `@ValidateNested()`...), enable `ValidationPipe` globally with `whitelist: true`, `forbidNonWhitelisted: true` and `transform: true`, and type the handler parameter as that DTO. Invalid requests are rejected automatically with a 400 and a list of error messages; `class-transformer` converts the plain JSON into a DTO instance with correct types.',
+    sources: [
+      { label: 'NestJS docs: Validation', url: 'https://docs.nestjs.com/application/validation' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -555,6 +584,12 @@ export function IsFutureDate(options?: ValidationOptions) {
   'jwt-authentication-in-nestjs': {
     summary:
       "Use `@nestjs/jwt` to sign tokens at login (after verifying the password hash) and a guard to verify them on each request — either a custom `CanActivate` guard calling `jwtService.verifyAsync()`, or Passport (`@nestjs/passport` + `passport-jwt`) with a `JwtStrategy` and `AuthGuard('jwt')`. Register the guard globally via `APP_GUARD`, mark open routes with a `@Public()` decorator, keep access tokens short-lived and use refresh tokens for renewal.",
+    sources: [
+      {
+        label: 'NestJS docs: Authentication',
+        url: 'https://docs.nestjs.com/security/authentication',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -710,6 +745,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   'versioned-apis-in-nestjs': {
     summary:
       "Call `app.enableVersioning()` with a `VersioningType` — **URI** (`/v1/users`, the most common), **HEADER** (custom header), **MEDIA_TYPE** (`Accept: application/json;v=2`) or **CUSTOM** (your own extractor) — then mark controllers or individual routes with `@Version('1')` / `@Controller({ version: '2' })`. Use `VERSION_NEUTRAL` for routes shared by all versions and `defaultVersion` for unversioned requests.",
+    sources: [{ label: 'NestJS docs: Versioning', url: 'https://docs.nestjs.com/http/versioning' }],
     details: [
       {
         type: 'paragraph',
@@ -807,6 +843,10 @@ curl /api/health        # → HealthController (version neutral)`,
   'file-uploads-in-express-and-nestjs': {
     summary:
       "File uploads arrive as `multipart/form-data`, which `express.json()` cannot parse. In Express use **Multer** (`upload.single('file')`); in NestJS use the built-in `FileInterceptor` (Multer under the hood) with `@UploadedFile()` and `ParseFilePipe` validators. Always enforce size limits, validate the real file type, never trust the client filename, and for large files stream directly to object storage (S3) or use presigned URLs so the file bypasses your server.",
+    sources: [
+      { label: 'NestJS docs: File upload', url: 'https://docs.nestjs.com/http/file-upload' },
+      { label: 'Multer on GitHub', url: 'https://github.com/expressjs/multer' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -942,6 +982,12 @@ async createUploadUrl(@Body() dto: { contentType: string }, @CurrentUser() user)
   'structure-a-production-express-app': {
     summary:
       'I split the app into layers with one job each: routes wire URLs to middleware and controllers, controllers translate HTTP into plain function calls, services hold the business rules, and repositories are the only code that talks to the database. Validation and authentication run as middleware at the edge, authorization decisions that depend on data live in the service, and transactions are opened by the service because only it knows which writes form one business operation. Composition happens in one place, so every layer can be tested without Express.',
+    sources: [
+      {
+        label: 'Express docs: Production best practices: performance and reliability',
+        url: 'https://expressjs.com/en/advanced/best-practice-performance/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The layers and what each may know' },
       {
@@ -1058,6 +1104,7 @@ async placeOrder(userId: string, input: CreateOrderInput): Promise<Order> {
   'validate-requests-with-zod': {
     summary:
       'I define a Zod schema per endpoint for params, query and body, run it in a small `validate` middleware, and replace the raw input with the parsed result, so handlers only ever see typed, trusted data. Validating at the edge means malformed input is rejected with a 400 before it reaches business code, unknown fields are stripped (which prevents mass assignment), and the same schema doubles as the TypeScript type and the OpenAPI contract. Business rules that need the database still belong in the service.',
+    sources: [{ label: 'Zod docs', url: 'https://zod.dev/' }],
     details: [
       { type: 'heading3', text: 'Why at the edge' },
       {
@@ -1165,6 +1212,12 @@ export const validate = (schemas: Schemas): RequestHandler => (req, res, next) =
   'express-5-changes-and-upgrade-breaks': {
     summary:
       'Express 5 (stable since late 2024) is mostly a clean-up release: rejected promises from handlers and middleware now go to the error middleware automatically, route paths use path-to-regexp v8 with stricter syntax, long-deprecated APIs were removed, and Node.js 18 or newer is required. The upgrade usually breaks wildcard and optional route patterns, old `res.send(status, body)`-style calls, and code that relied on nested query parsing or on `req.body` defaulting to `{}`. I upgrade by running the official codemods, fixing route strings, and leaning on integration tests.',
+    sources: [
+      {
+        label: 'Express docs: Migrating to Express 5',
+        url: 'https://expressjs.com/en/guide/migrating-5/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The headline improvement: async errors' },
       {
@@ -1268,6 +1321,16 @@ app.get('/user/:id(\\\\d+)', getUser); app.get('/user/:id', validateId, getUser)
   'request-never-responds-no-logs': {
     summary:
       'A hanging request means some code path neither sent a response nor called `next()`, or it is awaiting a promise that never settles. The usual causes are a middleware that forgets `next()`, a branch that returns without responding, an outbound call or database pool acquire with no timeout, a swallowed async error in Express 4, or a response that was written but never ended. I find it by logging request start and finish with a request ID, alerting on requests open longer than a threshold, and checking pool and dependency metrics; then I add timeouts everywhere so a hang becomes a visible error.',
+    sources: [
+      {
+        label: 'Express docs: Error handling',
+        url: 'https://expressjs.com/en/guide/error-handling/',
+      },
+      {
+        label: 'Express docs: Writing middleware',
+        url: 'https://expressjs.com/en/guide/writing-middleware/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The likely causes' },
       {
@@ -1363,6 +1426,13 @@ app.use((req, res, next) => {
   'cancel-work-on-disconnect-or-timeout': {
     summary:
       'I create an `AbortController` per request, abort it when the response closes before it finished (client went away) or when a request deadline passes, and pass its `signal` to everything that supports cancellation: `fetch`, timers, my own async functions and database calls where the driver allows it. `AbortSignal.timeout()` and `AbortSignal.any()` let me combine the request signal with per-call deadlines. Databases often cannot be cancelled through the signal, so I also set server-side limits such as `statement_timeout` or `maxTimeMS`.',
+    sources: [
+      {
+        label: 'Node.js docs: Globals (AbortController)',
+        url: 'https://nodejs.org/api/globals.html',
+      },
+      { label: 'Node.js docs: HTTP', url: 'https://nodejs.org/api/http.html' },
+    ],
     details: [
       { type: 'heading3', text: 'Why it matters' },
       {
@@ -1474,6 +1544,13 @@ async function loadReport(ids: string[], { signal }: { signal: AbortSignal }) {
   'nest-modules-and-provider-scopes': {
     summary:
       'A module groups related providers, controllers and imports, and controls visibility: a provider is only injectable outside its module if the module `exports` it and the consumer `imports` the module. Providers are singletons by default (`Scope.DEFAULT`), created once at bootstrap. `Scope.REQUEST` creates a new instance per request and `Scope.TRANSIENT` a new instance per consumer. Request scope is contagious: it bubbles up the injection chain, so every controller and service that depends on it is also recreated on every request, which costs allocations, GC pressure and latency. I keep request scope rare and prefer passing context explicitly or using `AsyncLocalStorage`.',
+    sources: [
+      { label: 'NestJS docs: Modules', url: 'https://docs.nestjs.com/modules' },
+      {
+        label: 'NestJS docs: Injection scopes',
+        url: 'https://docs.nestjs.com/fundamentals/injection-scopes',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Modules: boundaries and visibility' },
       {
@@ -1618,6 +1695,12 @@ use(req: Request, _res: Response, next: NextFunction) {
   'nest-circular-dependencies-forwardref': {
     summary:
       "A circular dependency is when A needs B and B needs A, either between providers or between modules. Nest can break the cycle with `forwardRef(() => X)` on both sides, but I treat that as a temporary patch: a cycle usually means two services share responsibilities or one is reaching into the other's internals. My preferred fixes are extracting the shared logic into a third provider, inverting the dependency with an interface or event, or merging the two if they really are one concept.",
+    sources: [
+      {
+        label: 'NestJS docs: Circular dependency',
+        url: 'https://docs.nestjs.com/fundamentals/circular-dependency',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How the error shows up' },
       {
@@ -1754,6 +1837,9 @@ export class LoyaltyListener {
   'test-nest-services-and-controllers': {
     summary:
       'I build a small testing module with `Test.createTestingModule()`, list the class under test and replace its collaborators with fakes via `{ provide: X, useValue: mock }` or `overrideProvider(X).useValue(mock)`. Service tests check business logic with mocked repositories. Controller tests are thin, so I prefer e2e-style tests with `createNestApplication()` and `supertest`, which also exercise pipes, guards and filters. For data access, I run integration tests against a real database in a container rather than mocking the ORM.',
+    sources: [
+      { label: 'NestJS docs: Testing', url: 'https://docs.nestjs.com/fundamentals/testing' },
+    ],
     details: [
       { type: 'heading3', text: 'Unit test for a service' },
       {

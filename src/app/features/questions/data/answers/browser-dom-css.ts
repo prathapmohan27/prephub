@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'dom-with-a-real-example': {
     summary:
       "The DOM (Document Object Model) is the browser's in-memory, tree-shaped representation of an HTML page, exposed as objects that JavaScript can read and change. The browser parses HTML into DOM nodes, combines them with CSS to render the page, and whenever the DOM changes it updates what you see. Frameworks like Angular update the DOM for you based on component state.",
+    sources: [
+      {
+        label: 'MDN: Document Object Model (DOM)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -196,6 +202,12 @@ export class PanelComponent {
   'event-delegation': {
     summary:
       'Event delegation means attaching ONE listener to a common parent instead of a listener on every child. Thanks to event bubbling, a click on a child travels up to the parent, where you use `event.target` (usually with `closest()`) to work out which child was clicked. It saves memory and automatically works for children added later.',
+    sources: [
+      {
+        label: 'MDN: Event bubbling (event delegation)',
+        url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -289,6 +301,16 @@ export class TodosComponent {
   'event-bubbling-vs-capturing': {
     summary:
       "In the DOM, an event travels in three phases: **capturing** (from `window` down through ancestors to the target), **target**, then **bubbling** (from the target back up to `window`). Listeners run in the bubbling phase by default; pass `{ capture: true }` to run during capturing. `stopPropagation()` halts the journey. Node's `EventEmitter` has no propagation at all — events go only to listeners on that emitter.",
+    sources: [
+      {
+        label: 'MDN: Event bubbling',
+        url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling',
+      },
+      {
+        label: 'MDN: addEventListener() (capture option)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

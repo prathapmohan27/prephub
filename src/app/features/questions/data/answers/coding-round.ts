@@ -92,6 +92,12 @@ isPalindrome('');                   // true  (empty string reads the same both w
   'first-non-repeating-character': {
     summary:
       'Do two passes: first count every character in a `Map`, then walk the string again in order and return the first character whose count is 1. That is O(n) time and O(k) space (k = distinct characters). The naive approach with `indexOf === lastIndexOf` is O(n²).',
+    sources: [
+      {
+        label: 'MDN: Map',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -181,6 +187,12 @@ firstUniqueIndex('sTreSS'); // 3  ('e' — 's' and 'S' count as the same)`,
   'remove-duplicates-from-an-array': {
     summary:
       'Built-in: `[...new Set(arr)]` (or `Array.from(new Set(arr))`) returns `[1, 2, 3, 4, 5]` in O(n), preserving first-occurrence order. With a for loop: iterate once, keep a lookup of values already added, and push only unseen values into a result array. Avoid the `includes`-inside-a-loop version for large arrays — it is O(n²).',
+    sources: [
+      {
+        label: 'MDN: Set',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -393,6 +405,12 @@ function duplicateEmails(users: User[]): string[] {
   'flatten-a-nested-array': {
     summary:
       'Use the built-in `arr.flat(Infinity)` to flatten any depth. To implement it yourself, recurse: for each element, if it is an array, flatten it and spread the result, otherwise push it. For very deep nesting, an iterative stack-based version avoids call-stack overflow.',
+    sources: [
+      {
+        label: 'MDN: Array.prototype.flat()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -506,6 +524,12 @@ flattenIterative([1, [2, [3, [4]], 5]]); // [1, 2, 3, 4, 5]`,
   'group-objects-by-property': {
     summary:
       'Loop once and push each item into a bucket keyed by the property: `(groups[key] ??= []).push(item)`. `reduce` is the classic one-liner, and modern runtimes (ES2024, Node 21+, current browsers) provide `Object.groupBy(arr, fn)` and `Map.groupBy(arr, fn)`. All are O(n).',
+    sources: [
+      {
+        label: 'MDN: Object.groupBy()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -615,6 +639,9 @@ const totals = orders.reduce<Record<string, number>>((acc, o) => {
   'implement-debounce': {
     summary:
       'Debounce delays calling a function until it has not been called again for `wait` ms. Implementation: keep a timer in a closure; every call clears the previous timer and sets a new one; when the timer finally fires, call the original function with the latest arguments and the correct `this`. Typical use: search-as-you-type, resize and autosave handlers.',
+    sources: [
+      { label: 'MDN: Debounce', url: 'https://developer.mozilla.org/en-US/docs/Glossary/Debounce' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -758,6 +785,12 @@ this.searchControl.valueChanges
   'implement-deep-clone-with-cycles': {
     summary:
       'I recurse through the value and copy each container by its real type (Date, RegExp, Map, Set, array, plain object), returning primitives and functions as they are. A `WeakMap` from original to copy handles circular and shared references: I register each copy before recursing, so a cycle finds the copy instead of looping forever. In production I would first check whether `structuredClone` already does the job.',
+    sources: [
+      {
+        label: 'MDN: structuredClone()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone',
+      },
+    ],
     details: [
       {
         type: 'heading3',
@@ -944,6 +977,12 @@ this.searchControl.valueChanges
   'implement-memoize-with-an-lru-limit': {
     summary:
       'I wrap the function with a `Map` keyed by a string built from the arguments, using `JSON.stringify(args)` by default and a caller-supplied `key` function when that is wrong or slow. A `maxSize` option turns the Map into a small LRU: a hit is moved to the end, and when the cache is too big the oldest entry (the first key) is evicted.',
+    sources: [
+      {
+        label: 'MDN: Map (insertion order)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
+      },
+    ],
     details: [
       {
         type: 'heading3',
@@ -1042,6 +1081,9 @@ this.searchControl.valueChanges
   'implement-throttle-leading-and-trailing': {
     summary:
       'I model it as a time window: the first call opens a window and runs immediately if `leading` is on; calls inside the window only remember the latest arguments; when the window ends I run once more with those arguments if `trailing` is on, and that trailing call opens a new window. A `cancel()` clears the timer and any pending call.',
+    sources: [
+      { label: 'MDN: Throttle', url: 'https://developer.mozilla.org/en-US/docs/Glossary/Throttle' },
+    ],
     details: [
       {
         type: 'heading3',
@@ -1231,6 +1273,16 @@ this.searchControl.valueChanges
   'implement-promise-allsettled-and-race': {
     summary:
       '`allSettled` waits for every input, records `{ status: "fulfilled", value }` or `{ status: "rejected", reason }` at the input\'s index, and resolves once a counter reaches zero; it never rejects. `race` subscribes to every input and settles with whichever settles first, using the fact that a promise ignores later `resolve`/`reject` calls.',
+    sources: [
+      {
+        label: 'MDN: Promise.allSettled()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled',
+      },
+      {
+        label: 'MDN: Promise.race()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race',
+      },
+    ],
     details: [
       {
         type: 'heading3',
@@ -1417,6 +1469,12 @@ this.searchControl.valueChanges
   'implement-sync-and-async-pipe-compose': {
     summary:
       '`pipe` runs functions left to right and `compose` right to left; both are a single `reduce` (or `reduceRight`) that feeds each result into the next function. The async versions start from `Promise.resolve(input)` and chain with `.then`, so each step may return a value or a promise and a rejection skips the remaining steps.',
+    sources: [
+      {
+        label: 'MDN: Array.prototype.reduce()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce',
+      },
+    ],
     details: [
       {
         type: 'heading3',

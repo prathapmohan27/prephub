@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'when-to-choose-mongodb': {
     summary:
       'MongoDB is a document database that stores data as BSON (binary JSON) documents in collections, with flexible schemas, rich secondary indexes, an aggregation pipeline, replication and built-in sharding. Choose it when data is naturally hierarchical or varies in shape, when entities are usually read and written as a whole aggregate, or when you need easy horizontal scale — and prefer a relational DB when you have many cross-entity relationships, heavy ad-hoc reporting or multi-row transactional workflows.',
+    sources: [
+      {
+        label: 'MongoDB docs: Data modeling',
+        url: 'https://www.mongodb.com/docs/manual/data-modeling/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -61,6 +67,12 @@ const withMice = await orders.find({ 'items.sku': 'MS-02', status: 'paid' }).toA
   'embedding-vs-referencing': {
     summary:
       'Embedding stores related data inside the parent document (e.g. addresses inside a user), giving single-read access and atomic updates. Referencing stores only an ID and keeps the related data in another collection, like a foreign key, avoiding duplication and unbounded growth but requiring a second query or `$lookup`. Embed for "contains", one-to-few and data read together; reference for one-to-many-large, many-to-many, or data that changes independently.',
+    sources: [
+      {
+        label: 'MongoDB docs: Best practices for data modeling (embedding vs referencing)',
+        url: 'https://www.mongodb.com/docs/manual/data-modeling/best-practices/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -128,6 +140,9 @@ db.posts.aggregate([
   'indexes-and-when-to-create-them': {
     summary:
       'MongoDB indexes are B-tree structures on one or more fields that let queries find documents without a full collection scan (COLLSCAN). Create them for fields used in frequent filters, sorts and joins (`$lookup` foreignField), following the ESR rule (Equality, Sort, Range) for compound indexes — but every index costs RAM and slows writes, so index for real query patterns verified with `explain()`.',
+    sources: [
+      { label: 'MongoDB docs: Indexes', url: 'https://www.mongodb.com/docs/manual/indexes/' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -186,6 +201,12 @@ orderSchema.index({ status: 1, createdAt: -1 });
   'aggregation-pipeline': {
     summary:
       "The aggregation pipeline is MongoDB's data-processing framework: documents flow through an ordered array of stages — `$match`, `$group`, `$project`, `$sort`, `$lookup`, `$unwind`, etc. — where each stage transforms the stream and passes the result to the next, much like Unix pipes or `array.filter().map().reduce()`. It runs on the server, so you compute reports, joins and reshaped data without pulling raw documents into Node.js.",
+    sources: [
+      {
+        label: 'MongoDB docs: Aggregation pipeline',
+        url: 'https://www.mongodb.com/docs/manual/core/aggregation-pipeline/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -308,6 +329,12 @@ const top = await db.collection('orders').aggregate([
   'transactions-and-when-to-use-them': {
     summary:
       'A MongoDB transaction groups reads and writes across multiple documents, collections or shards into one all-or-nothing ACID unit — supported since 4.0 on replica sets and 4.2 on sharded clusters. Single-document writes are already atomic, so use transactions only when a business invariant spans several documents (e.g. debit one account and credit another, or create an order and decrement stock), not as a default for every write.',
+    sources: [
+      {
+        label: 'MongoDB docs: Transactions',
+        url: 'https://www.mongodb.com/docs/manual/core/transactions/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -436,6 +463,12 @@ try {
   'roll-back-updates-across-3-collections': {
     summary:
       'Wrap all three updates in one multi-document transaction: start a session, pass `{ session }` to all three operations inside `session.withTransaction()`, and throw if the third fails (including when it matches nothing) — the driver aborts and none of the three writes become visible. If the collections live in different databases/services where a single transaction is not possible, use a saga with compensating actions or an outbox pattern instead.',
+    sources: [
+      {
+        label: 'MongoDB docs: Transactions',
+        url: 'https://www.mongodb.com/docs/manual/core/transactions/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -530,6 +563,12 @@ try {
   'replica-sets': {
     summary:
       "A replica set is a group of `mongod` nodes holding the same data: one primary that accepts writes and secondaries that replicate the primary's oplog asynchronously. If the primary fails, the remaining members hold an election and promote a secondary automatically (typically within seconds), providing high availability, data redundancy and optionally read scaling. It is the recommended production deployment and is required for transactions and change streams.",
+    sources: [
+      {
+        label: 'MongoDB docs: Replication',
+        url: 'https://www.mongodb.com/docs/manual/replication/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -583,6 +622,9 @@ await db.collection('orders')
   'how-sharding-works': {
     summary:
       "Sharding is MongoDB's horizontal scaling: a collection's data is partitioned across multiple shards (each a replica set) by a shard key. `mongos` routers send each query to the right shard(s) using metadata held by the config servers, and a balancer moves chunks (ranges of shard-key values) to keep data even. It lets you scale storage and write throughput beyond one server — and the shard key choice is the critical decision.",
+    sources: [
+      { label: 'MongoDB docs: Sharding', url: 'https://www.mongodb.com/docs/manual/sharding/' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -642,6 +684,9 @@ db.orders.find({ status: 'refunded' });`,
   'mongoose-and-its-advantages': {
     summary:
       'Mongoose is an ODM (Object Data Modeling) library for MongoDB in Node.js. It adds schemas on top of schemaless collections, giving you type casting, validation, defaults, middleware (pre/post hooks), virtuals, instance/static methods, `populate()` for references and a chainable query API. The trade-off is extra overhead and abstraction compared to the native driver.',
+    sources: [
+      { label: 'Mongoose docs: Getting started', url: 'https://mongoosejs.com/docs/index.html' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -769,6 +814,12 @@ app.get('/users', async (_req, res) => {
   'schema-design-patterns': {
     summary:
       'Schema design patterns are ways to shape documents around the access patterns instead of around entities. **Bucket** groups many small items (readings, events) into one document per time window. **Computed** stores pre-calculated values such as totals or averages on write. **Subset** embeds only the hot part of a large relation. **Extended reference** copies a few fields of a referenced document to avoid a `$lookup`. **Outlier** handles the rare document that would break the normal design, using an overflow flag. I pick them by starting from the top queries and their read/write ratio.',
+    sources: [
+      {
+        label: 'MongoDB docs: Schema design patterns',
+        url: 'https://www.mongodb.com/docs/manual/data-modeling/design-patterns/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -918,6 +969,16 @@ db.products.updateOne(
   'unbounded-arrays-and-the-16-mb-limit': {
     summary:
       'An array that grows without limit (all comments, all followers, all log events) keeps making the document bigger. Every read loads it, every update rewrites and replicates more of it, a multikey index gets an entry per element, and eventually the write fails because a BSON document cannot exceed 16 MB. Performance usually degrades long before the limit. I bound arrays by design, using subset, bucket or a separate collection, and I monitor document sizes.',
+    sources: [
+      {
+        label: 'MongoDB docs: MongoDB limits and thresholds',
+        url: 'https://www.mongodb.com/docs/manual/reference/limits/',
+      },
+      {
+        label: 'MongoDB docs: Avoid unbounded arrays',
+        url: 'https://www.mongodb.com/docs/manual/data-modeling/design-antipatterns/unbounded-arrays/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Why it hurts long before 16 MB' },
       {
@@ -1155,6 +1216,16 @@ db.products.createIndex({ 'variants.sku': 1 }, { unique: true });       // SKU -
   'index-types-in-practice': {
     summary:
       'Compound indexes, ordered by the ESR rule, cover most real queries. On top of those: **unique** to enforce business rules such as one account per email, **partial** to index only the documents a hot query touches (and for conditional uniqueness), and **TTL** to auto-expire sessions, tokens and logs. Text and wildcard indexes are niche: text for simple keyword search when I do not need Atlas Search, wildcard for genuinely unpredictable fields. I treat sparse as legacy and use partial instead.',
+    sources: [
+      {
+        label: 'MongoDB docs: Index types',
+        url: 'https://www.mongodb.com/docs/manual/core/indexes/index-types/',
+      },
+      {
+        label: 'MongoDB docs: Partial indexes',
+        url: 'https://www.mongodb.com/docs/manual/core/index-partial/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1274,6 +1345,12 @@ db.orders.hideIndex('status_1_createdAt_-1');`,
   'schema-changes-without-downtime': {
     summary:
       'MongoDB does not enforce one schema, so old and new document shapes can coexist. The danger is application code that assumes one shape. I add a `schemaVersion` field and make the code read both versions, write the new one, and then migrate. Migration happens either lazily (upgrade each document when it is next read or written) or with a batched, idempotent backfill. I only remove support for the old shape once metrics show no old documents remain. It is the same expand-and-contract idea as in SQL, applied at the document level.',
+    sources: [
+      {
+        label: 'MongoDB docs: Schema versioning pattern',
+        url: 'https://www.mongodb.com/docs/manual/data-modeling/design-patterns/data-versioning/schema-versioning/',
+      },
+    ],
     details: [
       {
         type: 'heading3',
@@ -1419,6 +1496,12 @@ for (;;) {
   'paginate-a-large-collection': {
     summary:
       '`skip(n)` does not jump to row n: the server still walks n index entries (or documents) and throws them away, so page 5,000 costs 5,000 pages of work and gets slower as users go deeper. For large or infinite lists I use keyset (range) pagination: sort on a unique, indexed key such as `{ createdAt: -1, _id: -1 }` and ask for "the next 20 after the last item I saw". That makes every page cost the same and stays correct when rows are inserted while the user scrolls.',
+    sources: [
+      {
+        label: 'MongoDB docs: cursor.skip()',
+        url: 'https://www.mongodb.com/docs/manual/reference/method/cursor.skip/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Why offset pagination degrades' },
       {
@@ -1520,6 +1603,16 @@ async function listOrders(tenantId, cursor, limit = 20) {
   'slow-query-read-explain-output': {
     summary:
       'I first confirm which query is slow and how often it runs, using the profiler, the slow query log or Atlas Query Insights, instead of guessing. Then I run it with `explain("executionStats")` and compare three numbers: `nReturned`, `totalKeysExamined` and `totalDocsExamined`. If the work is far larger than the result, or I see `COLLSCAN` or an in-memory `SORT` stage, the index does not match the query shape. I fix it with an ESR compound index (or a better query), check the new plan and measure the write cost of the extra index.',
+    sources: [
+      {
+        label: 'MongoDB docs: Interpret explain plan results',
+        url: 'https://www.mongodb.com/docs/manual/tutorial/analyze-query-plan/',
+      },
+      {
+        label: 'MongoDB docs: Explain results',
+        url: 'https://www.mongodb.com/docs/manual/reference/explain-results/',
+      },
+    ],
     details: [
       { type: 'heading3', text: '1. Find the query that actually matters' },
       {
@@ -1644,6 +1737,12 @@ db.orders.find({ customerId: cid, status: 'paid' }, { _id: 0, createdAt: 1, stat
   'optimise-a-slow-aggregation-pipeline': {
     summary:
       'I make the pipeline do as little work as possible as early as possible. `$match` and `$sort` go first so they can use an index, `$project` drops unneeded fields early, and `$lookup` runs only on the already-reduced set with an index on the foreign field. I check the plan with `explain("executionStats")`, treat `$facet` as a stage that cannot use indexes inside its sub-pipelines, and see `allowDiskUse` as a safety net for big sorts and groups, not a fix. If the report still scans millions of documents per request, I precompute the result with `$merge` or move it to an analytics store.',
+    sources: [
+      {
+        label: 'MongoDB docs: Aggregation pipeline optimization',
+        url: 'https://www.mongodb.com/docs/manual/core/aggregation-pipeline-optimization/',
+      },
+    ],
     details: [
       {
         type: 'heading3',
@@ -1763,6 +1862,16 @@ db.orders.aggregate([
   'working-set-exceeds-ram': {
     summary:
       'The working set is the data and indexes that queries touch regularly. When it outgrows the WiredTiger cache, reads that used to be served from memory start going to disk, and p99 latency jumps even though the queries did not change. I confirm it with cache metrics from `serverStatus` (bytes read into the cache, eviction activity, the dirty ratio) together with disk read IOPS and queue depth. Then I either shrink the working set (fix scans, drop unused indexes, archive cold data, make documents smaller) or scale (more RAM, then sharding).',
+    sources: [
+      {
+        label: 'MongoDB docs: WiredTiger storage engine',
+        url: 'https://www.mongodb.com/docs/manual/core/wiredtiger/',
+      },
+      {
+        label: 'MongoDB docs: serverStatus',
+        url: 'https://www.mongodb.com/docs/manual/reference/command/serverstatus/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'What the working set is' },
       {
@@ -1850,6 +1959,12 @@ db.orders.aggregate([{ $indexStats: {} }]); // which indexes are actually used`,
   'choose-a-shard-key-avoid-hot-shards': {
     summary:
       'A good shard key has high cardinality, an even spread of values, writes that do not all go to the same place, and appears in most queries, so they target one shard instead of all of them. A ranged key that only increases, such as `createdAt` or the default ObjectId `_id`, sends every insert to the chunk holding the maximum value, which lives on one shard. That shard takes all the writes while the others sit idle, and the balancer keeps moving chunks behind it. I usually pick a compound key such as `{ tenantId: 1, _id: 1 }`, or a hashed key when queries do not need ranges.',
+    sources: [
+      {
+        label: 'MongoDB docs: Choose a shard key',
+        url: 'https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How data is placed' },
       {
@@ -1945,6 +2060,16 @@ sh.shardCollection('saas.events', { tenantId: 1, eventId: 'hashed' });`,
   'write-concern-read-concern-read-preference': {
     summary:
       'Write concern says how many replica-set members must acknowledge a write before the driver reports success (`w: 1`, `w: "majority"`, plus `j: true` for the journal). Read concern says how durable the data you read must be (`local`, `majority`, `snapshot`, `linearizable`). Read preference says which member serves the read (`primary`, `secondaryPreferred`, `nearest`, and so on). Reading from secondaries scales reads but gives you stale data, breaks read-your-writes unless you use causally consistent sessions, and can even return writes that are later rolled back.',
+    sources: [
+      {
+        label: 'MongoDB docs: Write concern',
+        url: 'https://www.mongodb.com/docs/manual/reference/write-concern/',
+      },
+      {
+        label: 'MongoDB docs: Read preference',
+        url: 'https://www.mongodb.com/docs/manual/core/read-preference/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -2057,6 +2182,12 @@ try {
   'change-streams-and-resume-tokens': {
     summary:
       'Change streams let an application subscribe to inserts, updates, deletes and other changes on a collection, database or whole deployment. They are built on the oplog, so they need a replica set or sharded cluster. Every event carries a resume token (`_id`), and reliability comes from persisting that token after you process the event, resuming with `startAfter`, making processing idempotent (delivery is at-least-once), and handling the case where the token has fallen off the oplog and you must do a full resync.',
+    sources: [
+      {
+        label: 'MongoDB docs: Change streams',
+        url: 'https://www.mongodb.com/docs/manual/changestreams/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -2148,6 +2279,12 @@ for await (const change of stream) {
   'duplicate-inserts-despite-an-exists-check': {
     summary:
       'It is a check-then-act race: two requests run `findOne` at the same moment, both see nothing, and both insert. Application checks can never prevent this under concurrency. I fix it by letting the database enforce uniqueness with a unique index, then either catching duplicate-key error `11000` or using an atomic upsert with `$setOnInsert`. If the duplicates come from client retries, I also add an idempotency key.',
+    sources: [
+      {
+        label: 'MongoDB docs: Unique indexes',
+        url: 'https://www.mongodb.com/docs/manual/core/index-unique/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Why the check does not work' },
       {
@@ -2262,6 +2399,13 @@ db.users.aggregate([
   'slow-populate-vs-lookup': {
     summary:
       '`populate()` is a client-side join: Mongoose runs the main query, collects the referenced IDs, then sends one extra `find({ _id: { $in: ids } })` per populated path, hydrates full Mongoose documents and stitches them together. It gets slow with nested or many populated paths, large `$in` lists, fetching whole documents instead of a few fields, missing indexes for virtual populate, hydration overhead, or populate called per document in a loop (a true N+1). I first measure the queries, then add `select`, `lean()`, pagination and indexes; I move to `$lookup` when I need one round trip, filtering or sorting on the joined data, or a heavy read path.',
+    sources: [
+      { label: 'Mongoose docs: Populate', url: 'https://mongoosejs.com/docs/populate.html' },
+      {
+        label: 'MongoDB docs: $lookup',
+        url: 'https://www.mongodb.com/docs/manual/reference/operator/aggregation/lookup/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'What actually runs' },
       {
@@ -2365,6 +2509,12 @@ const orders = await Order.find({ status: 'open' })
   'serverless-exhausting-connections': {
     summary:
       'Each function instance runs its own MongoClient with its own pool and monitoring connections, and platforms scale to hundreds of concurrent instances, so connections multiply as instances times pool size. It gets far worse if the code creates a new client inside the handler on every invocation. I fix it by creating the client once at module scope and reusing it across warm invocations, shrinking `maxPoolSize`, setting `maxIdleTimeMS`, and capping function concurrency. If that is still not enough, I put a long-lived service in front of the database instead of connecting from every function.',
+    sources: [
+      {
+        label: 'MongoDB docs: Manage connections with AWS Lambda',
+        url: 'https://www.mongodb.com/docs/atlas/manage-connections-aws-lambda/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Where the connections come from' },
       {

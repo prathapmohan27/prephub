@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'ec2-vs-ecs-fargate-vs-lambda': {
     summary:
       'I default to **ECS on Fargate** for a long-running NestJS API: containers, no servers to patch, steady per-second pricing and no request-duration limits. I pick **Lambda** for spiky, event-driven or low-traffic work (S3 triggers, queue consumers, cron jobs, small APIs) where scale-to-zero matters and every invocation finishes well inside 15 minutes. I only reach for **EC2** when I need host-level control: special hardware, very steady high utilisation where reserved capacity is cheapest, or software that cannot run in a container.',
+    sources: [
+      {
+        label: 'AWS docs: AWS Fargate or AWS Lambda? decision guide',
+        url: 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/fargate-or-lambda.html',
+      },
+      {
+        label: 'AWS docs: AWS Fargate for Amazon ECS',
+        url: 'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -81,6 +91,16 @@ scaling.scaleOnCpuUtilization('Cpu', { targetUtilizationPercent: 60 });`,
   'host-an-angular-spa-on-s3-cloudfront': {
     summary:
       'Build the app, upload it to a **private** S3 bucket, and serve it only through **CloudFront** using **Origin Access Control (OAC)** so the bucket is never public. Deep links like `/orders/42` are rewritten to `/index.html` (a CloudFront Function, or error responses mapping 403/404 to `index.html`). Hashed bundles get `Cache-Control: public, max-age=31536000, immutable`, `index.html` gets `no-cache`, and on deploy I upload assets first, `index.html` last, and invalidate only `/index.html`.',
+    sources: [
+      {
+        label: 'AWS docs: Restrict access to an Amazon S3 origin (OAC)',
+        url: 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html',
+      },
+      {
+        label: 'AWS docs: Custom error responses',
+        url: 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/GeneratingCustomErrorResponses.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -178,6 +198,16 @@ aws cloudfront create-invalidation --distribution-id $DIST_ID --paths "/index.ht
   'iam-roles-and-least-privilege': {
     summary:
       'A **policy** is a JSON document of Allow/Deny statements over actions, resources and conditions; a **role** is an identity with no long-term credentials that a service, workload or person assumes to get short-lived STS credentials. Least privilege means each workload gets its own role, granting only the actions it calls on the specific resource ARNs it touches, with conditions where useful, and no access keys in code. I start narrow, use CDK `grant*` methods, and use IAM Access Analyzer to find and remove unused permissions.',
+    sources: [
+      {
+        label: 'AWS docs: Security best practices in IAM',
+        url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html',
+      },
+      {
+        label: 'AWS docs: IAM roles',
+        url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -271,6 +301,16 @@ dbSecret.grantRead(apiTaskDefinition.taskRole);`,
   'rds-aurora-vs-dynamodb': {
     summary:
       'Choose **Aurora/RDS (Postgres)** when the data is relational, access patterns are still evolving, or you need ad-hoc queries, joins, reporting and rich transactions. Choose **DynamoDB** when access patterns are known and key-based, you need predictable single-digit-millisecond latency at any scale, and you want no servers or connection management (great with Lambda). In DynamoDB you model **from access patterns, not entities**: pick partition and sort keys so each query is a single `Query` on a table or GSI, and denormalise accordingly.',
+    sources: [
+      {
+        label: 'AWS docs: NoSQL design for DynamoDB',
+        url: 'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-general-nosql-design.html',
+      },
+      {
+        label: 'AWS docs: What is Amazon Aurora?',
+        url: 'https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -352,6 +392,12 @@ export async function listRecentOrders(customerId: string) {
   'sqs-vs-sns-vs-eventbridge': {
     summary:
       '**SQS** is a queue: one consumer group pulls work, with retries, visibility timeouts and a DLQ; use it to buffer and decouple work. **SNS** is fast push pub/sub: fan one message out to many subscribers, usually SQS queues. **EventBridge** is an event bus with content-based routing rules, many AWS and SaaS sources, schema discovery, archive and replay; use it for domain events between services. A common pattern is EventBridge or SNS for fan-out, with an SQS queue per consumer for durability and backpressure.',
+    sources: [
+      {
+        label: 'AWS docs: Amazon SQS, Amazon SNS, or Amazon EventBridge? decision guide',
+        url: 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -461,6 +507,16 @@ new events.Rule(this, 'OrderPlacedToEmail', {
   'direct-s3-uploads-with-presigned-urls': {
     summary:
       'The browser asks my API for permission, the API authorises the user, picks the object key and returns a **presigned URL** (or presigned POST) valid for a few minutes; the browser then uploads straight to S3, so file bytes never pass through Node.js. For large files I use **multipart upload**: the API creates the upload, presigns each part, the browser uploads parts in parallel, and the API completes it. Processing happens afterwards, triggered by an S3 event, with the record marked "pending" until it is scanned and validated.',
+    sources: [
+      {
+        label: 'AWS docs: Uploading objects with presigned URLs',
+        url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html',
+      },
+      {
+        label: 'AWS docs: Multipart upload overview',
+        url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -557,6 +613,16 @@ const partUrls = await Promise.all(
   'secrets-manager-vs-parameter-store': {
     summary:
       'I keep non-secret config in **SSM Parameter Store** (cheap, hierarchical, versioned) and credentials that need **rotation**, such as database passwords, in **Secrets Manager**, which has built-in rotation, cross-region replication and native RDS integration. Workloads read them through IAM-scoped roles: ECS injects them as environment variables at task start, Lambda fetches and caches them. Nothing secret lives in Git, Docker images, or plain Lambda environment variables visible in the console.',
+    sources: [
+      {
+        label: 'AWS docs: What is AWS Secrets Manager?',
+        url: 'https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html',
+      },
+      {
+        label: 'AWS docs: AWS Systems Manager Parameter Store',
+        url: 'https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -637,6 +703,16 @@ export async function getDbCreds(): Promise<DbCreds> {
   'vpcs-subnets-and-nat-gateways': {
     summary:
       'A **VPC** is your private network in a region with its own IP range. **Public subnets** have a route to an Internet Gateway and hold internet-facing things like the ALB and NAT gateways; **private subnets** have no inbound route from the internet and hold Fargate tasks, Lambdas and databases. **Security groups** are stateful firewalls on each resource (ALB accepts 443, API accepts traffic only from the ALB SG, DB only from the API SG), and a **NAT gateway** lets private resources make outbound calls without being reachable from outside.',
+    sources: [
+      {
+        label: 'AWS docs: Subnets for your VPC',
+        url: 'https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html',
+      },
+      {
+        label: 'AWS docs: NAT gateways',
+        url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -710,6 +786,16 @@ dbSg.addIngressRule(apiSg, ec2.Port.tcp(5432), 'only the API');`,
   'high-availability-and-disaster-recovery': {
     summary:
       '**High availability** handles component and AZ failures automatically, so every production tier runs across at least two AZs: ALB, Fargate tasks in each AZ, Aurora with a replica in another AZ. **Disaster recovery** handles losing a region or your data, and is driven by two business numbers: **RPO** (how much data you can lose) and **RTO** (how long you can be down). Those numbers pick the strategy, from backup-and-restore through pilot light and warm standby to active-active, and every step up costs more money and complexity.',
+    sources: [
+      {
+        label: 'AWS docs: Disaster recovery options in the cloud',
+        url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html',
+      },
+      {
+        label: 'AWS docs: Well-Architected Reliability Pillar',
+        url: 'https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -776,6 +862,12 @@ aws rds failover-global-cluster \\
   'monitoring-and-alarms-in-cloudwatch': {
     summary:
       'I collect the **golden signals** (latency percentiles, traffic, errors, saturation) from ALB, ECS/Lambda, the database and queues into CloudWatch, plus custom business metrics via Embedded Metric Format, structured JSON logs queried with **Logs Insights**, and traces with X-Ray or OpenTelemetry. I alarm on **symptoms users feel**, such as 5xx rate and p99 latency against SLOs, and on a few leading indicators like queue age, DLQ depth and DB connections, and route only actionable alarms to on-call.',
+    sources: [
+      {
+        label: 'AWS docs: Using Amazon CloudWatch alarms',
+        url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -855,6 +947,16 @@ metrics.publishStoredMetrics(); // written as a structured log line, no PutMetri
   'lambda-cold-starts': {
     summary:
       'A **cold start** happens when Lambda has no warm execution environment for a request, so it must create one, download your code, start the Node.js runtime and run your module-level init code before the handler. It hits the first request after deploy, after idle, and every scale-out. I reduce it by shipping a small, tree-shaken ESM bundle, using modular SDK v3 clients, doing init work once outside the handler, choosing enough memory (more memory means more CPU), and using **provisioned concurrency** for latency-sensitive paths.',
+    sources: [
+      {
+        label: 'AWS docs: Lambda execution environment lifecycle',
+        url: 'https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html',
+      },
+      {
+        label: 'AWS docs: Configuring provisioned concurrency',
+        url: 'https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -947,6 +1049,16 @@ export const handler = async (event: { pathParameters: { id: string } }) => {
   'keep-the-aws-bill-under-control': {
     summary:
       'Make cost **visible and owned**: tag everything (service, team, environment), activate cost allocation tags, set AWS Budgets and Cost Anomaly Detection alerts, and review Cost Explorer regularly with the teams that own the spend. Then remove waste (idle resources, unbounded log retention, NAT data processing, oversized instances, forgotten dev environments), right-size with Compute Optimizer, move to Graviton and Spot where safe, and commit to **Savings Plans** only for the steady baseline.',
+    sources: [
+      {
+        label: 'AWS docs: Well-Architected Cost Optimization Pillar',
+        url: 'https://docs.aws.amazon.com/wellarchitected/latest/framework/cost-optimization.html',
+      },
+      {
+        label: 'AWS docs: Managing your costs with AWS Budgets',
+        url: 'https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

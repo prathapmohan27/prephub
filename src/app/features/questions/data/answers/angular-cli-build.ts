@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'what-happens-on-ng-serve': {
     summary:
       "`ng serve` reads `angular.json` to find the project's `serve` target and its build options, compiles TypeScript and templates with the Angular compiler, bundles them with esbuild (the modern `application` builder), keeps the output in memory, and starts a Vite-based dev server on localhost:4200. It then watches files: on save it rebuilds only what changed and live-reloads the browser (or hot-replaces styles/templates where supported).",
+    sources: [
+      {
+        label: 'Angular docs: Serving Angular apps for development',
+        url: 'https://angular.dev/tools/cli/serve',
+      },
+      {
+        label: 'Angular docs: Angular application build system',
+        url: 'https://angular.dev/tools/cli/build-system-migration',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -317,6 +327,13 @@ npm run build                 # → ng build → static files in dist/`,
   'how-the-browser-loads-an-angular-app': {
     summary:
       'The server returns `index.html`, which contains the root selector (e.g. `<app-root>`) and script/style tags injected by the build. The browser downloads `styles.css`, `polyfills.js` (if any) and `main.js`. `main.js` runs `bootstrapApplication(App, appConfig)`, which creates the platform and root environment injector from the providers, finds the `<app-root>` element, creates the root component, renders its template, and then the router loads the component (and lazy chunks) for the current URL.',
+    sources: [
+      {
+        label: 'Angular docs: bootstrapApplication',
+        url: 'https://angular.dev/api/platform-browser/bootstrapApplication',
+      },
+      { label: 'Angular docs: Building Angular apps', url: 'https://angular.dev/tools/cli/build' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -535,6 +552,16 @@ Legacy NgModule app with an empty bootstrap array and no ngDoBootstrap():
   'recent-angular-releases-v19-v21': {
     summary:
       'Angular 21 (released November 2025) continued the move to a signal-first, zoneless framework. Headline changes: new projects are **zoneless by default** (no zone.js), **Vitest** replaces Karma as the default unit-test runner, experimental **Signal Forms** (a signal-based forms API), **Angular Aria** in developer preview (headless, accessible UI primitives), and expanded AI tooling through the Angular CLI **MCP server**. Always confirm details against the official release notes for your exact version.',
+    sources: [
+      {
+        label: 'Angular docs: Versioning and releases',
+        url: 'https://angular.dev/reference/releases',
+      },
+      {
+        label: 'Angular changelog on GitHub',
+        url: 'https://github.com/angular/angular/blob/main/CHANGELOG.md',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

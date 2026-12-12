@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'sessions-vs-jwts': {
     summary:
       'A server-side session is an opaque random id in a cookie that points to state in a store such as Redis: it is tiny, instantly revocable, and needs a lookup on every request. A self-contained JWT carries signed claims, so any service can verify it without a lookup, but it is large and hard to revoke before it expires. For a same-site web app with its own backend I usually choose sessions in an HttpOnly cookie. I use JWTs for service-to-service calls and third-party API access.',
+    sources: [
+      {
+        label: 'OWASP: Session Management Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html',
+      },
+      {
+        label: 'OWASP: JSON Web Token Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -74,6 +84,12 @@ req.session.regenerate(() => { req.session.userId = user.id; res.sendStatus(204)
   'access-and-refresh-tokens-rotation': {
     summary:
       'The access token is short-lived (5–15 minutes) and sent to APIs. The refresh token is long-lived, sent only to the token endpoint, and used to get new access tokens. With rotation, every refresh returns a new refresh token and invalidates the old one. If an old token is ever presented again, that is treated as theft and the whole token family is revoked.',
+    sources: [
+      {
+        label: 'RFC 9700: Best Current Practice for OAuth 2.0 Security (refresh token rotation)',
+        url: 'https://www.rfc-editor.org/rfc/rfc9700.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -169,6 +185,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   'revoke-a-jwt-before-it-expires': {
     summary:
       'You cannot change a signed token, so revocation means adding a check. The options are: very short expiry plus revocable refresh tokens; a denylist of `jti` values in Redis with a TTL equal to the remaining lifetime; a per-user `tokenVersion` claim compared with the database or cache; or opaque tokens with introspection. Every option except short expiry gives up some of the statelessness, and that trade-off is fine.',
+    sources: [
+      {
+        label: 'OWASP: JSON Web Token Cheat Sheet (token revocation)',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html',
+      },
+      {
+        label: 'RFC 7009: OAuth 2.0 Token Revocation',
+        url: 'https://www.rfc-editor.org/rfc/rfc7009.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Option 1: short expiry, revoke the refresh token' },
       {
@@ -250,6 +276,16 @@ HTTP/1.1 200 OK
   'openid-connect-vs-oauth-2-0': {
     summary:
       'OAuth 2.0 is delegated authorization: it lets a client get an access token to call an API on a user’s behalf, and it says nothing about who the user is. OpenID Connect is an identity layer on top of OAuth that adds authentication: an **ID token** (a signed JWT about the login event), a **UserInfo** endpoint, standard scopes and claims, discovery, and a `nonce` to bind the token to the request. Use the ID token to log the user in, and the access token only to call APIs.',
+    sources: [
+      {
+        label: 'OpenID Foundation: How OpenID Connect works',
+        url: 'https://openid.net/developers/how-connect-works/',
+      },
+      {
+        label: 'OpenID Connect Core 1.0',
+        url: 'https://openid.net/specs/openid-connect-core-1_0.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -320,6 +356,13 @@ async function verifyIdToken(idToken: string, expectedNonce: string) {
   'pkce-for-spas-and-mobile-apps': {
     summary:
       'PKCE (Proof Key for Code Exchange) binds an authorization code to the client that started the flow. The client makes a random `code_verifier`, sends its SHA-256 hash as the `code_challenge` in the authorization request, and must present the original verifier when it exchanges the code. An attacker who intercepts the code cannot use it. Public clients such as SPAs and mobile apps have no client secret, so PKCE is their protection, and current best practice (RFC 9700) recommends it for confidential clients too.',
+    sources: [
+      {
+        label: 'RFC 7636: Proof Key for Code Exchange (PKCE)',
+        url: 'https://www.rfc-editor.org/rfc/rfc7636.html',
+      },
+      { label: 'oauth.net: PKCE', url: 'https://oauth.net/2/pkce/' },
+    ],
     details: [
       { type: 'heading3', text: 'The flow' },
       {
@@ -402,6 +445,16 @@ export async function createPkcePair() {
   'where-an-angular-spa-keeps-tokens': {
     summary:
       'Any token JavaScript can read, whether in `localStorage`, `sessionStorage` or memory, can be stolen or misused by an XSS payload. The most secure option for a browser app is a Backend-for-Frontend: a small server-side component does the OAuth flow as a confidential client, keeps the tokens on the server, and gives the browser only an HttpOnly, Secure, SameSite session cookie. Angular then calls the BFF on the same origin, and the BFF attaches the access token when it proxies to the APIs.',
+    sources: [
+      {
+        label: 'IETF draft: OAuth 2.0 for Browser-Based Applications',
+        url: 'https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps',
+      },
+      {
+        label: 'OWASP: HTML5 Security Cheat Sheet (local storage)',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -492,6 +545,16 @@ login() { location.href = '/bff/login?returnTo=' + encodeURIComponent(location.p
   'enterprise-sso-with-saml-or-oidc': {
     summary:
       'With SSO, the customer’s identity provider (Okta, Entra ID, Google Workspace) authenticates the user, and your app, the service provider or relying party, trusts a signed statement from it. With SAML that statement is an XML assertion posted to your ACS URL; with OIDC it is an ID token from the code flow. Enterprise SaaS usually supports both, routes users to the right IdP by email domain, provisions accounts just in time or through SCIM, and accepts that single logout is unreliable.',
+    sources: [
+      {
+        label: 'OWASP: SAML Security Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html',
+      },
+      {
+        label: 'OpenID Foundation: How OpenID Connect works',
+        url: 'https://openid.net/developers/how-connect-works/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Terms' },
       {
@@ -568,6 +631,16 @@ async start(@Body() { email }: { email: string }) {
   'rbac-vs-abac-vs-rebac': {
     summary:
       'RBAC assigns permissions to roles and roles to users; it is simple and auditable but becomes role explosion once rules depend on context. ABAC evaluates policies over attributes of the user, resource, action and environment, which suits rules like "same department, during office hours". ReBAC derives access from relationships in a graph ("editor of the folder that contains this doc"), as in Google Zanzibar and OpenFGA. Most products combine roles for coarse access with object-level checks on the backend for every resource.',
+    sources: [
+      {
+        label: 'OWASP: Authorization Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html',
+      },
+      {
+        label: 'Google Research: Zanzibar, Google’s consistent, global authorization system',
+        url: 'https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -647,6 +720,16 @@ async approve(@Param('id') id: string, @CurrentUser() user: AuthUser) {
   'tenant-isolation-in-a-saas-api': {
     summary:
       'The tenant id must come from the verified identity (a token claim or the server session), never from the request body or a header the client controls. Isolation is then enforced as low as possible: in the data layer with Postgres Row-Level Security or repositories that always add the tenant filter. The tenant also has to be part of cache keys, queues, file paths, rate limits, logs and metrics, and automated tests should actively try cross-tenant access.',
+    sources: [
+      {
+        label: 'OWASP: Multi-Tenant Security Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html',
+      },
+      {
+        label: 'PostgreSQL docs: Row security policies',
+        url: 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Isolation models' },
       {
@@ -738,6 +821,16 @@ async withTenant<T>(fn: (tx: EntityManager) => Promise<T>): Promise<T> {
   'add-mfa-and-passkeys-to-login': {
     summary:
       'MFA combines factors from different categories: something you know, something you have, something you are. TOTP codes are a common second factor but can be phished, because a fake site can relay the code in real time. Passkeys (WebAuthn) are phishing-resistant: the browser binds each credential to the site’s origin and the private key never leaves the authenticator. Implement registration and authentication as challenge–response ceremonies verified on the server with a library such as `@simplewebauthn/server`, and plan recovery and step-up authentication from the start.',
+    sources: [
+      {
+        label: 'OWASP: Multifactor Authentication Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html',
+      },
+      {
+        label: 'MDN: Web Authentication API',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Factor options, weakest to strongest' },
       {

@@ -4,6 +4,7 @@ export const answers: AnswerMap = {
   'what-an-observable-is': {
     summary:
       'An Observable is a lazy stream of values over time. It does nothing until someone subscribes; then it can emit zero or more values with `next`, and finish with either `error` or `complete`. Subscribing returns a `Subscription` you can `unsubscribe()` from to stop it and run its teardown logic.',
+    sources: [{ label: 'RxJS docs: Observable', url: 'https://rxjs.dev/guide/observable' }],
     details: [
       {
         type: 'paragraph',
@@ -83,6 +84,13 @@ this.http.get<User[]>('/api/users');  // Angular HttpClient → one value, then 
   'why-angular-uses-observables': {
     summary:
       'Because much of Angular is built on them: `HttpClient` returns Observables, as do the Router (`events`, `paramMap`), reactive forms (`valueChanges`) and `@angular/core` APIs like `outputToObservable`. They model async events over time, are cancellable (switching routes aborts HTTP calls), and RxJS operators make complex async flows — debouncing, retrying, combining requests — declarative. Since Angular 16+, signals handle synchronous UI state, and RxJS remains the tool for async event streams.',
+    sources: [
+      {
+        label: 'Angular docs: RxJS interop with Angular signals',
+        url: 'https://angular.dev/ecosystem/rxjs-interop',
+      },
+      { label: 'RxJS docs: Observable', url: 'https://rxjs.dev/guide/observable' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -152,6 +160,7 @@ export class ProductPage {
   'promise-vs-observable': {
     summary:
       "A Promise is **eager** (starts immediately when created), resolves **one value** once, can't be cancelled, and always delivers asynchronously. An Observable is **lazy** (runs only on subscribe, and again for each subscriber), can emit **many values** over time, is **cancellable** via `unsubscribe()`, can be sync or async, and has a rich operator library.",
+    sources: [{ label: 'RxJS docs: Observable', url: 'https://rxjs.dev/guide/observable' }],
     details: [
       { type: 'heading3', text: 'Eager vs lazy' },
       {
@@ -228,6 +237,10 @@ const user = await firstValueFrom(this.http.get<User>('/api/me')); // Observable
   'cold-vs-hot-observables': {
     summary:
       'A **cold** observable creates its producer per subscriber — each subscription gets its own independent execution from the start (e.g. `HttpClient.get` sends a new request per subscribe, `interval` starts a new timer). A **hot** observable has a producer that exists independently and is shared — subscribers receive only values emitted after they subscribe (e.g. DOM events, a `Subject`, WebSocket messages). You turn cold into hot (multicast) with `share()` or `shareReplay()`.',
+    sources: [
+      { label: 'RxJS docs: Subject', url: 'https://rxjs.dev/guide/subject' },
+      { label: 'RxJS docs: share', url: 'https://rxjs.dev/api/operators/share' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -306,6 +319,7 @@ users$.subscribe();   // no new request — gets the cached response`,
   'subject-vs-observable': {
     summary:
       'A plain Observable is **unicast** and passive: each subscriber triggers its own execution, and only the producer inside can emit. A Subject is **both an Observable and an Observer** — it is **multicast** (one execution shared by all subscribers, like an event emitter) and you can push values into it from outside with `next()`, `error()` and `complete()`.',
+    sources: [{ label: 'RxJS docs: Subject', url: 'https://rxjs.dev/guide/subject' }],
     details: [
       {
         type: 'paragraph',
@@ -366,6 +380,12 @@ export class CartEvents {
   'subject-vs-behavior-replay-asyncsubject': {
     summary:
       'All four are multicast Subjects; they differ in what they deliver and when. `Subject`: only future values. `BehaviorSubject`: needs an initial value and replays the current value to each new subscriber. `ReplaySubject(n, windowTime?)`: replays the last n values. `AsyncSubject`: emits **only the last value, and only when it completes** — to all current and future subscribers, much like a Promise.',
+    sources: [
+      {
+        label: 'RxJS docs: Subject (BehaviorSubject, ReplaySubject, AsyncSubject)',
+        url: 'https://rxjs.dev/guide/subject',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -637,6 +657,7 @@ export class CartPageComponent {
   'rxjs-operators-you-have-used': {
     summary:
       'Group them by purpose rather than listing names: transformation (`map`, `scan`), filtering (`filter`, `distinctUntilChanged`, `debounceTime`, `take`, `takeUntil`), higher-order mapping (`switchMap`, `mergeMap`, `concatMap`, `exhaustMap`), combination (`combineLatest`, `forkJoin`, `withLatestFrom`), multicasting (`shareReplay`), error handling (`catchError`, `retry`) and utility (`tap`, `finalize`). Then give a real example for the ones you use most.',
+    sources: [{ label: 'RxJS docs: Operators', url: 'https://rxjs.dev/guide/operators' }],
     details: [
       {
         type: 'paragraph',
@@ -884,6 +905,10 @@ this.searchControl.valueChanges.pipe(searchTerm(3), switchMap(search));`,
   'switchmap-vs-mergemap-vs-concatmap': {
     summary:
       'Decide by what should happen when a new value arrives while the previous inner request is still running: **switchMap** cancels it (search box, route params); **mergeMap** runs both in parallel (uploading multiple files, independent deletes); **concatMap** queues the new one until the previous finishes (ordered auto-save, chat messages sent in order); **exhaustMap** ignores the new one until the current finishes (login/payment submit button, pull-to-refresh).',
+    sources: [
+      { label: 'RxJS docs: switchMap', url: 'https://rxjs.dev/api/operators/switchMap' },
+      { label: 'RxJS docs: exhaustMap', url: 'https://rxjs.dev/api/operators/exhaustMap' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1077,6 +1102,13 @@ this.socket.messages$.pipe(mergeMap((m) => this.api.enrich(m)));`,
   'combinelatest-vs-forkjoin-vs-zip': {
     summary:
       '`combineLatest` emits the latest value of every source whenever **any** source emits (after each has emitted once) — great for filters + data. `forkJoin` waits for **all sources to complete** and emits their last values once — like `Promise.all` for parallel HTTP calls. `zip` pairs values **by index** (1st with 1st, 2nd with 2nd). `withLatestFrom` is an operator: when the **primary** source emits, it grabs the latest value from the others — the secondary sources never trigger emissions.',
+    sources: [
+      {
+        label: 'RxJS docs: combineLatest',
+        url: 'https://rxjs.dev/api/index/function/combineLatest',
+      },
+      { label: 'RxJS docs: forkJoin', url: 'https://rxjs.dev/api/index/function/forkJoin' },
+    ],
     details: [
       { type: 'heading3', text: 'Same two sources, four results' },
       {
@@ -1146,6 +1178,9 @@ zip(this.questions$, this.answers$).pipe(map(([q, a]) => ({ q, a })));`,
   'sharereplay-1-and-when-it-matters': {
     summary:
       '`shareReplay(1)` multicasts a source — all subscribers share a single subscription to it — and caches the **last emitted value**, replaying it immediately to anyone who subscribes later. It is essential when a cold, expensive source (usually an HTTP call) is subscribed to multiple times, e.g. several `async` pipes or components, and you want one request plus a cached result.',
+    sources: [
+      { label: 'RxJS docs: shareReplay', url: 'https://rxjs.dev/api/operators/shareReplay' },
+    ],
     details: [
       { type: 'heading3', text: 'The problem it solves' },
       {
@@ -1216,6 +1251,10 @@ prices$ = this.socket.prices$.pipe(shareReplay({ bufferSize: 1, refCount: true }
   'debouncetime-vs-throttletime': {
     summary:
       '`debounceTime(ms)` waits for a **pause**: it emits the latest value only after the source has been silent for `ms` — every new value restarts the timer. `throttleTime(ms)` emits a value and then **ignores** values for the next `ms` — it guarantees at most one emission per window, even during continuous activity. Debounce = "after the user stops"; throttle = "at most once every X".',
+    sources: [
+      { label: 'RxJS docs: debounceTime', url: 'https://rxjs.dev/api/operators/debounceTime' },
+      { label: 'RxJS docs: throttleTime', url: 'https://rxjs.dev/api/operators/throttleTime' },
+    ],
     details: [
       { type: 'heading3', text: 'Timeline' },
       {
@@ -1269,6 +1308,10 @@ this.likeClick$.pipe(throttleTime(1000)).subscribe(() => this.api.like());`,
   'scan-vs-reduce': {
     summary:
       "Both accumulate values with an accumulator function and seed. `reduce` emits **only the final** accumulated value when the source **completes** (so it never emits for infinite streams). `scan` emits the **running** accumulated value after **every** source emission — it's the RxJS way to keep state over time, e.g. a Redux-style reducer, running totals, infinite-scroll lists or undo stacks.",
+    sources: [
+      { label: 'RxJS docs: scan', url: 'https://rxjs.dev/api/operators/scan' },
+      { label: 'RxJS docs: reduce', url: 'https://rxjs.dev/api/operators/reduce' },
+    ],
     details: [
       { type: 'heading3', text: 'Side by side' },
       {
@@ -1344,6 +1387,13 @@ export class TodoStore {
   'takeuntil-and-modern-alternatives': {
     summary:
       '`takeUntil(notifier$)` mirrors the source until `notifier$` emits, then completes — which unsubscribes from the source. The classic Angular pattern is a `destroy$` Subject that emits in `ngOnDestroy`, with `takeUntil(this.destroy$)` as the **last** operator. Modern alternatives: `takeUntilDestroyed()` from `@angular/core/rxjs-interop` (uses `DestroyRef`, no boilerplate), the `async` pipe, and `toSignal()` — all clean up automatically.',
+    sources: [
+      { label: 'RxJS docs: takeUntil', url: 'https://rxjs.dev/api/operators/takeUntil' },
+      {
+        label: 'Angular docs: takeUntilDestroyed',
+        url: 'https://angular.dev/api/core/rxjs-interop/takeUntilDestroyed',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Classic pattern (pre-Angular 16)' },
       {
@@ -1418,6 +1468,7 @@ price = toSignal(this.prices.stream$.pipe(map((p) => p.toFixed(2))), { initialVa
   'asyncscheduler-vs-queuescheduler': {
     summary:
       'A scheduler controls **when** (and in what execution context) an Observable delivers values. `queueScheduler` runs work synchronously but queues nested/recursive tasks (trampolining) to avoid stack overflows. `asyncScheduler` schedules work as a macrotask with `setTimeout`/`setInterval` — it is what time-based operators (`delay`, `debounceTime`, `interval`) use by default. There are also `asapScheduler` (microtask, like a resolved Promise) and `animationFrameScheduler` (before the next repaint).',
+    sources: [{ label: 'RxJS docs: Scheduler', url: 'https://rxjs.dev/guide/scheduler' }],
     details: [
       {
         type: 'paragraph',
@@ -1494,6 +1545,10 @@ testScheduler.run(({ cold, expectObservable }) => {
   'error-handling-catcherror-and-retry': {
     summary:
       '`catchError` intercepts an error and returns a replacement Observable — a fallback value (`of([])`), `EMPTY`, or a rethrow with `throwError(() => err)`. `retry(n)` resubscribes to the source up to n times on error. `retryWhen` was the old way to customise retries (delays, conditions) and is **deprecated in RxJS 7** in favour of `retry({ count, delay })`, where `delay` can be a number or a function returning a notifier Observable.',
+    sources: [
+      { label: 'RxJS docs: catchError', url: 'https://rxjs.dev/api/operators/catchError' },
+      { label: 'RxJS docs: retry', url: 'https://rxjs.dev/api/operators/retry' },
+    ],
     details: [
       { type: 'heading3', text: 'catchError — recover or rethrow' },
       {
@@ -1734,6 +1789,13 @@ getOrders(): Observable<Order[]> {
   'full-rxjs-flow-api-to-error-handling': {
     summary:
       "A service method returns a cold `HttpClient` Observable (nothing sent yet). The component composes it with operators — `map` to shape data, `retry`/`catchError` for failures, `finalize` for cleanup — and something subscribes (the `async` pipe, `toSignal()`, or `subscribe()`), which sends the request. The interceptor chain runs, the response flows back through the operators to `next`, followed by `complete`; on failure the error travels down until a `catchError` handles it or it reaches the subscriber's `error` callback. Unsubscribing early cancels the request.",
+    sources: [
+      {
+        label: 'Angular docs: Making HTTP requests',
+        url: 'https://angular.dev/guide/http/making-requests',
+      },
+      { label: 'RxJS docs: catchError', url: 'https://rxjs.dev/api/operators/catchError' },
+    ],
     details: [
       { type: 'heading3', text: "1. Service — returns the stream, doesn't subscribe" },
       {
@@ -1837,6 +1899,10 @@ export class UsersComponent {
   'build-a-type-ahead-search-with-rxjs': {
     summary:
       "Pipe the input's value stream through `map(trim)` → `filter(min length)` → `debounceTime(300)` (wait for typing to pause) → `distinctUntilChanged()` (skip repeated terms) → `switchMap` to the HTTP call (cancels the previous in-flight request when a new term arrives), with `catchError` **inside** the `switchMap` so one failed request doesn't kill the search, and render via `async` pipe or `toSignal`.",
+    sources: [
+      { label: 'RxJS docs: switchMap', url: 'https://rxjs.dev/api/operators/switchMap' },
+      { label: 'RxJS docs: debounceTime', url: 'https://rxjs.dev/api/operators/debounceTime' },
+    ],
     details: [
       { type: 'heading3', text: 'Full implementation (standalone component + signals)' },
       {
@@ -1922,6 +1988,7 @@ search(term: string): Observable<Product[]> {
   'repeated-clicks-fire-duplicate-calls': {
     summary:
       'Turn the clicks into a stream and pick the operator that matches the intent: `exhaustMap` to ignore clicks while a request is running (submit/save — usually the right answer), `switchMap` if only the latest click matters (refresh), `throttleTime`/`debounceTime` to rate-limit, or `concatMap` if every click must be processed in order. Combine with disabling the button for UX and idempotency on the server.',
+    sources: [{ label: 'RxJS docs: exhaustMap', url: 'https://rxjs.dev/api/operators/exhaustMap' }],
     details: [
       { type: 'heading3', text: 'Option 1 — exhaustMap: ignore clicks while busy' },
       {
@@ -1996,6 +2063,7 @@ this.clicks.pipe(debounceTime(500)).subscribe(() => this.api.save());    // fire
   'prevent-duplicate-payment-submits': {
     summary:
       "`exhaustMap`. While the payment request is in flight it **ignores** further submit events, so double-clicks or Enter-key repeats can't create a second charge, and it doesn't cancel the request that's already running. `switchMap` is wrong (it would cancel a payment that may already have reached the server), `mergeMap` would send duplicates, and `concatMap` would queue a second payment. Back it up with a disabled button and a server-side idempotency key.",
+    sources: [{ label: 'RxJS docs: exhaustMap', url: 'https://rxjs.dev/api/operators/exhaustMap' }],
     details: [
       { type: 'heading3', text: 'Implementation' },
       {
@@ -2075,6 +2143,13 @@ export class PaymentComponent {
   'poll-an-api-until-destroy': {
     summary:
       "Use `timer(0, 10_000)` (immediate first call, then every 10s) and `switchMap` to the HTTP call, so a slow response is cancelled when the next tick fires — or `exhaustMap` to skip a tick while a request is still running. Stop it automatically with `takeUntilDestroyed()` (or consume it via `toSignal`/`async` pipe, which unsubscribe on destroy). Add `catchError` inside the inner call so one failure doesn't stop polling.",
+    sources: [
+      { label: 'RxJS docs: timer', url: 'https://rxjs.dev/api/index/function/timer' },
+      {
+        label: 'Angular docs: takeUntilDestroyed',
+        url: 'https://angular.dev/api/core/rxjs-interop/takeUntilDestroyed',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Modern implementation' },
       {
@@ -2169,6 +2244,10 @@ export class OrderStatusComponent {
   'resilient-stream-that-survives-errors': {
     summary:
       'Isolate failures in the **inner** observable: wrap each unit of work (each HTTP call inside `switchMap`/`concatMap`) with `retry` and `catchError` that returns a fallback or an error-state value, so the long-lived **outer** stream never sees the error. Model errors as data (`{ status: "error" }`) instead of terminating, use `retry({ delay })` with backoff for transient failures, and for infinite sources (WebSocket) resubscribe with `retry` after a delay. Log centrally, show a recoverable UI state.',
+    sources: [
+      { label: 'RxJS docs: catchError', url: 'https://rxjs.dev/api/operators/catchError' },
+      { label: 'RxJS docs: retry', url: 'https://rxjs.dev/api/operators/retry' },
+    ],
     details: [
       {
         type: 'paragraph',

@@ -6,6 +6,13 @@ export const answers: AnswerMap = {
   'login-flow-end-to-end': {
     summary:
       'I walk it hop by hop: the Angular form posts credentials to the API, Node verifies the password hash and issues a short-lived access token plus a rotating refresh token in an `httpOnly`, `Secure`, `SameSite` cookie. A functional interceptor attaches the access token (kept in memory, not localStorage) and, on a 401, runs one shared refresh call while queuing the other failed requests. Logout revokes the refresh token on the server and is broadcast to every open tab with `BroadcastChannel`, so the user is logged out everywhere at once.',
+    sources: [
+      {
+        label: 'OWASP: Session Management Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html',
+      },
+      { label: 'Angular docs: Interceptors', url: 'https://angular.dev/guide/http/interceptors' },
+    ],
     details: [
       { type: 'heading3', text: 'End-to-end flow' },
       {
@@ -210,6 +217,16 @@ app.post('/api/auth/logout', async (req, res) => {
   'upload-a-2-gb-file-from-angular': {
     summary:
       'I never stream a 2 GB file through the Node API. Angular asks the API to start an S3 multipart upload, uploads the parts directly to S3 with presigned part URLs (a few in parallel, each retried on its own), shows progress, and can resume by asking which parts already exist. When S3 reports the object is complete, an event goes to a queue, a worker scans and processes the file, updates its status in MongoDB, and the UI learns about it through SSE or polling.',
+    sources: [
+      {
+        label: 'Amazon S3: Uploading objects with presigned URLs',
+        url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html',
+      },
+      {
+        label: 'Amazon S3: Multipart upload overview',
+        url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'End-to-end flow' },
       {
@@ -398,6 +415,16 @@ for await (const msg of sqsMessages(queueUrl)) {
   'live-order-status-websocket-vs-sse-vs-polling': {
     summary:
       'Order status flows one way, from server to browser, so I use Server-Sent Events: plain HTTP, automatic reconnection and `Last-Event-ID` replay built in. Status changes are written to MongoDB and published to Redis; every Node instance subscribes and forwards events to its own connected users, so it does not matter which instance a browser is connected to. In Angular a service wraps `EventSource` and exposes the latest status as a signal, with a REST fetch on reconnect so nothing is missed.',
+    sources: [
+      {
+        label: 'MDN: Using server-sent events',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events',
+      },
+      {
+        label: 'MDN: The WebSocket API',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'End-to-end flow' },
       {
@@ -555,6 +582,12 @@ export class OrderStatusService {
   'paginated-filterable-table-end-to-end': {
     summary:
       'I make the URL the single source of truth for the table state, so filters survive refresh and can be shared. Angular reads query params as a signal, debounces typing, and fetches with `switchMap` so stale responses are cancelled. The API accepts only allow-listed filter and sort fields and uses cursor pagination with a stable sort (the chosen field plus `_id` as a tiebreaker), backed by compound MongoDB indexes designed with the ESR rule. Exact totals are optional because counting is often the slowest part.',
+    sources: [
+      {
+        label: 'MongoDB docs: The ESR (Equality, Sort, Range) guideline',
+        url: 'https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'End-to-end flow' },
       {
@@ -783,6 +816,10 @@ export class OrdersTable {
   'share-types-between-angular-and-node': {
     summary:
       'I pick one source of truth for the API contract and generate or derive everything else from it, so the Angular client and the Node API cannot drift apart silently. In a monorepo where both apps are TypeScript, I share Zod schemas in a library and use `z.infer` for the types; when the API has other consumers or lives in a separate repo, I make an OpenAPI document the contract and generate the Angular client from it. Either way, types alone are not enough: the server validates every request at runtime, and the client validates responses where a wrong shape would be costly.',
+    sources: [
+      { label: 'OpenAPI Specification', url: 'https://spec.openapis.org/oas/latest.html' },
+      { label: 'Zod docs', url: 'https://zod.dev/' },
+    ],
     details: [
       { type: 'heading3', text: 'End-to-end flow' },
       {
@@ -935,6 +972,16 @@ export class OrderApi {
   'concurrent-edits-and-optimistic-updates': {
     summary:
       'I use optimistic concurrency: every record carries a version, the client sends the version it edited, and the server applies the update only if that version is still current, in one atomic database operation. If someone else saved first, the server rejects the write with 409 Conflict (or 412 when I use `If-Match` with ETags), and the Angular app rolls back its optimistic change and shows the user what changed instead of silently overwriting it. Last-write-wins looks simpler but quietly destroys the other user’s work.',
+    sources: [
+      {
+        label: 'MDN: If-Match',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match',
+      },
+      {
+        label: 'MDN: 412 Precondition Failed',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'End-to-end flow' },
       {
@@ -1094,6 +1141,13 @@ update(id: string, changes: Partial<Product>, version: number) {
   'errors-end-to-end-message-to-trace': {
     summary:
       'I give every request a correlation ID at the edge, carry it through the Node service in request context and logs, and return it in every error response together with a consistent Problem Details body. In Angular, one interceptor turns errors into the right UX (field errors on the form, a toast, a sign-in redirect or a retry) and a global `ErrorHandler` reports client-side bugs with the same ID. That way the user sees a clear message with a reference code, and support can paste that code into the log search and find the exact request on both sides.',
+    sources: [
+      {
+        label: 'RFC 9457: Problem Details for HTTP APIs',
+        url: 'https://www.rfc-editor.org/rfc/rfc9457.html',
+      },
+      { label: 'W3C Trace Context', url: 'https://www.w3.org/TR/trace-context/' },
+    ],
     details: [
       { type: 'heading3', text: 'End-to-end flow' },
       {
@@ -1247,6 +1301,12 @@ providers: [{ provide: ErrorHandler, useClass: AppErrorHandler }]`,
   'saved-but-still-stale-find-the-layer': {
     summary:
       "I treat it as a bisection problem: the write succeeded somewhere, and one layer between the database primary and the screen is serving an older copy. I reproduce it, then walk the read path from the outside in — Angular state, browser HTTP cache, CDN, the API's Redis cache, and finally which MongoDB member served the read — checking response headers, cache keys and timestamps at each hop until I find the first layer that has the old value. Then I fix that layer's invalidation or consistency rule, not just that one record.",
+    sources: [
+      {
+        label: 'MDN: HTTP caching',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1396,6 +1456,16 @@ const fresh = await orders.findOne(
   'slow-page-angular-network-api-or-db': {
     summary:
       'I first measure where the time goes before touching code: is it slow for everyone or some users, on first load or on every interaction, and is the time spent waiting for the network or running JavaScript? DevTools Network and Performance panels split the browser side from the server side, `Server-Timing` headers and a distributed trace split the API into its own work, Redis and MongoDB, and `explain()` tells me why a query is slow. I fix the biggest measured slice first and confirm with field data.',
+    sources: [
+      {
+        label: 'Chrome DevTools: Analyze runtime performance',
+        url: 'https://developer.chrome.com/docs/devtools/performance',
+      },
+      {
+        label: 'Chrome DevTools: Network features reference',
+        url: 'https://developer.chrome.com/docs/devtools/network/reference',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

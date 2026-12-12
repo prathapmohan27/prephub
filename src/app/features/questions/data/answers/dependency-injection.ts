@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'uses-of-services-beyond-api-calls': {
     summary:
       'Services hold anything that is not view logic, so components stay thin and focused on the template. Beyond HTTP calls they are used for shared state between components (signals/BehaviorSubjects), business logic and calculations, cross-cutting concerns (auth, logging, error handling, feature flags, theming), wrapping browser APIs (localStorage, WebSockets), and utilities like notifications or dialogs. Because they are injected, they are singletons where needed, reusable, and easy to mock in tests.',
+    sources: [
+      {
+        label: 'Angular docs: Creating and using services',
+        url: 'https://angular.dev/guide/di/creating-and-using-services',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -90,6 +96,16 @@ export class StorageService {
   'di-beyond-injecting-services': {
     summary:
       "DI is Angular's mechanism for supplying any dependency a class or function needs, not just service classes. You can inject configuration values via `InjectionToken`s, framework objects (`ElementRef`, `Router`, `DestroyRef`, `HttpClient`, `DOCUMENT`), parent components and directives, `TemplateRef`/`ViewContainerRef` in directives, and you can swap implementations with `useClass`, `useValue`, `useFactory` and `useExisting`. DI also controls scope and lifetime through the injector hierarchy, and powers functional guards, interceptors and resolvers via `inject()`.",
+    sources: [
+      {
+        label: 'Angular docs: Dependency injection in Angular',
+        url: 'https://angular.dev/guide/di',
+      },
+      {
+        label: 'Angular docs: Defining dependency providers',
+        url: 'https://angular.dev/guide/di/defining-dependency-providers',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -172,6 +188,12 @@ export const authGuard: CanActivateFn = () =>
   'how-di-works-internally': {
     summary:
       'Angular keeps a hierarchy of injectors. Providers register a token plus a recipe (`useClass`, `useValue`, `useFactory`, `useExisting`). When something calls `inject(Token)` (or declares a constructor parameter), Angular first walks the **element injector** tree (component/directive providers, up through parent elements), then the **environment injector** chain (route/lazy injectors → root → platform → NullInjector). The first injector with a provider creates the instance lazily, caches it, and returns it; if none is found it throws `NullInjectorError` unless the dependency is optional.',
+    sources: [
+      {
+        label: 'Angular docs: Hierarchical injectors',
+        url: 'https://angular.dev/guide/di/hierarchical-dependency-injection',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -255,6 +277,12 @@ inject(CounterService, { optional: true });  // null instead of throwing`,
   'multi-provider-tokens': {
     summary:
       'A multi provider uses `multi: true` so that several providers can contribute values to the SAME token. Instead of the last provider overwriting the previous one, Angular collects them all, and injecting the token returns an **array**. It is how Angular itself implements plug-in points such as `HTTP_INTERCEPTORS`, `NG_VALIDATORS`, `NG_VALUE_ACCESSOR` and app initialisers, and you can use it for your own extension points (e.g. plugins, menu items, analytics trackers).',
+    sources: [
+      {
+        label: 'Angular docs: Defining dependency providers',
+        url: 'https://angular.dev/guide/di/defining-dependency-providers',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -341,6 +369,13 @@ provideAppInitializer(() => inject(ConfigService).load());`,
   'injectiontoken-and-the-four-provider-recipes': {
     summary:
       'An `InjectionToken` is a typed key for things that are not classes (config objects, functions, primitives, interfaces), because TypeScript interfaces do not exist at runtime and cannot be DI keys. A provider tells an injector how to create the value for a key: `useValue` for a ready-made value, `useClass` to swap in another implementation, `useExisting` to alias one token to an instance that already exists, and `useFactory` when the value must be computed, often from other injected dependencies.',
+    sources: [
+      {
+        label: 'Angular docs: Defining dependency providers',
+        url: 'https://angular.dev/guide/di/defining-dependency-providers',
+      },
+      { label: 'Angular docs: InjectionToken', url: 'https://angular.dev/api/core/InjectionToken' },
+    ],
     details: [
       { type: 'heading3', text: 'Why tokens exist' },
       {
@@ -456,6 +491,13 @@ private readonly sources = inject(SEARCH_SOURCES);`,
   'inject-options-optional-self-skipself': {
     summary:
       'They change where and how the resolution search runs. `optional` returns `null` instead of throwing when nothing is found. `self` only looks at the current element injector. `skipSelf` starts the search at the parent, ignoring the current element. `host` stops the search at the host component of the current template, so a directive cannot accidentally pick up something from far up the tree.',
+    sources: [
+      { label: 'Angular docs: inject', url: 'https://angular.dev/api/core/inject' },
+      {
+        label: 'Angular docs: Hierarchical injectors (resolution modifiers)',
+        url: 'https://angular.dev/guide/di/hierarchical-dependency-injection',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How the search normally runs' },
       {
@@ -567,6 +609,13 @@ export class TabDirective {
   'singleton-has-several-instances-debug-it': {
     summary:
       'I find out which injectors provide the service, because every injector that has a provider creates its own instance. Extra instances almost always come from the service being listed again in a component, route or lazy module `providers` array; unexpected sharing comes from a `providedIn: root` service used where a component-level provider was intended. I confirm with a quick instance id log and Angular DevTools injector tree, then fix the provider location.',
+    sources: [
+      {
+        label: 'Angular docs: Hierarchical injectors',
+        url: 'https://angular.dev/guide/di/hierarchical-dependency-injection',
+      },
+      { label: 'Angular docs: Angular DevTools', url: 'https://angular.dev/tools/devtools' },
+    ],
     details: [
       { type: 'heading3', text: 'The rule behind both bugs' },
       {
@@ -661,6 +710,16 @@ export class OrderEditor {
   'providedin-and-route-level-providers': {
     summary:
       "`providedIn: 'root'` registers a tree-shakable singleton in the application root injector, which is the right default. `'platform'` shares one instance across several apps on the same page, and leaving `providedIn` out means the service must be listed in a `providers` array. `'any'` and an NgModule class are both deprecated since Angular 15. Route-level `providers` create an environment injector for that route subtree, so services there are created when the route first loads and are shared only by that feature, which is the standalone replacement for lazy-module providers.",
+    sources: [
+      {
+        label: 'Angular docs: Creating and using services',
+        url: 'https://angular.dev/guide/di/creating-and-using-services',
+      },
+      {
+        label: 'Angular docs: Hierarchical injectors',
+        url: 'https://angular.dev/guide/di/hierarchical-dependency-injection',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

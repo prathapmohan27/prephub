@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'type-vs-interface': {
     summary:
       'Both describe the shape of data. An interface describes object shapes and can be extended or re-opened (declaration merging). A type alias can name ANY type — unions, tuples, primitives, mapped and conditional types — but cannot be re-opened. Rule of thumb: use interface for public object/class contracts, type for unions and type-level logic.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Everyday Types (type aliases and interfaces)',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/everyday-types.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -175,6 +181,12 @@ declare global {
   generics: {
     summary:
       'Generics are type parameters — placeholders like <T> that let one function, class or interface work with many types while keeping full type safety. Instead of using `any` (which loses type information), the caller\'s actual type flows through, so `identity<string>("a")` returns a `string`, not `any`.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Generics',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/generics.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -353,6 +365,16 @@ if (result.ok) result.data.map((u) => u.email); // data: User[]`,
   'any-vs-unknown-vs-never': {
     summary:
       '`any` turns type checking off — anything goes in and anything comes out, so mistakes surface at runtime. `unknown` also accepts any value, but you must narrow it before using it, which makes it the safe type for untrusted data (JSON, localStorage, caught errors). `never` is the opposite end: a type with no values, used for functions that never return and for exhaustive checks that make the compiler flag a forgotten case.',
+    sources: [
+      {
+        label: 'TypeScript handbook: More on Functions (unknown and never)',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/functions.html',
+      },
+      {
+        label: 'TypeScript handbook: Everyday Types (any)',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/everyday-types.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -518,6 +540,12 @@ if (isNodeError(err) && err.code === 'ENOENT') { /* file missing */ }`,
   'utility-types-and-where-to-use-them': {
     summary:
       'Utility types are built-in generic types that derive new types from existing ones, so you keep one source of truth. In Angular I use `Omit<Product, "id">` for create DTOs, `Partial<…>` for PATCH payloads, `Pick<…>` for the slice a card component needs, `Record<Status, string>` for label/icon maps that must cover every case, and `Readonly<…>` for state that should not be changed in place.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Utility Types',
+        url: 'https://www.typescriptlang.org/docs/handbook/utility-types.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -673,6 +701,12 @@ config.port = 4000; // ❌ Cannot assign to 'port' because it is a read-only pro
   'type-guards-and-narrowing': {
     summary:
       'Narrowing is TypeScript following your runtime checks to work out a more specific type inside a branch. A type guard is the check that does it: `typeof` for primitives, `instanceof` for classes like `HttpErrorResponse`, `in` to tell object shapes apart by a property, and a custom function returning `value is T` when the check is more complex — for example validating JSON before you trust it.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Narrowing',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/narrowing.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -762,6 +796,12 @@ function assertIsProduct(value: unknown): asserts value is Product {
   'discriminated-unions-for-ui-state': {
     summary:
       'A discriminated union is a union of object types that all share a literal property — the discriminant, like `status`. Checking that property narrows to exactly one member, so `data` is only reachable when `status` is "success" and `error` only when it is "error". For UI state this makes impossible combinations (loading with an error and stale data) unrepresentable, and `@switch` in the template plus a `never` check keep every state handled.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Narrowing (discriminated unions)',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/narrowing.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -848,6 +888,16 @@ export class UsersComponent {
   'enums-vs-string-literal-unions': {
     summary:
       'For most Angular code I prefer string literal unions: they cost nothing at runtime, accept plain strings straight from the API, work directly in templates, and still give autocomplete and exhaustiveness checks. Enums create a real runtime object and are nominal — a string enum will not accept the plain string "admin" — which adds casts at API boundaries. When I want named constants too, I use an `as const` object and derive the union from it.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Enums',
+        url: 'https://www.typescriptlang.org/docs/handbook/enums.html',
+      },
+      {
+        label: 'TypeScript handbook: Everyday Types (literal types)',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/everyday-types.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'String enum: nominal and has runtime code' },
       {
@@ -919,6 +969,16 @@ export function isRole(value: string): value is Role {
   'keyof-and-typeof-in-type-position': {
     summary:
       'In a type position, `typeof value` gives you the TypeScript type of an existing variable — handy for config objects and functions you do not want to describe twice. `keyof Type` gives the union of that type\'s property names, e.g. `keyof Product` is `"id" | "name" | "price"`. Combined as `keyof typeof obj`, they turn a runtime object into a union of its keys, which is perfect for typed table columns, sort keys and feature flags.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Keyof Type Operator',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/keyof-types.html',
+      },
+      {
+        label: 'TypeScript handbook: Typeof Type Operator',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/typeof-types.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1007,6 +1067,16 @@ type AppPath = (typeof PATHS)[number];             // '' | 'products' | 'cart'`,
   'mapped-and-conditional-types': {
     summary:
       'A mapped type loops over the keys of a type and builds a new one — `{ [K in keyof T]: … }` — which is how `Partial` and `Readonly` are implemented and how you can turn a model into a typed form-controls object. A conditional type is an if/else for types — `T extends U ? X : Y` — often with `infer` to pull a type out, like unwrapping the value type of an `Observable<T>` or `Signal<T>`.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Mapped Types',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/mapped-types.html',
+      },
+      {
+        label: 'TypeScript handbook: Conditional Types',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/conditional-types.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Mapped type: model → typed form' },
       {
@@ -1093,6 +1163,12 @@ type CartActions = MethodKeys<CartStore>; // 'reset' | 'load'`,
   'satisfies-vs-annotation-vs-as': {
     summary:
       '`satisfies` (TypeScript 4.9+) checks that a value matches a type without changing the type that gets inferred. A type annotation also checks, but it widens the variable to the annotated type, so you lose specific keys and literal values. `as` is an assertion — it does not check that the value is complete, it just tells the compiler to trust you. Use `satisfies` for config objects, label maps, themes and route tables where you want both validation and precise types.',
+    sources: [
+      {
+        label: 'TypeScript handbook: TypeScript 4.9 release notes (satisfies)',
+        url: 'https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Annotation vs as vs satisfies' },
       {
@@ -1176,6 +1252,16 @@ export const routes = [
   'strict-mode-and-stricttemplates': {
     summary:
       "`strict` is an umbrella flag that turns on the strict family of checks: `strictNullChecks`, `noImplicitAny`, `strictPropertyInitialization`, `strictFunctionTypes`, `strictBindCallApply`, `noImplicitThis`, `useUnknownInCatchVariables` and `strictBuiltinIteratorReturn` (plus `alwaysStrict` historically). `strictTemplates` is the Angular compiler's equivalent for templates: it type-checks input bindings (including null/undefined), outputs and `$event`, local references and control-flow blocks with full types instead of `any`.",
+    sources: [
+      {
+        label: 'TypeScript TSConfig reference: strict',
+        url: 'https://www.typescriptlang.org/tsconfig/#strict',
+      },
+      {
+        label: 'Angular docs: Template type checking',
+        url: 'https://angular.dev/tools/cli/template-typecheck',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1267,6 +1353,16 @@ const h: Handler = (u: User) => console.log(u.name);
   'optional-chaining-nullish-non-null': {
     summary:
       'Use `?.` when a value can legitimately be null or undefined and "nothing" is an acceptable result — it short-circuits instead of throwing. Use `??` to supply a default only for null/undefined, unlike `||` which also replaces 0, "" and false. Use `!` rarely: it only silences the compiler and does nothing at runtime, so prefer narrowing, a thrown error, or APIs like `viewChild.required()` that are typed as non-null.',
+    sources: [
+      {
+        label: 'MDN: Optional chaining (?.)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining',
+      },
+      {
+        label: 'MDN: Nullish coalescing operator (??)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Optional chaining ?.' },
       {
@@ -1330,6 +1426,12 @@ u2.name;                                    // narrowed — safe and self-docume
   'typing-httpclient-get-t-responses': {
     summary:
       '`http.get<User[]>(url)` tells TypeScript what the JSON will look like, and you get an `Observable<User[]>` with full autocomplete. But generics are erased at compile time — Angular just parses JSON and hands it to you, so if the backend changes a field, the app still believes the old type and fails later in a confusing place. For data you do not fully control, type the response as a DTO (or `unknown`), validate it with a type guard or a schema library, and map it into your own domain model inside the service.',
+    sources: [
+      {
+        label: 'Angular docs: Making HTTP requests',
+        url: 'https://angular.dev/guide/http/making-requests',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The generic is an assertion, not a check' },
       {
@@ -1462,6 +1564,16 @@ product = httpResource(() => \`/api/products/\${this.productId()}\`, {
   'typing-async-functions-and-promises': {
     summary:
       'An `async` function always returns a Promise, so its return type is `Promise<T>` where `T` is what you `return` — e.g. `async function getUser(id: string): Promise<User | null>`. `await` unwraps `Promise<T>` to `T`. Use `Awaited<T>` to unwrap types, type `new Promise<T>` explicitly, and treat rejections as `unknown` because TypeScript does not type what a promise rejects with.',
+    sources: [
+      {
+        label: 'MDN: async function',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function',
+      },
+      {
+        label: 'TypeScript handbook: Everyday Types',
+        url: 'https://www.typescriptlang.org/docs/handbook/2/everyday-types.html',
+      },
+    ],
     details: [
       {
         type: 'code',
@@ -1556,6 +1668,16 @@ async function chargeCard(amount: number): Promise<Result<string, 'DECLINED' | '
   decorators: {
     summary:
       'Decorators are functions applied with `@name` to classes, methods, accessors, fields (and, in the legacy implementation, parameters) to add metadata or wrap behaviour declaratively. Node frameworks like **NestJS**, TypeORM and class-validator rely on them (`@Controller`, `@Get`, `@Injectable`, `@Entity`, `@IsEmail`). TypeScript 5.0+ supports standard (TC39) decorators by default; many frameworks still use the older `experimentalDecorators` mode together with `emitDecoratorMetadata`.',
+    sources: [
+      {
+        label: 'TypeScript handbook: Decorators',
+        url: 'https://www.typescriptlang.org/docs/handbook/decorators.html',
+      },
+      {
+        label: 'TypeScript handbook: TypeScript 5.0 release notes (decorators)',
+        url: 'https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

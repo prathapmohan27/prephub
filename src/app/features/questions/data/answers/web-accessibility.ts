@@ -4,6 +4,13 @@ export const answers: AnswerMap = {
   'web-accessibility-and-wcag-levels': {
     summary:
       'Accessibility means people with disabilities (visual, motor, hearing, cognitive), whether permanent, temporary or situational, can perceive, operate and understand the app with whatever they use: keyboard, screen reader, zoom, voice control or switch devices. WCAG organises this under four principles (Perceivable, Operable, Understandable, Robust) and grades success criteria as A (the minimum), AA (the level laws and contracts ask for) and AAA (the strictest, used for specific content rather than whole sites). The current version is WCAG 2.2, and in practice the target is **WCAG 2.2 AA**.',
+    sources: [
+      { label: 'W3C WAI: WCAG overview', url: 'https://www.w3.org/WAI/standards-guidelines/wcag/' },
+      {
+        label: 'W3C: Web Content Accessibility Guidelines (WCAG) 2.2',
+        url: 'https://www.w3.org/TR/WCAG22/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -64,6 +71,12 @@ export const answers: AnswerMap = {
   'semantic-html-first-aria-when-needed': {
     summary:
       'Native elements like `<button>`, `<a href>`, `<label>`, `<nav>` and `<h1>`–`<h6>` give you role, accessible name, keyboard behaviour, focus and states for free, and browsers and screen readers have supported them for decades. ARIA only changes what assistive technology is told; it adds no behaviour. So the first rule of ARIA is: if a native element does the job, use it. Reach for ARIA when there is no native equivalent (tabs, combobox, tree), to expose state (`aria-expanded`, `aria-current`), to connect things (`aria-describedby`, `aria-controls`) or for live regions.',
+    sources: [
+      {
+        label: 'W3C WAI: ARIA Authoring Practices: Read Me First',
+        url: 'https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -153,6 +166,13 @@ export class DisclosureDirective {
   'keyboard-accessible-custom-components': {
     summary:
       'Follow the matching WAI-ARIA Authoring Practices pattern: correct roles and states, one Tab stop for the whole widget, arrow keys to move inside it (roving `tabindex` or `aria-activedescendant`), Home/End, Escape to close popups, and focus returning to the trigger. For tabs that means `tablist`/`tab`/`tabpanel` with `aria-selected` and `aria-controls`; for a dropdown it means a menu button or combobox/listbox with `aria-expanded`. Before building it, check whether a native element or a CDK primitive (CDK Menu, CDK Listbox, `FocusKeyManager`) already does it.',
+    sources: [
+      {
+        label: 'W3C WAI: Developing a Keyboard Interface',
+        url: 'https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/',
+      },
+      { label: 'W3C WAI: Tabs pattern', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/tabs/' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -272,6 +292,16 @@ export class TabsComponent {
   'focus-management-in-an-spa': {
     summary:
       'In an SPA the browser no longer resets focus on navigation, so you do it yourself: after a route change, move focus to the new main heading (or a skip target) and update the page title, so screen-reader users hear where they are. Modals must move focus inside on open, keep Tab cycling within the dialog, close on Escape, make the background inert, and return focus to the trigger on close. Use the CDK Dialog or `cdkTrapFocus`, or the native `<dialog>` with `showModal()`, rather than hand-rolling a trap.',
+    sources: [
+      {
+        label: 'W3C WAI: Dialog (Modal) pattern',
+        url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/',
+      },
+      {
+        label: 'Angular CDK: Accessibility (a11y)',
+        url: 'https://material.angular.dev/cdk/a11y/overview',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -383,6 +413,12 @@ openEdit(user: User) {
   'announcing-dynamic-content-and-errors': {
     summary:
       'Screen readers only read what has focus or what changes inside a live region, so async updates ("3 results found", "Saved") go into a polite live region (`role="status"`) that already exists in the DOM, or through the CDK `LiveAnnouncer`. Urgent messages use `role="alert"` (assertive), sparingly. For forms, each error is linked to its field with `aria-describedby`, the field gets `aria-invalid="true"`, and on submit you focus the first invalid field or an error summary, so errors are both announced and discoverable.',
+    sources: [
+      {
+        label: 'MDN: ARIA live regions',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Live regions: the rules that make them work' },
       {
@@ -510,6 +546,16 @@ submit() {
   'contrast-motion-and-zoom-requirements': {
     summary:
       'Contrast at AA is **4.5:1** for normal text and **3:1** for large text (24px, or about 18.66px bold), and **3:1** for UI component boundaries, icons and focus indicators against adjacent colours. Motion must respect `prefers-reduced-motion`, anything that auto-moves for more than five seconds needs pause/stop, and nothing should flash more than three times a second. For zoom, text must resize to 200% and content must reflow at **320 CSS px** width (400% zoom on a 1280px screen) without two-dimensional scrolling. I check with DevTools, axe, a contrast analyser and by actually zooming the app.',
+    sources: [
+      {
+        label: 'W3C WAI: Understanding Contrast (Minimum)',
+        url: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html',
+      },
+      {
+        label: 'W3C WAI: Understanding Reflow',
+        url: 'https://www.w3.org/WAI/WCAG22/Understanding/reflow.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Contrast' },
       {
@@ -622,6 +668,16 @@ export class MotionPreference {
   'angular-cdk-a11y-tools': {
     summary:
       '`@angular/cdk/a11y` is a set of unstyled, tested accessibility primitives that Angular Material is built on. `FocusTrap` / `cdkTrapFocus` keeps Tab inside a region such as a dialog; `LiveAnnouncer` announces messages through a shared live region; `FocusMonitor` tells you how an element got focus (keyboard, mouse, touch or program) so you can show focus styles only for keyboard; and `ListKeyManager` with its `FocusKeyManager` and `ActiveDescendantKeyManager` subclasses implements arrow-key navigation, wrapping, Home/End and type-ahead for lists, menus and listboxes. It also includes `InteractivityChecker`, `AriaDescriber`, high-contrast detection and a visually-hidden utility.',
+    sources: [
+      {
+        label: 'Angular CDK: Accessibility (a11y)',
+        url: 'https://material.angular.dev/cdk/a11y/overview',
+      },
+      {
+        label: 'Angular docs: Accessibility in Angular',
+        url: 'https://angular.dev/best-practices/a11y',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -735,6 +791,13 @@ export class Toolbar implements AfterContentInit {
   'testing-accessibility': {
     summary:
       'Use layers. Automated tools (Angular ESLint template accessibility rules, axe-core in unit and Playwright tests, Lighthouse) are cheap and run in CI, but they only catch part of the issues, mostly missing names, contrast and invalid ARIA. Then a manual keyboard-only pass on every new flow checks order, visible focus, traps and Escape. Finally a screen-reader check with NVDA and VoiceOver on key journeys confirms names, states and announcements make sense. Real users with disabilities, or an external audit, close the gap.',
+    sources: [
+      {
+        label: 'W3C WAI: Easy Checks: A First Review of Web Accessibility',
+        url: 'https://www.w3.org/WAI/test-evaluate/preliminary/',
+      },
+      { label: 'axe-core (Deque) on GitHub', url: 'https://github.com/dequelabs/axe-core' },
+    ],
     details: [
       { type: 'heading3', text: '1. Static checks in the editor and CI' },
       {

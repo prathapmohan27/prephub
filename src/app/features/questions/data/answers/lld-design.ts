@@ -249,6 +249,12 @@ interface FileWriter { write(key: string, data: Buffer): Promise<void>; }`,
   'composition-vs-inheritance': {
     summary:
       'I default to composition: an object gets behaviour by holding collaborators behind interfaces, which can be combined and swapped at runtime. Inheritance is right when there is a true, stable "is-a" relationship and the subclass honours the whole base contract, typically a small framework base class or a closed set of variants. To untangle a deep hierarchy I extract the varying behaviours into strategy objects, move shared code into helpers, and flatten the tree step by step behind tests.',
+    sources: [
+      {
+        label: 'Refactoring.Guru: Strategy (composition over inheritance)',
+        url: 'https://refactoring.guru/design-patterns/strategy',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Why deep hierarchies hurt' },
       {
@@ -604,6 +610,12 @@ it('does not save when the coupon is expired', async () => {
   'refactor-a-provider-switch-to-strategy': {
     summary:
       'I put each provider behind one `PaymentProvider` interface, give every provider its own class, and let the service pick a strategy from a registry keyed by provider name instead of switching on it. Adding a provider then means adding a class and one registration line, with no edits to checkout logic, and each provider can be tested on its own. The cost is more files and an indirection, so I only do it once there are real, diverging variants, not for two branches that will never grow.',
+    sources: [
+      {
+        label: 'Refactoring.Guru: Strategy',
+        url: 'https://refactoring.guru/design-patterns/strategy',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Before: one method that knows every provider' },
       {
@@ -754,6 +766,16 @@ export class PaymentsModule {}`,
   'factory-vs-abstract-factory': {
     summary:
       'I use a Factory when creating an object involves a decision or non-trivial setup that callers should not repeat, such as picking an implementation from config or assembling a client with retries and credentials. An Abstract Factory creates a family of related objects that must match, like the storage, queue and secrets clients for AWS vs local development. In TypeScript, a plain function or the DI container usually covers this, so a factory class hierarchy is over-engineering unless there really are several families that vary together.',
+    sources: [
+      {
+        label: 'Refactoring.Guru: Factory Method',
+        url: 'https://refactoring.guru/design-patterns/factory-method',
+      },
+      {
+        label: 'Refactoring.Guru: Abstract Factory',
+        url: 'https://refactoring.guru/design-patterns/abstract-factory',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Before: construction logic copied around' },
       {
@@ -881,6 +903,13 @@ const infra: InfrastructureFactory =
   'adapter-and-facade-around-a-third-party-sdk': {
     summary:
       'An Adapter makes a third-party SDK fit an interface that my application owns, translating names, types and errors at the boundary, so the rest of the code never imports the SDK. A Facade gives callers one simple entry point over a multi-step subsystem, such as upload, scan and generate a signed URL. Together they turn "replace the vendor" into rewriting one adapter and its tests, and they let me unit test business logic with a fake instead of mocking the SDK.',
+    sources: [
+      {
+        label: 'Refactoring.Guru: Adapter',
+        url: 'https://refactoring.guru/design-patterns/adapter',
+      },
+      { label: 'Refactoring.Guru: Facade', url: 'https://refactoring.guru/design-patterns/facade' },
+    ],
     details: [
       { type: 'heading3', text: 'Before: the SDK leaks everywhere' },
       {
@@ -1021,6 +1050,12 @@ export class S3ObjectStorage implements ObjectStorage {
   'cross-cutting-concerns-with-decorator': {
     summary:
       'I wrap the object in another object that implements the same interface, adds one behaviour such as caching, retries or timing, and delegates the real work to the wrapped instance. Each decorator does one thing, so I can stack them in the composition root (logging around retry around caching around the repository) and test each in isolation. The original class stays focused on its job, and the order of decorators becomes an explicit, reviewable decision.',
+    sources: [
+      {
+        label: 'Refactoring.Guru: Decorator',
+        url: 'https://refactoring.guru/design-patterns/decorator',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Before: concerns tangled into the repository' },
       {
@@ -1176,6 +1211,9 @@ export class TimedProductReader implements ProductReader {
   'refactoring-a-600-line-god-service': {
     summary:
       'I start by pinning current behaviour with characterization tests at the service boundary, because I cannot refactor safely what I cannot verify. Then I map responsibilities and pick the extraction with the best value-to-risk ratio, usually pure logic such as pricing or validation first, then I/O behind interfaces. I move in small, behaviour-preserving PRs, route callers to the new pieces gradually, and measure progress so the refactor can stop at any point without leaving the code worse.',
+    sources: [
+      { label: 'Martin Fowler: Refactoring catalog', url: 'https://refactoring.com/catalog/' },
+    ],
     details: [
       { type: 'heading3', text: 'Step 1: understand before touching' },
       {

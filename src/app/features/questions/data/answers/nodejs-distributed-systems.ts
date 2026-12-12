@@ -4,6 +4,13 @@ export const answers: AnswerMap = {
   'cap-theorem-and-pacelc': {
     summary:
       'CAP says that when a network partition happens, a replicated system must choose between **consistency** (every read sees the latest write, i.e. linearizability) and **availability** (every non-failed node still answers). Partitions are not optional, so the real choice is CP or AP during a partition. PACELC adds the part that matters day to day: **else**, when there is no partition, you still trade **latency** against **consistency**, because waiting for replicas to agree costs round trips.',
+    sources: [
+      { label: 'Wikipedia: CAP theorem', url: 'https://en.wikipedia.org/wiki/CAP_theorem' },
+      {
+        label: 'Wikipedia: PACELC design principle',
+        url: 'https://en.wikipedia.org/wiki/PACELC_design_principle',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -70,6 +77,12 @@ const stock = await ddb.send(
   'designing-for-eventual-consistency': {
     summary:
       'Strong consistency means every read reflects the latest committed write; eventual consistency means replicas or downstream views converge if writes stop, but a read may be stale for a while. To design for it, make the lag explicit in the product (pending states, optimistic UI), keep invariants that must never break inside one consistent boundary, make updates idempotent and order-tolerant, and add reconciliation for when events go missing.',
+    sources: [
+      {
+        label: 'Werner Vogels: Eventually Consistent',
+        url: 'https://www.allthingsdistributed.com/2008/12/eventually_consistent.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -143,6 +156,12 @@ async function onOrderStatusChanged(evt: { orderId: string; status: string; vers
   'transactional-outbox-pattern': {
     summary:
       'It solves the **dual-write problem**: you cannot atomically commit a database change and publish a message to a broker, so a crash between the two leaves them inconsistent. With an outbox, the service writes the business row and an event row into an `outbox` table in the **same local transaction**; a separate relay then reads the outbox and publishes to the broker, marking rows as sent. This gives at-least-once publishing, so consumers must be idempotent.',
+    sources: [
+      {
+        label: 'microservices.io: Transactional outbox',
+        url: 'https://microservices.io/patterns/data/transactional-outbox.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -249,6 +268,12 @@ async function placeOrder(input: PlaceOrderInput) {
   'exactly-once-myth-idempotent-consumers': {
     summary:
       'Over an unreliable network a sender cannot distinguish "the message was lost" from "the acknowledgement was lost", so it must either retry (risking duplicates, at-least-once) or not (risking loss, at-most-once). What you can build is **exactly-once processing effects**: at-least-once delivery plus an idempotent consumer that records which message IDs it has handled in the same transaction as its side effect. Kafka\'s "exactly-once semantics" is real but scoped to Kafka-to-Kafka read-process-write with transactions.',
+    sources: [
+      {
+        label: 'microservices.io: Idempotent consumer',
+        url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -325,6 +350,13 @@ async function handlePaymentCaptured(msg: { eventId: string; orderId: string; am
   'preserve-message-ordering': {
     summary:
       'Global ordering does not scale, so you order only what needs ordering: per entity. In Kafka, ordering is guaranteed **within a partition**, so you key messages by the entity ID (e.g. `orderId`) and all events for that order land in the same partition and are consumed by one consumer in sequence. In SQS FIFO, ordering is per **message group ID**. You must also keep ordering on the producer side (no parallel unordered sends) and the consumer side (no concurrent processing of the same key).',
+    sources: [
+      {
+        label: 'AWS docs: Amazon SQS FIFO queues',
+        url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html',
+      },
+      { label: 'Apache Kafka documentation: Introduction', url: 'https://kafka.apache.org/intro' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -418,6 +450,12 @@ await sqs.send(
   'dead-letter-queues-and-poison-messages': {
     summary:
       'A **poison message** is one that fails every time it is processed (bad schema, a bug, missing reference data), so retrying it forever blocks the queue or burns capacity. A **dead-letter queue (DLQ)** is where such messages go after a bounded number of attempts, so healthy traffic keeps flowing. The real work is around it: classify errors as transient or permanent, alert on DLQ depth, keep enough context to debug, and have a safe redrive process once the fix ships.',
+    sources: [
+      {
+        label: 'AWS docs: Using dead-letter queues in Amazon SQS',
+        url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How the major brokers do it' },
       {
@@ -507,6 +545,12 @@ async function eachMessage({ topic, partition, message }: EachMessagePayload) {
   'retries-timeouts-and-retry-storms': {
     summary:
       'Every remote call needs a **timeout**, retries should be limited to transient failures on **idempotent** operations, and spaced with **exponential backoff plus jitter** so clients do not retry in lockstep. Retry storms happen when every layer retries and a struggling dependency suddenly receives several times its normal load; you prevent them with a single retrying layer, a retry budget, deadline propagation, honouring `Retry-After`, and a circuit breaker.',
+    sources: [
+      {
+        label: 'AWS Builders’ Library: Timeouts, retries, and backoff with jitter',
+        url: 'https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How it goes wrong' },
       {
@@ -599,6 +643,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));`,
   'kafka-vs-rabbitmq-or-sqs': {
     summary:
       'Kafka is a **distributed, partitioned log**: messages are appended and retained for a configured time regardless of consumption, and each consumer group tracks its own offset, so many independent consumers can read and **replay** the same data. RabbitMQ and SQS are **queues**: a message is delivered to one consumer and removed once acknowledged, with richer per-message features (routing, priorities, delays, per-message retry). Use Kafka for event streams, fan-out to many consumers and replay; use a queue for task distribution and work that is consumed once.',
+    sources: [
+      { label: 'Apache Kafka documentation: Introduction', url: 'https://kafka.apache.org/intro' },
+      { label: 'RabbitMQ docs: Queues', url: 'https://www.rabbitmq.com/docs/queues' },
+    ],
     details: [
       { type: 'heading3', text: 'Core differences' },
       {
@@ -669,6 +717,16 @@ for (const m of Messages) {
   'leader-election-and-distributed-locks': {
     summary:
       'Use a system built for coordination (etcd, ZooKeeper, Consul, Kubernetes Lease objects, or a database lock) and always hold the lock as a **lease with a TTL**, so a crashed holder does not block forever. The hard part is that a lease can expire while the holder is still running (GC pause, network delay, clock jump), so two nodes believe they are leader. The safe fix is a **fencing token**: a monotonically increasing number issued with each lease that the protected resource checks, rejecting writes from older tokens.',
+    sources: [
+      {
+        label: 'Martin Kleppmann: How to do distributed locking',
+        url: 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html',
+      },
+      {
+        label: 'AWS Builders’ Library: Leader election in distributed systems',
+        url: 'https://builder.aws.com/content/3Ev0vH0hfkcUizISUWYTvHibtcp/leader-election-in-distributed-systems',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Typical uses' },
       {
@@ -761,6 +819,13 @@ if (res.rowCount === 0) throw new Error('stale lock holder, aborting');`,
   'trace-a-request-across-services': {
     summary:
       'Assign a **trace ID** at the edge and propagate it with every hop, using the W3C `traceparent` header for HTTP and message headers for queues; each service creates **spans** for its work under that trace and exports them to a backend (Jaeger, Tempo, Datadog, X-Ray). In Node.js, the OpenTelemetry SDK with auto-instrumentation handles HTTP, Express, Postgres and many clients, and `AsyncLocalStorage` carries the context through async code. Put the trace ID in every log line so logs and traces join up.',
+    sources: [
+      { label: 'W3C Trace Context', url: 'https://www.w3.org/TR/trace-context/' },
+      {
+        label: 'OpenTelemetry: Traces',
+        url: 'https://opentelemetry.io/docs/concepts/signals/traces/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

@@ -75,6 +75,12 @@ const user = await db.collection('users').findOne({ _id: 42 });
   'normalization-1nf-2nf-3nf': {
     summary:
       'Normalization organizes tables to remove redundancy and update anomalies by making every non-key column depend on "the key, the whole key, and nothing but the key". 1NF: atomic values, no repeating groups. 2NF: 1NF + no partial dependency on part of a composite key. 3NF: 2NF + no transitive dependency (non-key column depending on another non-key column).',
+    sources: [
+      {
+        label: 'Wikipedia: Database normalization',
+        url: 'https://en.wikipedia.org/wiki/Database_normalization',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -157,6 +163,12 @@ CREATE TABLE orders (
   'sql-joins-and-when-to-use-each': {
     summary:
       'A join combines rows from two tables based on a related column. INNER JOIN returns only matching rows; LEFT/RIGHT JOIN keep all rows from one side with NULLs where there is no match; FULL OUTER JOIN keeps all rows from both; CROSS JOIN gives every combination; a SELF JOIN joins a table to itself. Pick based on whether unmatched rows must appear in the result.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Table expressions (joined tables)',
+        url: 'https://www.postgresql.org/docs/current/queries-table-expressions.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -277,6 +289,16 @@ WHERE p.id IS NULL OR s.id IS NULL;`,
   'how-sql-indexes-work': {
     summary:
       'An index is a separate data structure — usually a B-tree — that keeps column values sorted with pointers to the rows, so the database can find matching rows in O(log n) instead of scanning the whole table. Indexes speed up reads (WHERE, JOIN, ORDER BY) but cost disk space and slow down writes, because every INSERT/UPDATE/DELETE must also update each index.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Indexes',
+        url: 'https://www.postgresql.org/docs/current/indexes.html',
+      },
+      {
+        label: 'Use The Index, Luke: Anatomy of an index',
+        url: 'https://use-the-index-luke.com/sql/anatomy',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -344,6 +366,16 @@ SELECT * FROM orders WHERE created_at > now() - interval '7 days';`,
   'clustered-vs-non-clustered-indexes': {
     summary:
       "A clustered index determines the physical order of the table's rows — the table data itself is stored in the index's leaf pages, so there can be only one per table (usually the primary key). A non-clustered (secondary) index is a separate structure whose leaves hold the key plus a pointer (row id or primary key) back to the row, so a lookup may need an extra hop; a table can have many.",
+    sources: [
+      {
+        label: 'Microsoft Learn: Clustered and nonclustered indexes',
+        url: 'https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described',
+      },
+      {
+        label: 'PostgreSQL docs: CLUSTER',
+        url: 'https://www.postgresql.org/docs/current/sql-cluster.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -404,6 +436,12 @@ CREATE INDEX idx_customer ON orders (customer_id);
   'transaction-isolation-levels': {
     summary:
       "Isolation levels define how much concurrent transactions can see of each other's uncommitted or newly committed changes. The SQL standard defines four — READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE — each preventing more anomalies (dirty reads, non-repeatable reads, phantom reads) at the cost of more locking, retries or lower concurrency.",
+    sources: [
+      {
+        label: 'PostgreSQL docs: Transaction isolation',
+        url: 'https://www.postgresql.org/docs/current/transaction-iso.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -478,6 +516,12 @@ async function transfer(from: number, to: number, amount: number) {
   'stored-procedures': {
     summary:
       'A stored procedure is a named block of SQL (plus procedural logic like variables, loops and conditionals) stored and executed inside the database server. It lets you run multi-step logic close to the data in one round trip, encapsulate business rules and grant permission to the procedure instead of the underlying tables — at the cost of logic that is harder to version, test and port.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: CREATE PROCEDURE',
+        url: 'https://www.postgresql.org/docs/current/sql-createprocedure.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -611,6 +655,12 @@ const top = await prisma.$queryRaw\`
   'sql-n-plus-1-problem': {
     summary:
       "N+1 happens when you run 1 query to fetch a list of N parent rows and then 1 extra query per row to load a relation — N+1 round trips instead of 1 or 2. Fix it by fetching the related data in bulk: a JOIN, an `IN (...)` query, the ORM's eager loading (`include`/`relations`/`populate`), or batching with DataLoader in GraphQL.",
+    sources: [
+      {
+        label: 'Prisma docs: Query optimization (n+1)',
+        url: 'https://www.prisma.io/docs/orm/v7/prisma-client/queries/advanced/query-optimization-performance',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -695,6 +745,12 @@ const authorLoader = new DataLoader(async (ids: readonly number[]) => {
   'read-an-explain-analyze-plan': {
     summary:
       'First find the queries worth fixing with `pg_stat_statements` (highest total time, not just slowest single call). Then run `EXPLAIN (ANALYZE, BUFFERS)` and read the plan bottom-up: inner nodes run first and feed their parents. I look for the node where most of the time goes, for big gaps between estimated and actual rows (stale or missing statistics), for scans that read far more rows than they return, and for many buffer reads from disk.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Using EXPLAIN',
+        url: 'https://www.postgresql.org/docs/current/using-explain.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -794,6 +850,16 @@ Execution Time: 1843.4 ms`,
   'composite-index-column-order': {
     summary:
       'A composite B-tree index is sorted by the first column, then by the second within each value of the first, and so on, so it can only be used efficiently from the left. My rule: equality-filter columns first, then the one range or sort column, then optionally `INCLUDE` extra columns so the query becomes an index-only scan. I design indexes from the real queries, and I keep the count low because every index slows every write.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Multicolumn indexes',
+        url: 'https://www.postgresql.org/docs/current/indexes-multicolumn.html',
+      },
+      {
+        label: 'Use The Index, Luke: Concatenated indexes',
+        url: 'https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -899,6 +965,12 @@ ORDER BY pg_relation_size(indexrelid) DESC;
   'prevent-and-handle-deadlocks': {
     summary:
       'A deadlock happens when two transactions each hold a lock the other one needs, so neither can continue. PostgreSQL detects the cycle and aborts one of them with SQLSTATE `40P01`, so the application must retry that transaction. I prevent most deadlocks by always locking rows in the same order, keeping transactions short, and using `lock_timeout` so nothing waits forever.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Explicit locking (deadlocks)',
+        url: 'https://www.postgresql.org/docs/current/explicit-locking.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1005,6 +1077,12 @@ export async function withTx<T>(fn: (c: any) => Promise<T>, attempts = 4): Promi
   'zero-downtime-schema-changes': {
     summary:
       'During a rolling deploy, old and new versions of the app run against the same database at the same time, so every schema change must work with both. Expand and contract splits a breaking change into safe steps: add the new structure (nullable), backfill in batches, dual-write, switch reads, and only then drop the old structure in a later release. On the database side, I avoid long `ACCESS EXCLUSIVE` locks: `CREATE INDEX CONCURRENTLY`, `NOT VALID` constraints that are validated later, and a short `lock_timeout` on every migration.',
+    sources: [
+      {
+        label: 'Martin Fowler: Parallel Change (expand and contract)',
+        url: 'https://martinfowler.com/bliki/ParallelChange.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1096,6 +1174,16 @@ ALTER TABLE users DROP CONSTRAINT users_full_name_nn;`,
   'read-replicas-and-replication-lag': {
     summary:
       'The primary streams its write-ahead log (WAL) to replicas, which replay it and serve read-only queries. By default this is asynchronous, so replicas are slightly behind: usually milliseconds, sometimes seconds under heavy load. The main problem is read-your-writes: after a user saves something, read from the primary (or wait until the replica has replayed that write), and monitor lag so you can stop sending traffic to a replica that falls too far behind.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Hot standby',
+        url: 'https://www.postgresql.org/docs/current/hot-standby.html',
+      },
+      {
+        label: 'AWS docs: Working with DB instance read replicas',
+        url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1192,6 +1280,12 @@ SELECT now() - pg_last_xact_replay_timestamp() AS replay_delay;
   'partition-or-shard-a-table': {
     summary:
       'Partitioning splits one large table into smaller tables on the same server, and Postgres routes queries to the right ones; I use it when a table is huge, queries filter on a natural key such as time, and I need cheap retention by dropping old partitions. Sharding spreads data across several servers, which is needed only when one machine can no longer handle the writes or the data size. Partition first, shard last: sharding brings shard-key design, cross-shard queries and much more operational work.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Table partitioning',
+        url: 'https://www.postgresql.org/docs/current/ddl-partitioning.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1281,6 +1375,12 @@ DROP TABLE events_2025_10;   -- or archive it to S3 first`,
   'postgres-jsonb-vs-a-document-db': {
     summary:
       'PostgreSQL `JSONB` stores parsed, binary JSON that you can index with GIN and query with operators like `@>`, inside the same ACID transactions and joins as your relational data. That makes a hybrid model, with relational columns for the core fields and `JSONB` for the variable attributes, a strong default. A document database like MongoDB is the better fit when almost everything is document-shaped, the schema changes per document, and you need built-in horizontal sharding at large scale.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: JSON types',
+        url: 'https://www.postgresql.org/docs/current/datatype-json.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1368,6 +1468,12 @@ await pool.query('SELECT id FROM products WHERE attrs @> $1', [{ color: 'red' }]
   'multi-tenant-database-models': {
     summary:
       'There are three main models. Shared schema with a `tenant_id` column on every table is the cheapest and simplest to operate, and Row-Level Security makes the database enforce isolation. Schema per tenant gives some separation but makes migrations and catalog size painful at thousands of tenants. Database per tenant gives the strongest isolation and per-tenant backup and restore, at the highest cost. Many SaaS products use shared schema for most tenants and a dedicated database for large or regulated customers.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Row security policies',
+        url: 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

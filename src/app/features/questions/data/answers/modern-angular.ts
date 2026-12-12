@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'built-in-control-flow-vs-ngif-ngfor': {
     summary:
       'Built-in control flow (since v17) is template syntax compiled directly by Angular: `@if / @else if / @else`, `@for` with a mandatory `track` and an `@empty` block, and `@switch / @case / @default`. Unlike `*ngIf`/`*ngFor`, it is not a directive, so there is nothing to import, it reads like normal code, it narrows types better, `@for` uses a faster diffing algorithm, and it needs no `<ng-template>` for else branches. The structural directives are deprecated since v20.',
+    sources: [
+      {
+        label: 'Angular docs: Control flow',
+        url: 'https://angular.dev/guide/templates/control-flow',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -151,6 +157,12 @@ export class ShowIfDirective {
   'why-track-is-mandatory-in-for': {
     summary:
       "`track` tells Angular how to identify each item so that when the array changes it can move, keep, or remove existing DOM nodes instead of destroying and recreating them. Forgetting `trackBy` was one of the most common Angular performance bugs, so `@for` makes it mandatory. Track by a stable, unique key — usually the entity's `id`; use `$index` only for static lists or lists of primitives without identity.",
+    sources: [
+      {
+        label: 'Angular docs: Control flow (track)',
+        url: 'https://angular.dev/guide/templates/control-flow',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -201,6 +213,12 @@ export class ShowIfDirective {
   'deferrable-views-and-their-triggers': {
     summary:
       '`@defer` lazy-loads a chunk of a template — and the standalone components, directives and pipes inside it — only when a trigger fires. The compiler splits those dependencies into a separate JS chunk automatically, no router or dynamic `import()` needed. Triggers are `on idle` (default), `on viewport`, `on interaction`, `on hover`, `on immediate`, `on timer(...)` and `when <condition>`, plus `prefetch` variants. `@placeholder` shows before loading starts, `@loading` while the chunk downloads, and `@error` if it fails.',
+    sources: [
+      {
+        label: 'Angular docs: Deferred loading with @defer',
+        url: 'https://angular.dev/guide/templates/defer',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -283,6 +301,12 @@ export class ShowIfDirective {
   'signal-inputs-vs-input': {
     summary:
       '`input()` declares a component input as a read-only signal: `price = input(0)` or `product = input.required<Product>()`. You read it by calling it, derive from it with `computed()`, and react to it with `effect()` — no `ngOnChanges` or setters. Compared with `@Input()`, signal inputs are read-only inside the component, `required` is enforced at compile time with proper non-undefined types, and they plug directly into signal-based, OnPush and zoneless change detection.',
+    sources: [
+      {
+        label: 'Angular docs: Accepting data with input properties',
+        url: 'https://angular.dev/guide/components/inputs',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -343,6 +367,12 @@ export class PriceTagComponent {
   'model-and-two-way-binding': {
     summary:
       "`model()` declares a **writable** input: the component can read it like an input and also `set()`/`update()` it. Angular automatically creates a matching `<name>Change` output, so the parent can use banana-in-a-box `[(name)]`. When the child writes the model, the change event fires and the parent's bound value updates — and if the parent binds a `WritableSignal`, Angular writes straight into that signal.",
+    sources: [
+      {
+        label: 'Angular docs: Two-way binding',
+        url: 'https://angular.dev/guide/templates/two-way-binding',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -412,6 +442,12 @@ export class CartLineComponent {
   'output-vs-output': {
     summary:
       '`output()` declares a component event: `addToCart = output<Product>()`, then `this.addToCart.emit(p)`. The parent template syntax `(addToCart)="..."` is unchanged. Unlike `@Output() x = new EventEmitter()`, it does not extend RxJS `Subject`, so there is no accidental `.pipe()`/`.next()`/`.error()` usage, subscriptions are cleaned up automatically when the component is destroyed, and it fits the function-based API family (`input`, `model`, `viewChild`). It is **not** a signal — events are not state.',
+    sources: [
+      {
+        label: 'Angular docs: Custom events with outputs',
+        url: 'https://angular.dev/guide/components/outputs',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -481,6 +517,12 @@ const sub = ref.instance.addToCart.subscribe(p => cart.add(p)); // OutputRefSubs
   'signal-queries-vs-viewchild': {
     summary:
       'Signal queries — `viewChild()`, `viewChildren()`, `contentChild()`, `contentChildren()` — return signals whose value updates whenever the query result changes. You read them inside `computed()`, `effect()`, templates or `afterNextRender()` without waiting for `ngAfterViewInit`, there is no `static` flag to get wrong, `.required()` gives non-undefined types, and `viewChildren` returns a plain readonly array instead of a `QueryList` with a `changes` observable.',
+    sources: [
+      {
+        label: 'Angular docs: Referencing component children with queries',
+        url: 'https://angular.dev/guide/components/queries',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -552,6 +594,12 @@ export class TabsComponent {
   'linkedsignal-vs-computed': {
     summary:
       '`linkedSignal()` creates a **writable** signal whose value is derived from other signals, like `computed()`, but which the user can also `set()` locally. Whenever its source changes, it recomputes and the local override is discarded. Use it for "derived default, user can override" state: a selected item that resets when the list changes, a form field initialised from an input, a page number that resets when filters change. Stable since v20.',
+    sources: [
+      {
+        label: 'Angular docs: Dependent state with linkedSignal',
+        url: 'https://angular.dev/guide/signals/linked-signal',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -622,6 +670,16 @@ export class TabsComponent {
   'resource-and-httpresource': {
     summary:
       '`resource()` turns async loading into signals: you give it reactive `params` and an async `loader({ params, abortSignal })`, and it exposes `value()`, `status()`, `error()`, `isLoading()` and `hasValue()`. When params change, it aborts the previous request and loads again. `httpResource()` (from `@angular/common/http`) is the HttpClient-based version: you pass a reactive function returning a URL or request object, and interceptors, testing utilities and JSON parsing just work. `rxResource()` is the Observable-based variant.',
+    sources: [
+      {
+        label: 'Angular docs: Async reactivity with resources',
+        url: 'https://angular.dev/guide/signals/resource',
+      },
+      {
+        label: 'Angular docs: Reactive data fetching with httpResource',
+        url: 'https://angular.dev/guide/http/http-resource',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -710,6 +768,13 @@ export class ProductPageComponent {
   'inject-vs-constructor-injection': {
     summary:
       '`inject(Token)` retrieves a dependency from the current injector during an **injection context** — field initializers, the constructor, factory functions, and functional guards/resolvers/interceptors. It is preferred because it works where constructors do not exist (functional APIs), avoids long constructor parameter lists and `super(...)` chains in inheritance, infers types from `InjectionToken`s, and lets you build reusable `injectXyz()` helper functions. It is now the default style in Angular docs and schematics.',
+    sources: [
+      { label: 'Angular docs: inject', url: 'https://angular.dev/api/core/inject' },
+      {
+        label: 'Angular docs: Dependency injection in Angular',
+        url: 'https://angular.dev/guide/di',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -779,6 +844,13 @@ export function injectQueryParam(name: string) {
   'destroyref-and-takeuntildestroyed': {
     summary:
       '`DestroyRef` is an injectable handle to the current lifecycle scope (component, directive, service or environment injector); `inject(DestroyRef).onDestroy(fn)` registers cleanup without implementing `ngOnDestroy`. `takeUntilDestroyed()` from `@angular/core/rxjs-interop` is an RxJS operator built on it: it completes the observable when that scope is destroyed. Together they replace the `destroy$ = new Subject()` + `takeUntil(this.destroy$)` + `ngOnDestroy` boilerplate.',
+    sources: [
+      { label: 'Angular docs: DestroyRef', url: 'https://angular.dev/api/core/DestroyRef' },
+      {
+        label: 'Angular docs: takeUntilDestroyed',
+        url: 'https://angular.dev/api/core/rxjs-interop/takeUntilDestroyed',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -851,6 +923,12 @@ export function injectWindowResize() {
   'migrating-to-zoneless': {
     summary:
       'First make the app "OnPush-ready": every state change must notify Angular through signals, the `async` pipe, template event handlers, input changes or `markForCheck()`. Then swap `provideZoneChangeDetection()` for `provideZonelessChangeDetection()`, remove `zone.js` from the `polyfills` in `angular.json` (build and test targets) and uninstall it, replace `NgZone.onStable`/`onMicrotaskEmpty` with `afterNextRender`, switch tests off `fakeAsync`, and fix code that mutated plain fields in `setTimeout`, Promises or third-party callbacks.',
+    sources: [
+      {
+        label: 'Angular docs: Angular without ZoneJS (Zoneless)',
+        url: 'https://angular.dev/guide/zoneless',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -944,6 +1022,13 @@ expect(fixture.nativeElement.textContent).toContain('shipped');`,
   'hydration-and-event-replay': {
     summary:
       'Hydration is the process where the browser-side Angular app **reuses** the DOM rendered by the server (SSR/prerender) instead of destroying and re-creating it — it attaches listeners and state to existing nodes, avoiding flicker and layout shift. You enable it with `provideClientHydration()`. **Event replay** (`withEventReplay()`) records clicks and other events that happen before hydration finishes and replays them afterwards. **Incremental hydration** uses `@defer` blocks with `hydrate on ...` triggers so parts of the page stay as static HTML and are hydrated — and their code downloaded — only when needed.',
+    sources: [
+      { label: 'Angular docs: Hydration', url: 'https://angular.dev/guide/hydration' },
+      {
+        label: 'Angular docs: Incremental hydration',
+        url: 'https://angular.dev/guide/incremental-hydration',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1023,6 +1108,12 @@ export const appConfig: ApplicationConfig = {
   'signal-forms-vs-reactive-forms': {
     summary:
       "Signal Forms (`@angular/forms/signals`) build a form on top of a `WritableSignal` model: `form(model, schema)` returns a field tree that mirrors the model's shape, each field exposes signal state (`value`, `valid`, `errors`, `touched`, `dirty`, `pending`, `disabled`), validation is declared in a schema function (`required`, `email`, `minLength`, `validate`…), and inputs bind with a single directive. Unlike Reactive Forms, there is no parallel `FormGroup`/`FormControl` tree to keep in sync — the signal model is the source of truth, types come from the model, and everything is read reactively instead of via `valueChanges` observables. The API was introduced as experimental and names have changed between releases.",
+    sources: [
+      {
+        label: 'Angular docs: Reactive forms',
+        url: 'https://angular.dev/guide/forms/reactive-forms',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1106,6 +1197,9 @@ export class SignUpComponent {
   'migrating-to-modern-angular-apis': {
     summary:
       'Do it incrementally with the official schematics, one migration per commit, tests green between each: `ng update` to a current version, then `ng generate @angular/core:standalone` (convert → prune NgModules → standalone bootstrap), `@angular/core:control-flow`, `@angular/core:inject`, then the signal migrations (`signal-input-migration`, `output-migration`, `signal-queries-migration`, or the combined `signals`), and finally `cleanup-unused-imports`. Then do the manual, higher-value work: replace `ngOnChanges` with `computed`, subscriptions with `toSignal`/`takeUntilDestroyed`, adopt OnPush, and eventually zoneless.',
+    sources: [
+      { label: 'Angular docs: Migrations', url: 'https://angular.dev/reference/migrations' },
+    ],
     details: [
       {
         type: 'paragraph',

@@ -4,6 +4,7 @@ export const answers: AnswerMap = {
   'core-web-vitals-and-thresholds': {
     summary:
       'Core Web Vitals are three user-centred metrics from Google: **LCP** (loading: when the main content appears), **INP** (responsiveness: how fast the page reacts to clicks, taps and key presses) and **CLS** (visual stability: how much content jumps around). "Good" is LCP ≤ 2.5 s, INP ≤ 200 ms and CLS ≤ 0.1, measured at the **75th percentile** of real page loads, separately for mobile and desktop. They matter because they track what users actually feel, they are visible in Search Console and CrUX, and they feed Google Search page experience signals, although content relevance still dominates ranking.',
+    sources: [{ label: 'web.dev: Web Vitals', url: 'https://web.dev/articles/vitals' }],
     details: [
       {
         type: 'paragraph',
@@ -71,6 +72,13 @@ onCLS(console.log);`,
   'improving-lcp': {
     summary:
       'First find the LCP element (usually a hero image or a large heading), then split its time into four parts: **TTFB**, **resource load delay**, **resource load duration** and **element render delay**, and fix the biggest one. Typical fixes are a faster server and CDN cache, making the LCP image discoverable in the HTML with `fetchpriority="high"` (never lazy-loaded), smaller modern image formats, removing render-blocking CSS and JS, and server-rendering or prerendering the content instead of building it in the browser.',
+    sources: [
+      {
+        label: 'web.dev: Optimize Largest Contentful Paint',
+        url: 'https://web.dev/articles/optimize-lcp',
+      },
+      { label: 'web.dev: Largest Contentful Paint (LCP)', url: 'https://web.dev/articles/lcp' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -145,6 +153,13 @@ onLCP(({ value, attribution: a }) => {
   'inp-and-fixing-slow-interactions': {
     summary:
       'INP measures how long it takes from a click, tap or key press until the browser paints the next frame, and reports roughly the worst interaction of the visit; good is ≤ 200 ms at p75. Each interaction has three phases: **input delay** (the main thread is busy), **processing time** (your event handlers) and **presentation delay** (style, layout and paint of the result). I find the slow interaction with `web-vitals` attribution and Long Animation Frames, then break up long tasks, yield to the main thread, do less work per interaction, and move heavy work off the main thread or defer it.',
+    sources: [
+      { label: 'web.dev: Interaction to Next Paint (INP)', url: 'https://web.dev/articles/inp' },
+      {
+        label: 'web.dev: Optimize Interaction to Next Paint',
+        url: 'https://web.dev/articles/optimize-inp',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -229,6 +244,13 @@ button.addEventListener('click', async () => {
   'causes-of-cls-and-how-to-prevent-it': {
     summary:
       'CLS adds up unexpected movements of visible content, weighted by how much of the viewport moved and how far. The usual causes are images, videos, iframes and ads without reserved space, content injected above existing content (cookie banners, promos, late API results), web fonts swapping with different metrics, and animations that change layout properties. Prevention is mostly about **reserving space**: `width`/`height` or `aspect-ratio`, fixed slots for ads and banners, skeletons with the final size, matched fallback fonts, and `transform` animations.',
+    sources: [
+      { label: 'web.dev: Cumulative Layout Shift (CLS)', url: 'https://web.dev/articles/cls' },
+      {
+        label: 'web.dev: Optimize Cumulative Layout Shift',
+        url: 'https://web.dev/articles/optimize-cls',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How the score is calculated' },
       {
@@ -306,6 +328,12 @@ body { font-family: 'Inter', 'Inter Fallback', sans-serif; }
   'lab-data-vs-field-data': {
     summary:
       '**Lab data** (Lighthouse, PageSpeed Insights lab section, DevTools) is one synthetic load on a fixed device and network: reproducible and great for debugging, but not what users experience. **Field data** (CrUX, and your own RUM with the `web-vitals` library) is what real users on real devices got, and it is what Core Web Vitals are judged on. I use field data to decide **what** to fix and lab tools to find **why** and verify the fix before release.',
+    sources: [
+      {
+        label: 'web.dev: Why lab and field data can be different',
+        url: 'https://web.dev/articles/lab-and-field-data-differences',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The tools' },
       {
@@ -381,6 +409,12 @@ onCLS(send); onINP(send); onLCP(send); onTTFB(send);`,
   'critical-rendering-path': {
     summary:
       'The browser parses HTML into the **DOM** and CSS into the **CSSOM**, combines them into the **render tree**, computes **layout** (sizes and positions), **paints** pixels and **composites** layers to the screen. **CSS is render-blocking**: nothing is painted until the stylesheets in `<head>` are loaded. **Synchronous scripts are parser-blocking**: the parser stops to download and run them, and they also wait for pending CSS. So the fast path is small inlined critical CSS, `defer` or `type="module"` scripts, and HTML that lets the preload scanner find important resources early.',
+    sources: [
+      {
+        label: 'MDN: Critical rendering path',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The steps' },
       {
@@ -467,6 +501,16 @@ onCLS(send); onINP(send); onLCP(send); onTTFB(send);`,
   'loading-images-and-fonts-efficiently': {
     summary:
       'For images: serve **AVIF or WebP** with a fallback via `<picture>`, send the right size with `srcset`/`sizes`, always set `width`/`height`, lazy-load below-the-fold images with `loading="lazy"` but **never** the LCP image, and use an image CDN to automate formats and resizing. For fonts: use **WOFF2**, subset to the characters you need, self-host where possible, choose `font-display: swap` or `optional`, and preload only the one or two fonts used above the fold, with `crossorigin`.',
+    sources: [
+      {
+        label: 'web.dev: Browser-level image lazy loading',
+        url: 'https://web.dev/articles/browser-level-image-lazy-loading',
+      },
+      {
+        label: 'MDN: font-display',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/font-display',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Images' },
       {
@@ -545,6 +589,16 @@ onCLS(send); onINP(send); onLCP(send); onTTFB(send);`,
   'http-caching-headers-with-a-cdn': {
     summary:
       'The pattern is: **hashed static assets** (`main.3f9a1c.js`) are cached for a year with `Cache-Control: public, max-age=31536000, immutable`, because a new build gets a new filename; **`index.html` is revalidated** on every load (`no-cache` plus an `ETag`), so users pick up new releases immediately. The CDN caches both at the edge, controlled by `s-maxage` and its cache key, and a deploy only needs to invalidate the HTML. Validators turn repeat downloads into cheap `304 Not Modified` responses.',
+    sources: [
+      {
+        label: 'web.dev: Prevent unnecessary network requests with the HTTP Cache',
+        url: 'https://web.dev/articles/http-cache',
+      },
+      {
+        label: 'MDN: HTTP caching',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -621,6 +675,16 @@ If-None-Match: "a1b2c3"
   'resource-hints-and-when-they-backfire': {
     summary:
       'Resource hints tell the browser about work it would otherwise discover late: `preconnect` opens a connection to an origin early, `dns-prefetch` only resolves DNS, `preload` fetches a resource needed for **this** page now, `modulepreload` does the same for ES modules, `prefetch` fetches something for a **likely next** navigation at low priority, and `fetchpriority` raises or lowers the priority of a specific request. They backfire when overused: every preload competes for bandwidth with the LCP image and CSS, unused preloads waste bytes, and too many preconnects waste connection setup.',
+    sources: [
+      {
+        label: 'web.dev: Optimize resource loading with the Fetch Priority API',
+        url: 'https://web.dev/articles/fetch-priority',
+      },
+      {
+        label: 'web.dev: Preload critical assets',
+        url: 'https://web.dev/articles/preload-critical-assets',
+      },
+    ],
     details: [
       {
         type: 'code',
@@ -700,6 +764,13 @@ If-None-Match: "a1b2c3"
   'enforcing-a-performance-budget-in-ci': {
     summary:
       'A performance budget is a set of limits the team agrees on, for example "initial JavaScript ≤ 200 kB compressed", "LCP ≤ 2.5 s in the lab on mobile", "no more than N third-party requests". I enforce it at three levels: **build-time size limits** (bundler budgets, size-limit) that fail the PR, **Lighthouse CI** assertions on key pages, and **RUM alerts** on field p75 after release. Budgets come from field data and competitors, and I track trends per commit rather than trusting a single run.',
+    sources: [
+      { label: 'Lighthouse CI on GitHub', url: 'https://github.com/GoogleChrome/lighthouse-ci' },
+      {
+        label: 'Angular docs: Workspace configuration (size budgets)',
+        url: 'https://angular.dev/reference/configs/workspace-config',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Types of budget' },
       {

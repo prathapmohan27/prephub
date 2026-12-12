@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'changing-css-dynamically': {
     summary:
       'Bind classes or styles from the template: `[class.active]="isActive"`, `[class]="{...}"`, `[style.width.px]="w"`, `[style]="{...}"`, or `ngClass`/`ngStyle`. Prefer toggling classes over inline styles, use CSS custom properties for themeable values, and `host` bindings to style the component\'s own element. `Renderer2` is for imperative cases.',
+    sources: [
+      {
+        label: 'Angular docs: Binding dynamic text, properties and attributes (class and style)',
+        url: 'https://angular.dev/guide/templates/binding',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -130,6 +136,16 @@ document.documentElement.setAttribute('data-theme', 'dark'); // CSS: [data-theme
   viewencapsulation: {
     summary:
       "ViewEncapsulation controls whether a component's styles stay scoped to that component. `Emulated` (default) rewrites the CSS with unique attributes so styles only match this component's template; `ShadowDom` uses the browser's native Shadow DOM; `None` makes the styles global. It is set per component with `encapsulation: ViewEncapsulation.X`.",
+    sources: [
+      {
+        label: 'Angular docs: Styling components',
+        url: 'https://angular.dev/guide/components/styling',
+      },
+      {
+        label: 'Angular docs: ViewEncapsulation',
+        url: 'https://angular.dev/api/core/ViewEncapsulation',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -344,6 +360,16 @@ app-article-body img { max-width: 100%; }`,
   'passing-styles-down-to-child-components': {
     summary:
       'Global styles go in `styles.css`/`styles.scss` (listed in `angular.json`) and apply everywhere. To influence a child from a parent, the cleanest tool is CSS custom properties — they inherit through encapsulation boundaries, so the parent sets `--x` and the child uses `var(--x)`. `:host-context(.theme-dark)` lets a child style itself based on an ancestor class; `::ng-deep` forces styles into children but is deprecated, so use it only as a last resort.',
+    sources: [
+      {
+        label: 'Angular docs: Styling components',
+        url: 'https://angular.dev/guide/components/styling',
+      },
+      {
+        label: 'MDN: Using CSS custom properties',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -424,6 +450,16 @@ button {
   'theming-the-same-class-per-instance': {
     summary:
       'Keep one CSS class whose rules read CSS custom properties, and give each instance different variable values — via an input bound to `[style.--var]` on the host, a modifier class/attribute on the host, or an ancestor theme class. The CSS is shared; only the variables differ per instance, so no duplicated stylesheets or inline style soup.',
+    sources: [
+      {
+        label: 'MDN: Using CSS custom properties',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties',
+      },
+      {
+        label: 'Angular docs: Binding dynamic text, properties and attributes (class and style)',
+        url: 'https://angular.dev/guide/templates/binding',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

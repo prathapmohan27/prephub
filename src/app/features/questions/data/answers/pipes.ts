@@ -4,6 +4,7 @@ export const answers: AnswerMap = {
   'built-in-pipes-you-use-most': {
     summary:
       "A pipe is a small, reusable function you apply in a template with the `|` operator to transform a value for display, without changing the underlying data — `{{ price | currency }}`, `{{ createdAt | date }}`. The ones I use most are `date`, `currency`, `number` (DecimalPipe), `percent`, `async`, `uppercase`/`lowercase`/`titlecase`, `slice`, `keyvalue` and `json` for debugging. They are standalone, so you add them to the component's `imports`, and most are pure, so Angular only re-runs them when the input changes.",
+    sources: [{ label: 'Angular docs: Pipes', url: 'https://angular.dev/guide/templates/pipes' }],
     details: [
       {
         type: 'paragraph',
@@ -81,6 +82,12 @@ bootstrapApplication(App, {
   'pure-vs-impure-pipes': {
     summary:
       'A pure pipe (the default) only re-runs when Angular detects a change in its input or parameters by reference — a new primitive value or a new object/array reference — so its result is effectively memoized. An impure pipe (`pure: false`) runs on every change-detection cycle, which lets it react to mutations inside objects but can be expensive. The classic impure built-in is `async`; for your own pipes, prefer pure and pass new references.',
+    sources: [
+      {
+        label: 'Angular docs: Pipes (pure and impure)',
+        url: 'https://angular.dev/guide/templates/pipes',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -151,6 +158,12 @@ export class TimeAgoPipe implements PipeTransform {
   'writing-a-custom-pipe-with-parameters': {
     summary:
       "Create a class decorated with `@Pipe({ name: 'truncate' })` that implements `PipeTransform`; the `transform(value, ...args)` method receives the piped value first and each colon-separated parameter after it. Pipes are standalone by default, so you just add the class to a component's `imports` and use `{{ text | truncate: 50 : '…' }}`. Keep it pure and side-effect free, and generate it with `ng generate pipe truncate`.",
+    sources: [
+      {
+        label: 'Angular docs: Pipes (creating custom pipes)',
+        url: 'https://angular.dev/guide/templates/pipes',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'A truncate pipe with two parameters' },
       {
@@ -226,6 +239,9 @@ export class PriceWithTaxPipe implements PipeTransform {
   'how-the-async-pipe-works': {
     summary:
       'The `async` pipe subscribes to an Observable (or waits on a Promise), returns the latest emitted value to the template, and calls `markForCheck()` on each emission so it works with OnPush. It automatically unsubscribes when the component is destroyed or when the source reference changes. That removes manual `subscribe`/`unsubscribe` boilerplate and the memory leaks that come with forgetting it; in signal-based code, `toSignal()` is the equivalent.',
+    sources: [
+      { label: 'Angular docs: AsyncPipe', url: 'https://angular.dev/api/common/AsyncPipe' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -325,6 +341,10 @@ user = toSignal(this.api.getUser(id));      // Signal<User | undefined>, auto-un
   'template-method-calls-vs-pipes-and-computed': {
     summary:
       "Angular cannot know whether a method's result changed, so `{{ getTotal() }}` is called on every change-detection pass for that view — every click, keystroke or timer anywhere in a zone-based app. If the method filters, sorts or formats a large list, that work is repeated constantly. A pure pipe fixes it by re-running only when its input reference changes, and `computed()` fixes it by caching the result and recalculating only when the signals it reads change.",
+    sources: [
+      { label: 'Angular docs: Pipes', url: 'https://angular.dev/guide/templates/pipes' },
+      { label: 'Angular docs: Signals (computed)', url: 'https://angular.dev/guide/signals' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -481,6 +501,7 @@ export class SearchPipe implements PipeTransform {
   'using-a-pipe-in-a-class': {
     summary:
       'There are three options. You can inject a built-in pipe like `DatePipe`, but it is not provided by default, so you must add it to `providers` first. Better, call the underlying functions Angular exports from `@angular/common` — `formatDate`, `formatCurrency`, `formatNumber`, `formatPercent` — passing the locale from `LOCALE_ID`. For a simple custom pure pipe with no dependencies, you can just `new TruncatePipe().transform(...)`, though extracting the logic into a plain function shared by the pipe and the class is cleanest.',
+    sources: [{ label: 'Angular docs: Pipes', url: 'https://angular.dev/guide/templates/pipes' }],
     details: [
       { type: 'heading3', text: 'Option 1: inject the pipe (must be provided)' },
       {

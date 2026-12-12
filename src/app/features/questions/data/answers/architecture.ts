@@ -120,6 +120,9 @@ providers: [{ provide: Logger, useClass: environment.production ? SentryLogger :
   'facade-pattern': {
     summary:
       'A facade is a service that gives components one simple API for a feature — exposing state as signals/observables and actions as methods — while hiding how that is implemented (NgRx store, HTTP services, caching, multiple APIs). Components depend on the facade, not on the store or endpoints, so you can change state management without touching the UI. A typical use: an `OrdersFacade` that wraps NgRx actions/selectors and several API calls for an orders feature.',
+    sources: [
+      { label: 'Refactoring.Guru: Facade', url: 'https://refactoring.guru/design-patterns/facade' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -208,6 +211,12 @@ we only changed the facade — [N] components were untouched."`,
   'micro-frontend-architecture': {
     summary:
       'Answer honestly, then show you understand the architecture: micro frontends split a large UI into independently developed and deployed apps owned by different teams, composed at runtime by a shell (host). In Angular this is usually done with Module Federation or Native Federation, sometimes Web Components (Angular Elements) or iframes. The key concerns are shared dependencies, routing, cross-app communication, a shared design system and versioning.',
+    sources: [
+      {
+        label: 'Martin Fowler: Micro Frontends',
+        url: 'https://martinfowler.com/articles/micro-frontends.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'How to structure your answer' },
       {

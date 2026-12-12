@@ -4,6 +4,16 @@ export const answers: AnswerMap = {
   'microservices-vs-monolith': {
     summary:
       'A monolith is one deployable application containing all features and usually one shared database. Microservices split the system into small, independently deployable services, each owning one business capability and its own data, communicating over the network (HTTP/gRPC or messaging). Monoliths are simpler to build and operate; microservices let teams deploy and scale parts independently at the price of distributed-systems complexity.',
+    sources: [
+      {
+        label: 'Martin Fowler: Microservices',
+        url: 'https://martinfowler.com/articles/microservices.html',
+      },
+      {
+        label: 'microservices.io: Microservice architecture',
+        url: 'https://microservices.io/patterns/microservices.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -71,6 +81,12 @@ const user = await res.json();`,
   'pros-and-cons-of-microservices': {
     summary:
       'Advantages: independent deployment and scaling, team autonomy, fault isolation, freedom of technology, and smaller codebases that are easier to understand. Disadvantages: distributed-systems complexity (network failures, latency, eventual consistency), harder testing and debugging, data consistency across services, and much higher operational overhead for CI/CD, monitoring and infrastructure.',
+    sources: [
+      {
+        label: 'Martin Fowler: Microservice Trade-Offs',
+        url: 'https://martinfowler.com/articles/microservice-trade-offs.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Advantages' },
       {
@@ -119,6 +135,16 @@ const stock = await breaker.fire(() =>
   'how-microservices-communicate': {
     summary:
       'Two families: synchronous request/response — REST over HTTP, gRPC, or GraphQL — where the caller waits for an answer; and asynchronous messaging — message queues (RabbitMQ, SQS) and event streams (Kafka, NATS, Redis Streams) — where services publish commands or events and consumers process them later. Most systems use synchronous calls for queries that need an immediate answer and events for propagating state changes.',
+    sources: [
+      {
+        label: 'microservices.io: Asynchronous messaging',
+        url: 'https://microservices.io/patterns/communication-style/messaging.html',
+      },
+      {
+        label: 'microservices.io: Remote procedure invocation',
+        url: 'https://microservices.io/patterns/communication-style/rpi.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Synchronous' },
       {
@@ -193,6 +219,12 @@ await consumer.run({
   'sync-vs-async-communication': {
     summary:
       "In synchronous communication (REST, gRPC) the caller sends a request and waits for the response, so both services must be up at the same time and the caller's latency includes the callee's. In asynchronous communication (queues, events) the sender publishes a message to a broker and continues; consumers process it later. Async gives loose coupling and resilience to outages, at the cost of eventual consistency and harder debugging.",
+    sources: [
+      {
+        label: 'microservices.io: Asynchronous messaging',
+        url: 'https://microservices.io/patterns/communication-style/messaging.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -262,6 +294,16 @@ new Worker('reports', async (job) => {
   'api-gateways': {
     summary:
       "An API Gateway is a single entry point that sits between clients and backend microservices. It routes each request to the right service and handles cross-cutting concerns centrally — authentication, rate limiting, TLS, CORS, request/response transformation, caching, logging and metrics — so clients don't need to know the internal topology and services don't each reimplement those concerns.",
+    sources: [
+      {
+        label: 'microservices.io: API gateway',
+        url: 'https://microservices.io/patterns/apigateway.html',
+      },
+      {
+        label: 'Azure Architecture Center: Gateway Routing pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -347,6 +389,16 @@ app.listen(8080);`,
   'circuit-breaker-pattern': {
     summary:
       'A circuit breaker wraps calls to a remote dependency and stops calling it once failures cross a threshold. In the Closed state calls pass through; too many failures trip it Open, where calls fail fast (or return a fallback) without hitting the dependency; after a cooldown it goes Half-Open and lets a few trial calls through — success closes it, failure re-opens it. It prevents cascading failures and gives the struggling service time to recover.',
+    sources: [
+      {
+        label: 'Martin Fowler: Circuit Breaker',
+        url: 'https://martinfowler.com/bliki/CircuitBreaker.html',
+      },
+      {
+        label: 'Azure Architecture Center: Circuit Breaker pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -443,6 +495,13 @@ app.get('/home', async (req, res) => {
   'saga-pattern': {
     summary:
       "A saga manages a business transaction that spans several services as a sequence of local transactions, each in its own service and database. If a step fails, the saga runs compensating actions to undo the steps already completed (e.g. refund the payment, release the stock). It can be coordinated by choreography (services react to each other's events) or orchestration (a central orchestrator tells each service what to do).",
+    sources: [
+      { label: 'microservices.io: Saga', url: 'https://microservices.io/patterns/data/saga.html' },
+      {
+        label: 'Azure Architecture Center: Saga pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/saga',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -526,6 +585,13 @@ Inventory  -- StockFailed -->      Payments (refund) and Orders (cancel)`,
   'distributed-transactions': {
     summary:
       'Avoid classic distributed ACID transactions (two-phase commit) because they block, couple services and scale poorly. Instead accept eventual consistency and use: sagas with compensating actions for multi-step business processes, the transactional outbox to atomically save data and publish events, idempotent consumers with retries and dead-letter queues, and — best of all — service boundaries designed so that most transactions stay inside one service.',
+    sources: [
+      { label: 'microservices.io: Saga', url: 'https://microservices.io/patterns/data/saga.html' },
+      {
+        label: 'microservices.io: Transactional outbox',
+        url: 'https://microservices.io/patterns/data/transactional-outbox.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Why not two-phase commit (2PC)?' },
       {
@@ -609,6 +675,16 @@ async function handle(msg) {
   'strangler-fig-migration': {
     summary:
       'The Strangler Fig pattern migrates a monolith incrementally instead of rewriting it. You put a routing layer (proxy or API gateway) in front of the monolith, build new functionality or extract one capability at a time into a new service, and switch routes for that capability to the new service. Over time the monolith shrinks until it can be retired — while the system stays in production the whole way.',
+    sources: [
+      {
+        label: 'Martin Fowler: Strangler Fig Application',
+        url: 'https://martinfowler.com/bliki/StranglerFigApplication.html',
+      },
+      {
+        label: 'Azure Architecture Center: Strangler Fig pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

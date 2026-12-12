@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'es6-features': {
     summary:
       'ES6 (ES2015) was the biggest update to JavaScript: block-scoped `let`/`const`, arrow functions, classes, template literals, destructuring, default/rest/spread parameters, ES modules (`import`/`export`), Promises, iterators and `for...of`, generators, `Map`/`Set`/`WeakMap`, Symbols and Proxy/Reflect.',
+    sources: [
+      {
+        label: 'ECMAScript 2015 language specification',
+        url: 'https://262.ecma-international.org/6.0/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -155,6 +161,16 @@ const { promise, resolve } = Promise.withResolvers();`,
   'var-vs-let-vs-const': {
     summary:
       '`var` is function-scoped, hoisted and initialised to `undefined`, and can be re-declared. `let` and `const` are block-scoped, hoisted but stay in the Temporal Dead Zone until their declaration line, and cannot be re-declared in the same scope. `const` additionally cannot be reassigned — but the object it points to can still be mutated.',
+    sources: [
+      {
+        label: 'MDN: let',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let',
+      },
+      {
+        label: 'MDN: const',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -232,6 +248,13 @@ for (let j = 0; j < 3; j++) {
   'temporal-dead-zone-and-hoisting': {
     summary:
       'The TDZ is the period between entering a scope and reaching the line where a `let`, `const` (or `class`) variable is declared. The variable is hoisted — the engine knows it exists — but it is uninitialised, so any access during the TDZ throws a `ReferenceError` instead of quietly returning `undefined` like `var` does.',
+    sources: [
+      {
+        label: 'MDN: let (temporal dead zone)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let',
+      },
+      { label: 'MDN: Hoisting', url: 'https://developer.mozilla.org/en-US/docs/Glossary/Hoisting' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -383,6 +406,12 @@ f(); // ❌ ReferenceError — y is used before it is initialised`,
   'loose-vs-strict-equality': {
     summary:
       '`===` (strict equality) compares value and type with no conversion. `==` (loose equality) first coerces the operands to a common type using the Abstract Equality rules, which leads to surprising results like `0 == ""` being `true`. Use `===` by default; the one idiomatic use of `==` is `x == null` to check for both `null` and `undefined`.',
+    sources: [
+      {
+        label: 'MDN: Equality comparisons and sameness',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -520,6 +549,12 @@ Object.is(0, -0);     // false  (=== says true)
   'closures-with-practical-examples': {
     summary:
       "A closure is a function bundled with the variables from the scope where it was created. Because JavaScript uses lexical scope, an inner function keeps access to its outer function's variables even after the outer function has returned. Closures power data privacy, factories, memoisation, debounce/throttle, event handlers and callbacks.",
+    sources: [
+      {
+        label: 'MDN: Closures',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -779,6 +814,12 @@ button.addEventListener('click', onSelect(42));`,
   'arrow-functions-vs-regular-functions': {
     summary:
       'Arrow functions are a concise function syntax introduced in ES6. Beyond shorter syntax they behave differently: they have no own `this` (they use the `this` of the surrounding scope), no `arguments` object, cannot be used as constructors with `new`, have no `prototype`, and their `this` cannot be changed by `call`, `apply` or `bind`.',
+    sources: [
+      {
+        label: 'MDN: Arrow function expressions',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -939,6 +980,16 @@ export class UsersComponent {
   'prototype-vs-proto': {
     summary:
       "`prototype` is a property on constructor functions (and classes): it is the object that will become the prototype of instances created with `new`. `__proto__` is an accessor on every object that points to that object's actual prototype — the next link in its prototype chain. So `new Foo().__proto__ === Foo.prototype`. Prefer `Object.getPrototypeOf()` over the legacy `__proto__`.",
+    sources: [
+      {
+        label: 'MDN: Object.prototype.__proto__',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/proto',
+      },
+      {
+        label: 'MDN: Inheritance and the prototype chain',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1005,6 +1056,16 @@ typeof Dog.prototype.speak;                               // 'function' — meth
   'implementing-inheritance': {
     summary:
       'JavaScript uses prototypal inheritance: objects delegate property lookups to their prototype. The modern way is ES6 `class Child extends Parent` with `super()`. Under the hood that is the same as the older constructor-function pattern (`Parent.call(this)` + `Object.create(Parent.prototype)`), and you can also inherit directly from an object with `Object.create()`. Prefer composition when the "is-a" relationship is weak.',
+    sources: [
+      {
+        label: 'MDN: extends',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/extends',
+      },
+      {
+        label: 'MDN: Inheritance and the prototype chain',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1101,6 +1162,16 @@ duck('Donald').fly(); // 'Donald flies' — mix behaviours without deep hierarch
   'deep-copy-vs-shallow-copy': {
     summary:
       'A shallow copy creates a new top-level object but nested objects/arrays are still shared references, so changing a nested value affects the original. A deep copy recursively copies everything, so the copy is fully independent. Shallow: spread `{...obj}`, `Object.assign`, `Array.slice()`. Deep: `structuredClone()` (modern, built-in), `JSON.parse(JSON.stringify())` (lossy), or a library like Lodash `cloneDeep`.',
+    sources: [
+      {
+        label: 'MDN: Shallow copy',
+        url: 'https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy',
+      },
+      {
+        label: 'MDN: Deep copy',
+        url: 'https://developer.mozilla.org/en-US/docs/Glossary/Deep_copy',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1247,6 +1318,16 @@ function buildRequestFixed(userHeaders) {
   'how-the-event-loop-works': {
     summary:
       'JavaScript runs on a single thread with one call stack. Async work (timers, network, I/O) is handled by the browser or Node.js, and their callbacks are queued. The event loop repeatedly: runs the current synchronous code until the stack is empty, then drains the entire **microtask** queue (Promise callbacks, `queueMicrotask`, `MutationObserver`), then (in the browser) may render, then takes the next **macrotask** (timers, events, I/O). That is why `Promise.then` always runs before `setTimeout(fn, 0)`.',
+    sources: [
+      {
+        label: 'MDN: JavaScript execution model',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model',
+      },
+      {
+        label: 'MDN: Using microtasks',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1335,6 +1416,16 @@ async function processInChunks(items) {
   'what-a-promise-is': {
     summary:
       'A Promise is an object representing the eventual result of an asynchronous operation. It starts `pending` and settles exactly once, either `fulfilled` with a value or `rejected` with a reason. You consume it with `.then/.catch/.finally` or `async/await`, and combine several with `Promise.all`, `allSettled`, `race` and `any`. Promises replaced deeply nested callbacks with chainable, composable code.',
+    sources: [
+      {
+        label: 'MDN: Promise',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise',
+      },
+      {
+        label: 'MDN: Using promises',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1424,6 +1515,10 @@ const [c, d] = await Promise.all([fetch('/c'), fetch('/d')]);`,
   'debounce-vs-throttle': {
     summary:
       'Both limit how often a function runs during a burst of events. **Debounce** waits until events STOP for a given delay and then runs once (e.g. search-as-you-type, auto-save, resize end). **Throttle** runs at most once per interval while events keep firing (e.g. scroll position, mouse move, button spam). Debounce = "after the user is done", throttle = "at a steady rate".',
+    sources: [
+      { label: 'MDN: Debounce', url: 'https://developer.mozilla.org/en-US/docs/Glossary/Debounce' },
+      { label: 'MDN: Throttle', url: 'https://developer.mozilla.org/en-US/docs/Glossary/Throttle' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1509,6 +1604,16 @@ export class SearchComponent {
   'null-vs-undefined': {
     summary:
       '`undefined` means a value was never assigned — it is what JavaScript gives you for uninitialised variables, missing properties, missing arguments and functions without a `return`. `null` is an explicit, intentional "no value" that a developer assigns. `typeof undefined` is `"undefined"`, while `typeof null` is `"object"` (a historical bug).',
+    sources: [
+      {
+        label: 'MDN: null',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/null',
+      },
+      {
+        label: 'MDN: undefined',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1582,6 +1687,16 @@ connect({ retries: null });      // null — but NOT to null
   'call-vs-apply-vs-bind': {
     summary:
       'All three set the value of `this` for a function. `call(thisArg, a, b)` invokes it immediately with arguments listed individually; `apply(thisArg, [a, b])` invokes it immediately with arguments as an array; `bind(thisArg, a)` does **not** invoke — it returns a new function permanently bound to that `this` (and optional pre-filled arguments).',
+    sources: [
+      {
+        label: 'MDN: Function.prototype.call()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/call',
+      },
+      {
+        label: 'MDN: Function.prototype.bind()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1654,6 +1769,12 @@ emitter.on('data', () => { /* arrow: this is NOT the emitter */ });`,
   'prototype-chain': {
     summary:
       'Every JavaScript object has an internal link (`[[Prototype]]`) to another object, its prototype. When you read a property that the object does not have, the engine walks up this chain of prototypes until it finds the property or reaches `null`. This is how inheritance works in JavaScript — `class` and `extends` are syntax on top of prototypes.',
+    sources: [
+      {
+        label: 'MDN: Inheritance and the prototype chain',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1728,6 +1849,16 @@ const dict = Object.create(null); // no prototype at all — no toString, no __p
   'map-vs-filter-vs-reduce': {
     summary:
       'All three iterate an array without mutating it. `map` transforms each element and returns a new array of the **same length**; `filter` returns a new array with only the elements whose callback returns truthy (**same or shorter**); `reduce` folds all elements into a **single value** of any type — a number, object, Map or even another array — using an accumulator.',
+    sources: [
+      {
+        label: 'MDN: Array.prototype.map()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map',
+      },
+      {
+        label: 'MDN: Array.prototype.reduce()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce',
+      },
+    ],
     details: [
       {
         type: 'code',
@@ -1803,6 +1934,16 @@ const activeUsers = all.filter((u) => u.active);`,
   'promise-all-vs-allsettled-vs-race-vs-any': {
     summary:
       'All four take an iterable of promises and run them concurrently. `Promise.all` resolves with all values or **rejects on the first rejection** (fail-fast). `Promise.allSettled` always resolves with every outcome (`{status, value | reason}`). `Promise.race` settles with **whichever settles first**, success or failure. `Promise.any` resolves with the **first success** and rejects with an `AggregateError` only if all fail.',
+    sources: [
+      {
+        label: 'MDN: Promise.allSettled()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled',
+      },
+      {
+        label: 'MDN: Promise.any()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/any',
+      },
+    ],
     details: [
       {
         type: 'bullets',
@@ -1876,6 +2017,16 @@ const res = await fetch(url, { signal: AbortSignal.timeout(2000) });`,
   'generators-and-async-generators': {
     summary:
       'A generator (`function*`) is a function that can pause with `yield` and resume later; calling it returns an iterator, and each `next()` runs it to the next `yield`. An async generator (`async function*`) can also `await` inside and yields promises, so you consume it with `for await...of`. In Node they are ideal for lazily producing sequences and for consuming streams, paginated APIs and large files piece by piece.',
+    sources: [
+      {
+        label: 'MDN: Iterators and generators',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators',
+      },
+      {
+        label: 'MDN: AsyncGenerator',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1967,6 +2118,12 @@ await pipeline(
   'proxy-objects-and-their-uses': {
     summary:
       'A `Proxy` wraps a target object and lets you intercept fundamental operations on it — property get/set, `in`, delete, function calls, `new` — through "trap" functions in a handler. It is used for validation, logging/observability, default values, access control, lazy loading and reactive systems (Vue 3, MobX, Immer use Proxies). `Reflect` provides the default behaviour for each trap.',
+    sources: [
+      {
+        label: 'MDN: Proxy',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy',
+      },
+    ],
     details: [
       {
         type: 'code',
@@ -2055,6 +2212,16 @@ await repo.findById(42); // logs { method: 'findById', ms: 3.2 }`,
   'weakmap-weakset-and-garbage-collection': {
     summary:
       '`WeakMap` is a key-value map whose keys must be objects (or non-registered symbols) and are held **weakly**; `WeakSet` is a set of weakly held objects. "Weak" means the collection does not keep its keys alive — if nothing else references a key object, the garbage collector can reclaim it and the entry disappears automatically. Because entries can vanish at any time, they are not iterable and have no `size`.',
+    sources: [
+      {
+        label: 'MDN: WeakMap',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap',
+      },
+      {
+        label: 'MDN: Memory management',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

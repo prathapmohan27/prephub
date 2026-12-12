@@ -76,6 +76,13 @@ function authenticate(req, res, next) {
   'observer-pattern': {
     summary:
       'The Observer pattern lets a subject notify any number of subscribers when something happens, without knowing who they are. In Node.js it is built in as `EventEmitter`: objects `emit("event", data)` and listeners register with `on()` / `once()`. Streams, HTTP servers, `process` and sockets are all EventEmitters.',
+    sources: [
+      { label: 'Node.js docs: Events (EventEmitter)', url: 'https://nodejs.org/api/events.html' },
+      {
+        label: 'Refactoring.Guru: Observer',
+        url: 'https://refactoring.guru/design-patterns/observer',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -152,6 +159,13 @@ orders.on('error', (err) => logger.error(err));`,
   'dependency-injection': {
     summary:
       'Dependency Injection means a component receives its dependencies (DB repository, logger, HTTP client) from outside instead of creating or importing them itself. It decouples code from concrete implementations, making it easy to swap them and to test with fakes. In Node you can do it manually with constructor/function parameters and a composition root, or use a container such as NestJS, InversifyJS, tsyringe or Awilix.',
+    sources: [
+      {
+        label:
+          'Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern',
+        url: 'https://martinfowler.com/articles/injection.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -227,6 +241,12 @@ export class UsersModule {}`,
   'repository-pattern': {
     summary:
       'The Repository pattern puts a collection-like interface — `findById`, `findByEmail`, `save`, `delete` — between your business logic and the data store. Services talk to the repository in domain terms and never see SQL, ORM calls or database details, so storage can change and business logic can be tested with an in-memory fake.',
+    sources: [
+      {
+        label: 'Martin Fowler: Repository (P of EAA catalog)',
+        url: 'https://martinfowler.com/eaaCatalog/repository.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -321,6 +341,13 @@ class OrderService {
   cqrs: {
     summary:
       'CQRS separates the write side (commands that change state, like `PlaceOrder`) from the read side (queries that return data, like `GetOrderHistory`), often with different models and even different databases. Writes go through a model focused on business rules and consistency; reads come from denormalized views optimized for each screen. It helps when read and write workloads or shapes differ a lot, at the cost of complexity and eventual consistency.',
+    sources: [
+      { label: 'Martin Fowler: CQRS', url: 'https://martinfowler.com/bliki/CQRS.html' },
+      {
+        label: 'Azure Architecture Center: CQRS pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -400,6 +427,16 @@ class GetCustomerSummaryHandler {
   'event-sourcing': {
     summary:
       'Event Sourcing stores the full history of changes as an append-only sequence of immutable events (`AccountOpened`, `MoneyDeposited`, `MoneyWithdrawn`) instead of only the current state. Current state is derived by replaying events. You get a complete audit trail, the ability to rebuild state at any point in time and to create new read models later — at the cost of complexity around schema evolution, snapshots and eventual consistency.',
+    sources: [
+      {
+        label: 'Martin Fowler: Event Sourcing',
+        url: 'https://martinfowler.com/eaaDev/EventSourcing.html',
+      },
+      {
+        label: 'Azure Architecture Center: Event Sourcing pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

@@ -4,6 +4,13 @@ export const answers: AnswerMap = {
   'what-makes-a-rest-api-well-designed': {
     summary:
       'A well-designed REST API models the domain as resources (plural nouns in collections), uses HTTP methods and status codes for what they mean, and is boringly consistent: the same casing, envelope, error format, pagination and date format everywhere. Clients should be able to guess the next endpoint correctly. Concurrency (ETag / If-Match) and clear creation semantics (201 + Location) are what separate a senior design from a CRUD dump.',
+    sources: [
+      { label: 'RFC 9110: HTTP Semantics', url: 'https://www.rfc-editor.org/rfc/rfc9110.html' },
+      {
+        label: 'Microsoft REST API Guidelines',
+        url: 'https://github.com/microsoft/api-guidelines',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -107,6 +114,7 @@ async update(
   'evolve-an-api-without-breaking-clients': {
     summary:
       'Prefer evolution over versions: make only additive changes, and require clients to be tolerant readers that ignore unknown fields. When a breaking change is unavoidable, introduce a new version (URI, header or media type) alongside the old one, announce deprecation with the `Deprecation` and `Sunset` headers, measure who still calls the old version, and only remove it when telemetry says it is safe. Contract tests and automated breaking-change checks stop accidental breaks before they ship.',
+    sources: [{ label: 'Google AIP-185: API versioning', url: 'https://google.aip.dev/185' }],
     details: [
       { type: 'heading3', text: 'Safe vs breaking changes' },
       {
@@ -207,6 +215,12 @@ export class DeprecatedInterceptor implements NestInterceptor {
   'api-errors-with-problem-details': {
     summary:
       'Errors should use the correct HTTP status plus one consistent, machine-readable body. RFC 9457 (which obsoletes RFC 7807) standardizes that body as `application/problem+json` with `type`, `title`, `status`, `detail` and `instance`, plus extension members such as field-level validation errors or a trace ID. Clients branch on `type` and `status`, show `detail` to humans, and the server never leaks stack traces or internals.',
+    sources: [
+      {
+        label: 'RFC 9457: Problem Details for HTTP APIs',
+        url: 'https://www.rfc-editor.org/rfc/rfc9457.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The members' },
       {
@@ -353,6 +367,7 @@ this.api.createOrder(dto).subscribe({
   'openapi-contract-first-vs-code-first': {
     summary:
       'OpenAPI is the single source of truth for the API contract. Contract-first means you write and review the spec before code (best for public or cross-team APIs); code-first means the spec is generated from annotated code like NestJS with `@nestjs/swagger` (faster for a single full-stack team). Either way, the spec feeds generated TypeScript clients for Angular, linting with Spectral, breaking-change detection with oasdiff in CI, and mock servers so the frontend can work in parallel.',
+    sources: [{ label: 'OpenAPI Specification', url: 'https://spec.openapis.org/oas/latest.html' }],
     details: [
       { type: 'heading3', text: 'Contract-first vs code-first' },
       {
@@ -448,6 +463,13 @@ npx orval`,
   'design-and-secure-webhooks': {
     summary:
       'A webhook is an HTTP POST from the provider to a URL the consumer registers. Secure it with an HMAC signature over a timestamp plus the raw body, verified with a constant-time comparison and a short tolerance window to block replays. The receiver acknowledges with 2xx quickly and processes asynchronously; the sender retries with exponential backoff, so receivers must be idempotent by event ID and must not assume ordering.',
+    sources: [
+      { label: 'Stripe docs: Receive webhook events', url: 'https://docs.stripe.com/webhooks' },
+      {
+        label: 'GitHub docs: Validating webhook deliveries',
+        url: 'https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Payload and headers' },
       {
@@ -558,6 +580,7 @@ async receive(@Req() req: RawBodyRequest<Request>, @Headers() headers: Record<st
   'graphql-n-plus-1-dataloader': {
     summary:
       'Because GraphQL resolves each field independently, a query for 50 posts with their authors runs 1 query for the posts and then 50 separate author lookups — N+1. DataLoader collects all `load(id)` calls made in the same tick of the event loop into one batched query (`WHERE id IN (...)`) and caches results for the rest of the request. Loaders must be created per request so the cache never leaks data between users.',
+    sources: [{ label: 'DataLoader on GitHub', url: 'https://github.com/graphql/dataloader' }],
     details: [
       { type: 'heading3', text: 'How the problem appears' },
       {
@@ -661,6 +684,16 @@ author(@Parent() post: Post, @Context() ctx: { loaders: Loaders }) {
   'backend-for-frontend-bff-pattern': {
     summary:
       'A BFF is a thin server built for one client experience — for example one for the Angular web app and one for mobile — that aggregates calls to downstream services and shapes payloads exactly for that UI. It is usually owned by the frontend team, and it is also the cleanest place to keep OAuth tokens out of the browser. It is worth it when clients have genuinely different needs or the UI makes many chatty calls; the cost is another service to run, and business logic must stay in the domain services.',
+    sources: [
+      {
+        label: 'Azure Architecture Center: Backends for Frontends pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends',
+      },
+      {
+        label: 'Sam Newman: Backends For Frontends',
+        url: 'https://samnewman.io/patterns/architectural/bff/',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'What a BFF does' },
       {
@@ -744,6 +777,9 @@ async dashboard(@Session() session: UserSession): Promise<DashboardVm> {
   'filtering-sorting-and-field-selection': {
     summary:
       'Use a small, consistent query-string convention on every collection — for example `?status=active&createdAfter=2026-01-01&sort=-createdAt,name&fields=id,name` — and parse it into a validated object. Only whitelisted fields can be filtered or sorted, and they map to real columns through a lookup table, which both prevents SQL injection through `ORDER BY` and keeps queries on indexed paths. Document the parameters in OpenAPI and combine with cursor pagination.',
+    sources: [
+      { label: 'Google AIP-132: Standard methods: List', url: 'https://google.aip.dev/132' },
+    ],
     details: [
       { type: 'heading3', text: 'A convention' },
       {
@@ -841,6 +877,16 @@ function buildOrderBy(sort: string) {
   'long-running-operations-202-accepted': {
     summary:
       'When work takes longer than a normal request timeout (reports, video processing, bulk imports), accept the request, enqueue a job and return `202 Accepted` with a `Location` header pointing to a status resource. Clients poll that resource (guided by `Retry-After`) or get notified by webhook or SSE when it completes. Job creation should be idempotent, jobs should support cancellation, and the final status links to the result.',
+    sources: [
+      {
+        label: 'MDN: 202 Accepted',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202',
+      },
+      {
+        label: 'Azure Architecture Center: Asynchronous Request-Reply pattern',
+        url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The flow' },
       {

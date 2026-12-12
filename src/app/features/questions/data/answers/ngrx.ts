@@ -1005,6 +1005,7 @@ export const selectPagination = createSelector(selectSelectedPageState, (p) =>
   'cancel-a-stale-request-in-an-effect': {
     summary:
       "`switchMap`. When a new action arrives it unsubscribes from the previous inner observable — and for `HttpClient` unsubscribing aborts the in-flight XHR/fetch — then switches to the new request. So only the latest request's result is dispatched, avoiding stale or out-of-order responses (e.g. type-ahead search).",
+    sources: [{ label: 'RxJS docs: switchMap', url: 'https://rxjs.dev/api/operators/switchMap' }],
     details: [
       {
         type: 'paragraph',

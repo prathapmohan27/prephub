@@ -4,6 +4,7 @@ export const answers: AnswerMap = {
   'buffers-and-when-to-use-them': {
     summary:
       'A `Buffer` is a fixed-length chunk of raw binary memory (a subclass of `Uint8Array`) allocated outside the V8 heap. You use it whenever you deal with bytes rather than JavaScript strings: file and socket I/O, binary protocols, images, hashing/crypto, and encoding conversions such as UTF-8 ↔ base64.',
+    sources: [{ label: 'Node.js docs: Buffer', url: 'https://nodejs.org/api/buffer.html' }],
     details: [
       {
         type: 'paragraph',
@@ -72,6 +73,7 @@ const body = Buffer.concat(chunks).toString('utf8');`,
   'four-stream-types': {
     summary:
       '**Readable** (a source you read from, e.g. `fs.createReadStream`, an HTTP request), **Writable** (a destination, e.g. `fs.createWriteStream`, an HTTP response), **Duplex** (independent readable and writable sides, e.g. a TCP socket) and **Transform** (a Duplex whose output is computed from its input, e.g. `zlib.createGzip()`). All are EventEmitters that move data in chunks.',
+    sources: [{ label: 'Node.js docs: Stream', url: 'https://nodejs.org/api/stream.html' }],
     details: [
       {
         type: 'paragraph',
@@ -150,6 +152,12 @@ numbers.pipe(double).pipe(logger); // got 2, got 4, got 6`,
   backpressure: {
     summary:
       'Backpressure is what happens when a producer generates data faster than a consumer can handle it. Node handles it with buffers bounded by `highWaterMark`: `writable.write()` returns `false` when the buffer is full, the producer should pause until the `drain` event, and `pipe()`/`pipeline()` do this pause/resume for you automatically.',
+    sources: [
+      {
+        label: 'Node.js Learn: Backpressuring in streams',
+        url: 'https://nodejs.org/learn/modules/backpressuring-in-streams',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -238,6 +246,12 @@ await pipeline(Readable.from(lines()), createWriteStream('big.txt'));
   'stream-pipeline-vs-pipe': {
     summary:
       '`stream.pipeline()` connects a chain of streams, forwards backpressure, and — unlike `.pipe()` — propagates errors from any stage, destroys every stream in the chain on failure or completion, and gives you a single callback/promise for "done or failed". `.pipe()` does not forward errors and can leave file descriptors and sockets open, leaking resources.',
+    sources: [
+      {
+        label: 'Node.js docs: Stream (stream.pipeline)',
+        url: 'https://nodejs.org/api/stream.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -326,6 +340,12 @@ http.createServer(async (req, res) => {
   'write-a-custom-transform-stream': {
     summary:
       'Either extend `stream.Transform` and implement `_transform(chunk, encoding, callback)` (plus optional `_flush(callback)` for end-of-stream output), or pass `transform`/`flush` functions to `new Transform({...})`. Call `this.push(data)` or `callback(null, data)` to emit output, and `callback(err)` to fail. In modern code an async generator in `pipeline()` is often simpler.',
+    sources: [
+      {
+        label: 'Node.js docs: Stream (implementing a Transform stream)',
+        url: 'https://nodejs.org/api/stream.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -430,6 +450,10 @@ await pipeline(createReadStream('app.log'), new LineSplitter(), parseJson, sink)
   'process-a-large-csv-efficiently': {
     summary:
       'Stream it: `fs.createReadStream` → a streaming CSV parser (e.g. `csv-parse` or `fast-csv`) → a transform/batching step → the destination, all wired with `pipeline()` so memory stays constant and backpressure is respected. Insert into the database in batches (e.g. 500–5,000 rows per bulk insert or `COPY`), and handle bad rows without aborting the whole job.',
+    sources: [
+      { label: 'Node.js docs: Readline', url: 'https://nodejs.org/api/readline.html' },
+      { label: 'Node.js docs: Stream', url: 'https://nodejs.org/api/stream.html' },
+    ],
     details: [
       {
         type: 'paragraph',

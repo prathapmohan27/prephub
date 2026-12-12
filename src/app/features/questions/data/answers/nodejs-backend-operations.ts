@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'api-slowed-to-30-s-find-the-cause': {
     summary:
       'Work systematically from symptoms to cause: confirm and scope the problem (which endpoints, all users or some, since when), correlate with recent changes (deploys, config, data growth, traffic), then use traces, logs and metrics to find where the 30 seconds is spent — database, a downstream service, the Node event loop, or resource exhaustion. A suspiciously round 30 s usually points to a timeout somewhere. Mitigate first (rollback, scale, cache), then fix the root cause and add monitoring so it is caught earlier next time.',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Using EXPLAIN',
+        url: 'https://www.postgresql.org/docs/current/using-explain.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -215,6 +221,16 @@ app.post('/checkout', async (req, res) => {
   'cpu-at-100-find-the-blocker': {
     summary:
       'Node runs your JavaScript on one thread, so a single CPU-heavy synchronous task stalls every request on that instance. First stabilise: take the hot instance out of rotation or roll back, and scale out. Then confirm the event loop is blocked with event-loop-delay metrics, capture a CPU profile (`--cpu-prof`, `--inspect` + DevTools, or e.g. clinic.js) from the busy process, and read the flame graph for the widest synchronous frame. Typical culprits are a catastrophic regex, `JSON.parse`/`stringify` of huge payloads, sync crypto/zlib/fs, or a large loop; fix by moving the work to worker threads, chunking it, or streaming.',
+    sources: [
+      {
+        label: "Node.js Learn: Don't block the event loop",
+        url: 'https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop',
+      },
+      {
+        label: 'Node.js Learn: Flame graphs',
+        url: 'https://nodejs.org/learn/diagnostics/flame-graphs',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -326,6 +342,16 @@ async function processInChunks(items, fn, chunkSize = 1000) {
   'intermittent-502-504-behind-a-proxy': {
     summary:
       'A 502 means the proxy got a bad or no response from Node (connection refused or reset, process crashed); a 504 means Node did not answer within the proxy timeout. I check which code it is, then line up proxy logs with app logs and restarts. The classic intermittent 502 is a keep-alive mismatch: Node closes idle connections after 5 s by default while the load balancer keeps them for 60 s and reuses a socket Node just closed — fix by setting `server.keepAliveTimeout` above the LB idle timeout and `headersTimeout` above that. 504s point to slow handlers or downstreams, so I trace them and add explicit timeouts.',
+    sources: [
+      {
+        label: 'Node.js docs: HTTP (server.keepAliveTimeout)',
+        url: 'https://nodejs.org/api/http.html',
+      },
+      {
+        label: 'AWS docs: Application Load Balancers (connection idle timeout)',
+        url: 'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -425,6 +451,9 @@ location / {
   'connection-pool-exhausted': {
     summary:
       'When every pooled connection is checked out, new queries queue inside the app and requests hang until the acquire timeout fires — while the database itself may look idle. I mitigate by restarting/scaling carefully and killing stuck sessions, then look at pool metrics (total, idle, waiting) and the database side (`pg_stat_activity`, especially "idle in transaction"). The root cause is usually connections leaked on error paths, long transactions holding connections during slow work, N+1 bursts, or pool size × instances exceeding the database limit. The fix is releasing in `finally` (or using `pool.query`), short transactions, timeouts, and right-sized pools with alerts.',
+    sources: [
+      { label: 'node-postgres docs: Pooling', url: 'https://node-postgres.com/features/pooling' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -539,6 +568,12 @@ ALTER ROLE app SET idle_in_transaction_session_timeout = '30s';`,
   'double-charges-on-retry-idempotency': {
     summary:
       'Clients retry when a response is lost or times out, but the first request may have succeeded, so a non-idempotent `POST /payments` charges twice. The fix is an `Idempotency-Key` header: the client generates one key per logical payment and reuses it on retries; the server records the key with a hash of the request under a unique constraint, processes it once, stores the response, and returns that same stored response for any repeat. Concurrent duplicates are handled by inserting the key first so only one request wins, and the key is passed through to the payment provider, which supports idempotency keys too (e.g. Stripe).',
+    sources: [
+      {
+        label: 'Stripe docs: Idempotent requests',
+        url: 'https://docs.stripe.com/api/idempotent_requests',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -644,6 +679,16 @@ ALTER ROLE app SET idle_in_transaction_session_timeout = '30s';`,
   'lost-update-from-concurrent-writes': {
     summary:
       'A lost update happens with read-modify-write: two requests read the same row, both compute a new value in Node, and the second write silently overwrites the first. I prevent it by not doing read-modify-write in application code: use an atomic conditional update (`SET stock = stock - 1 WHERE stock > 0`), optimistic locking with a version column (`WHERE version = ?`, retry or return 409 on conflict), or pessimistic locking with `SELECT … FOR UPDATE` inside a short transaction. In MongoDB the equivalent is `findOneAndUpdate` with the condition in the filter and `$inc`/`$set` operators, and unique constraints guard invariants like "one booking per seat".',
+    sources: [
+      {
+        label: 'PostgreSQL docs: Transaction isolation',
+        url: 'https://www.postgresql.org/docs/current/transaction-iso.html',
+      },
+      {
+        label: 'MDN: If-Match',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -738,6 +783,12 @@ if (!doc) throw new Error('Sold out');
   'error-spike-after-deploy-respond': {
     summary:
       'Detect via alerts on error rate and latency, then declare an incident with an owner and a communication channel. Because the spike correlates with a deploy, mitigation comes before diagnosis: roll back (or turn off the feature flag) immediately, then verify that error rate and latency return to baseline. Once stable, find the root cause from logs, traces and the diff, fix forward with a test, and run a blameless postmortem with action items — for example canary releases with automatic rollback so the next bad deploy reaches 5% of users, not 100%.',
+    sources: [
+      {
+        label: 'Google SRE book: Managing incidents',
+        url: 'https://sre.google/sre-book/managing-incidents/',
+      },
+    ],
     details: [
       {
         type: 'flow',
@@ -816,6 +867,16 @@ kubectl rollout status deployment/api
   'logging-metrics-and-tracing': {
     summary:
       'Use the three pillars together. Structured JSON logs (e.g. pino) with a request/correlation ID carried through async code by `AsyncLocalStorage`, appropriate log levels, and redaction of secrets and PII. Metrics in RED form for every endpoint (rate, errors, duration as histograms) plus USE/runtime metrics (CPU, memory, event-loop delay, pool usage), exported Prometheus-style and alerted on. Distributed tracing with OpenTelemetry auto-instrumentation so one request can be followed across HTTP, database and queue hops, with sampling to control cost — and trace IDs in the logs so you can jump between them.',
+    sources: [
+      {
+        label: 'OpenTelemetry: Node.js',
+        url: 'https://opentelemetry.io/docs/languages/js/getting-started/nodejs/',
+      },
+      {
+        label: 'OpenTelemetry: Observability primer',
+        url: 'https://opentelemetry.io/docs/concepts/observability-primer/',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

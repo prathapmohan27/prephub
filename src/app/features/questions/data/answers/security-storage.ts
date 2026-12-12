@@ -4,6 +4,9 @@ export const answers: AnswerMap = {
   'securing-an-angular-app': {
     summary:
       'Security is layered: Angular gives XSS protection out of the box (template sanitization, no `eval`-style templates with AOT), and on top of that I add secure authentication (HttpOnly cookies or short-lived tokens via an interceptor), route guards for UX, CSRF protection, a Content Security Policy, HTTPS, dependency auditing — and, crucially, the backend enforces every authorization rule because anything in the browser can be bypassed.',
+    sources: [
+      { label: 'Angular docs: Security', url: 'https://angular.dev/best-practices/security' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -101,6 +104,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   'role-based-access-control': {
     summary:
       "Load the user's roles/permissions after login (from the ID token claims or a `/me` endpoint) into an auth service, then use them in three places: functional route guards (`canActivate`, `canMatch`) to block navigation, a structural directive or `@if` to show/hide UI, and an interceptor to handle 401/403. The backend must enforce the same rules — Angular RBAC is only for user experience.",
+    sources: [
+      {
+        label: 'OWASP: Authorization Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html',
+      },
+      {
+        label: 'Angular docs: Control route access with guards',
+        url: 'https://angular.dev/guide/routing/route-guards',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -212,6 +225,16 @@ export class HasPermissionDirective {
   'where-to-store-auth-tokens': {
     summary:
       'Most secure: let the server set the token (or a session id) in an `HttpOnly; Secure; SameSite` cookie, ideally through a BFF. If the SPA must handle tokens, keep the short-lived access token in memory — yes, in a singleton service using a `BehaviorSubject` or signal — and the refresh token in an HttpOnly cookie. Between the two Web Storage options, sessionStorage is less exposed (per tab, cleared on close) than localStorage (persistent, shared), but both are readable by XSS.',
+    sources: [
+      {
+        label: 'OWASP: HTML5 Security Cheat Sheet (local storage)',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html',
+      },
+      {
+        label: 'OWASP: Session Management Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -488,6 +511,16 @@ export function writeJson(key: string, value: unknown): void {
   'xss-and-angular-s-built-in-protection': {
     summary:
       'XSS is when an attacker gets their own JavaScript to run on your origin — usually by smuggling HTML like `<img onerror=...>` into data the app renders — so it can act as the user, read tokens in storage and call your API. Angular treats every value bound into the DOM as untrusted: interpolation is written as text, and property bindings to dangerous sinks (`[innerHTML]`, `[href]`, `[src]`, iframe `src`) go through a sanitizer for that security context. Templates themselves are trusted code, so the holes are the places where you step around Angular: `bypassSecurityTrust*`, direct DOM APIs, and templates built from user input.',
+    sources: [
+      {
+        label: 'Angular docs: Security (preventing cross-site scripting)',
+        url: 'https://angular.dev/best-practices/security',
+      },
+      {
+        label: 'OWASP: Cross Site Scripting Prevention Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -573,6 +606,13 @@ this.safe = this.sanitizer.bypassSecurityTrustHtml(comment.body);
   'domsanitizer-and-bypasssecuritytrust': {
     summary:
       "`DomSanitizer` (from `@angular/platform-browser`) is the service Angular uses behind the scenes to clean values for a given `SecurityContext`. You can call `sanitize(context, value)` yourself, or wrap a value with one of the `bypassSecurityTrust*` methods (`Html`, `Style`, `Script`, `Url`, `ResourceUrl`) to mark it as already safe so Angular skips sanitization. Use `bypassSecurityTrustHtml` only for HTML you control or have sanitized with a stricter allow-list, never for raw user input — it disables Angular's XSS protection for that value.",
+    sources: [
+      {
+        label: 'Angular docs: DomSanitizer',
+        url: 'https://angular.dev/api/platform-browser/DomSanitizer',
+      },
+      { label: 'Angular docs: Security', url: 'https://angular.dev/best-practices/security' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -656,6 +696,16 @@ export class TrustedCmsHtmlPipe implements PipeTransform {
   'csrf-xsrf-and-httpclient': {
     summary:
       "CSRF (cross-site request forgery) tricks a logged-in user's browser into sending a state-changing request — say a money transfer — to your site from an attacker's page; it works because the browser attaches your session cookie automatically. Angular's `HttpClient` implements the double-submit-token pattern: the server sets a readable `XSRF-TOKEN` cookie, and Angular copies it into an `X-XSRF-TOKEN` header on mutating requests (not GET/HEAD) to your own origin; the server rejects requests where header and token don't match. It only works if the server issues and validates the token — `SameSite` cookies are the second layer.",
+    sources: [
+      {
+        label: 'Angular docs: Security (HttpClient XSRF/CSRF security)',
+        url: 'https://angular.dev/best-practices/security',
+      },
+      {
+        label: 'OWASP: Cross-Site Request Forgery Prevention Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -726,6 +776,16 @@ export const appConfig: ApplicationConfig = {
   'content-security-policy-with-angular': {
     summary:
       'A CSP is an HTTP response header (or `<meta>` tag) that tells the browser which sources of script, style, images, frames and connections are allowed; anything else is blocked. It is a second line of defence: even if an attacker injects markup, inline scripts and scripts from unknown hosts will not run. With Angular you use a strict, nonce- or hash-based policy — the CLI can generate a hash-based one via the `security.autoCsp` build option, and for nonces you put `ngCspNonce` on the root element (or provide `CSP_NONCE`) so Angular can apply the nonce to the styles it inserts.',
+    sources: [
+      {
+        label: 'Angular docs: Security (Content Security Policy)',
+        url: 'https://angular.dev/best-practices/security',
+      },
+      {
+        label: 'MDN: Content Security Policy (CSP)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -797,6 +857,16 @@ bootstrapApplication(AppComponent, {
   'trusted-types': {
     summary:
       'Trusted Types is a browser API, switched on with the CSP directive `require-trusted-types-for \'script\'`, that makes dangerous DOM sinks like `innerHTML`, `script.src` and `eval` reject plain strings — they only accept `TrustedHTML`/`TrustedScript`/`TrustedScriptURL` objects created by a named policy. That turns DOM XSS from "any string anywhere" into "only through a few audited policies". Angular supports it out of the box: its sanitizer output goes through a policy named `angular`, and values you pass through `bypassSecurityTrust*` go through `angular#unsafe-bypass`, so you can allow or forbid the bypass policy in your CSP.',
+    sources: [
+      {
+        label: 'MDN: Trusted Types API',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API',
+      },
+      {
+        label: 'Angular docs: Security (Trusted Types)',
+        url: 'https://angular.dev/best-practices/security',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -855,6 +925,16 @@ el.innerHTML = policy ? (policy.createHTML(md) as unknown as string) : DOMPurify
   'httponly-secure-and-samesite-cookies': {
     summary:
       '`HttpOnly` hides the cookie from JavaScript (`document.cookie`), so an XSS cannot read and exfiltrate the session id — though it can still make requests while the page is open. `Secure` means the cookie is only sent over HTTPS, so it cannot be sniffed on the network. `SameSite` controls whether the cookie is sent on cross-site requests: `Strict` never, `Lax` only on top-level GET navigations, `None` always (requires `Secure`) — which is the main browser-level defence against CSRF. Together they protect against theft (HttpOnly, Secure) and misuse (SameSite).',
+    sources: [
+      {
+        label: 'MDN: Using HTTP cookies',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies',
+      },
+      {
+        label: 'MDN: Set-Cookie',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -907,6 +987,12 @@ this.http.post('https://api.bank.example/transfer', body, { withCredentials: tru
   'why-guards-and-hidden-buttons-aren-t-security': {
     summary:
       'Because everything in the browser is under the user\'s control: they can edit JavaScript in DevTools, flip a signal, change the stored role, or skip the UI altogether and call the API with curl. Guards and `@if (isAdmin())` decide what the UI *shows*, which is good UX, but the code and the API endpoints are still reachable. Real security is the server checking authentication and authorization on every request, including ownership checks like "does this order belong to this user?".',
+    sources: [
+      {
+        label: 'OWASP: Authorization Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -968,6 +1054,12 @@ router.delete('/accounts/:id', requireAuth, async (req, res) => {
   'why-the-angular-app-can-t-fix-cors': {
     summary:
       'CORS (Cross-Origin Resource Sharing) is how a server tells the browser it may let JavaScript from another origin read its responses. The Same-Origin Policy blocks that by default; the server opts in with `Access-Control-Allow-*` headers, and for non-simple requests the browser first sends an `OPTIONS` preflight. The check is enforced by the browser and configured on the server, so nothing in Angular — no header you add in an interceptor — can grant permission; the fix is server config, or for local development the Angular dev-server proxy, which makes the request same-origin.',
+    sources: [
+      {
+        label: 'MDN: Cross-Origin Resource Sharing (CORS)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

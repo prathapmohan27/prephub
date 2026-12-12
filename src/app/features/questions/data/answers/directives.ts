@@ -4,6 +4,9 @@ export const answers: AnswerMap = {
   'what-directives-are': {
     summary:
       'Directives are classes that add behaviour to elements in a template. There are three kinds: **components** (directives with their own template), **attribute directives** that change the appearance or behaviour of an existing element (`NgClass`, `NgModel`, a custom `appHighlight`), and **structural directives** that add or remove DOM by working with a template (`*ngIf`, `*ngFor`, and custom ones). In modern Angular, built-in control flow (`@if`, `@for`, `@switch`) replaces the most common structural directives.',
+    sources: [
+      { label: 'Angular docs: Built-in directives', url: 'https://angular.dev/guide/directives' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -115,6 +118,13 @@ export class HasRoleDirective {
   hostlistener: {
     summary:
       "`@HostListener` is a decorator that subscribes a directive or component method to a DOM event on its **host element** (or on global targets like `window` and `document`). Angular adds the listener when the directive is created and removes it automatically when it is destroyed. The modern recommended alternative is the `host` property in the decorator metadata, e.g. `host: { '(click)': 'onClick($event)' }`.",
+    sources: [
+      {
+        label: 'Angular docs: Component host elements',
+        url: 'https://angular.dev/guide/components/host-elements',
+      },
+      { label: 'Angular docs: HostListener', url: 'https://angular.dev/api/core/HostListener' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -203,6 +213,12 @@ export class ClickOutsideDirective { /* same methods, no decorators */ }`,
   'custom-hover-background-directive': {
     summary:
       "Create an attribute directive with a selector like `[appHoverBg]`, take the colour as an input, listen to `mouseenter` and `mouseleave` on the host, and bind the host's `style.backgroundColor` to a signal. In modern Angular this is a standalone directive using `input()`, `signal()` and the `host` metadata; the classic version uses `@Input`, `@HostListener` and `ElementRef`/`Renderer2`.",
+    sources: [
+      {
+        label: 'Angular docs: Attribute directives',
+        url: 'https://angular.dev/guide/directives/attribute-directives',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -324,6 +340,12 @@ it('changes background on hover', async () => {
   'custom-structural-directive-typed-context': {
     summary:
       'A structural directive gets the `<ng-template>` it sits on as a `TemplateRef` and an anchor in the DOM as a `ViewContainerRef`, then decides when to call `createEmbeddedView(template, context)` and `clear()`. With signal inputs the logic lives in an `effect()`, and a static `ngTemplateContextGuard` tells the template type checker what the context contains, so `let-` variables are typed.',
+    sources: [
+      {
+        label: 'Angular docs: Structural directives',
+        url: 'https://angular.dev/guide/directives/structural-directives',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The pieces' },
       {
@@ -442,6 +464,12 @@ if (allowed && !this.view) {
   'host-directives-composition-over-inheritance': {
     summary:
       '`hostDirectives` lets a component or directive apply other standalone directives to its own host element, as if they were written in the template. You choose which of their inputs and outputs to expose, optionally renamed. It is composition instead of inheritance: a `Button` can be focusable, ripple and tooltip-enabled by composing three small directives, without a base class chain.',
+    sources: [
+      {
+        label: 'Angular docs: Directive composition API',
+        url: 'https://angular.dev/guide/directives/directive-composition-api',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'The problem it solves' },
       {
@@ -544,6 +572,16 @@ export class IconButton {
   'directive-or-component': {
     summary:
       'If it adds behaviour or styling to an element that already exists, it is a directive; if it owns its own markup, it is a component. Directives keep the consumer in control of the element (a native `button` stays a button, with its semantics and attributes), so they are the better fit for things like tooltips, autofocus, permissions, drag handles and input masks.',
+    sources: [
+      {
+        label: 'Angular docs: Attribute directives',
+        url: 'https://angular.dev/guide/directives/attribute-directives',
+      },
+      {
+        label: 'Angular docs: Anatomy of a component',
+        url: 'https://angular.dev/guide/components',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'A quick test' },
       {

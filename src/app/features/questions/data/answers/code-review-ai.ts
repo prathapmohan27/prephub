@@ -181,6 +181,16 @@ leaving ~40 orders a week stuck in PENDING (TICKET-482).
   'cr-security-review': {
     summary:
       'For every change ask: what input does it trust, and who is allowed to do this? Check authorisation on each endpoint and each object (not just authentication), input validation at the boundary, parameterised queries, output encoding, secrets and personal data in code, logs and responses, and new dependencies. In Angular watch for `bypassSecurityTrust*` and `innerHTML`; in Node for string-built queries, `eval`/`child_process` with user input, and missing ownership checks like `findById(req.params.id)`.',
+    sources: [
+      {
+        label: 'OWASP API Security Top 10 (2023)',
+        url: 'https://api-security.owasp.org/editions/2023/en/0x11-t10/',
+      },
+      {
+        label: 'OWASP: Cross Site Scripting Prevention Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'High-value checks' },
       {
@@ -240,6 +250,12 @@ async getInvoice(@Param('id') id: string, @CurrentUser() user: User) {
   'cr-legacy-codebase-safe-changes': {
     summary:
       'Build understanding before changing anything: run it locally, trace one real request end to end, read the tests and recent history (`git log`, `git blame`) of the area, and ask the people who know it. Before modifying behaviour, pin down what it does now with characterisation tests. Then make small changes, one at a time, behind tests or a feature flag, refactoring only what your change needs. Resist the urge to rewrite: legacy code often encodes edge cases nobody documented.',
+    sources: [
+      {
+        label: 'Martin Fowler: Strangler Fig Application',
+        url: 'https://martinfowler.com/bliki/StranglerFigApplication.html',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'Getting productive' },
       {

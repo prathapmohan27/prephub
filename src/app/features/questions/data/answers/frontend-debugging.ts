@@ -4,6 +4,12 @@ export const answers: AnswerMap = {
   'memory-grows-the-longer-the-app-is-open': {
     summary:
       'First prove it is a real leak and find the action that causes it: repeat one user flow (open and close a page, a dialog, a route) several times and watch whether the JS heap and DOM node count return to baseline after a forced GC. Then take heap snapshots before and after the repetitions and use the Comparison view to see which objects keep piling up and what retains them. In Angular it is almost always something long-lived holding a reference to a destroyed component: an unfinished subscription, a global event listener, a timer or an ever-growing cache.',
+    sources: [
+      {
+        label: 'Chrome DevTools: Fix memory problems',
+        url: 'https://developer.chrome.com/docs/devtools/memory-problems',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -103,6 +109,12 @@ export class LiveOrdersComponent {
   expressionchangedafterithasbeenchecked: {
     summary:
       'In development mode Angular runs a second, verification pass after change detection. If a binding now has a different value than the one just rendered, it throws this error. It means the data flow is not unidirectional: something changed state that was already checked, usually a child or a lifecycle hook updating parent state during the same cycle. I find which binding changed (the error names the old and new values) and move the state change to where it belongs, instead of hiding it.',
+    sources: [
+      {
+        label: 'Angular docs: NG0100: Expression changed after checked',
+        url: 'https://angular.dev/errors/NG0100',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -191,6 +203,16 @@ export class LayoutService {
   'table-of-10000-rows-freezes': {
     summary:
       'First I measure where the freeze comes from with the Performance panel and the Angular DevTools profiler: is it the initial render of tens of thousands of DOM nodes, change detection re-checking every row on each event, or expensive work in the template such as function calls, sorting and impure pipes? The usual fix combines rendering only what is visible (CDK virtual scroll or pagination), stable `track` keys, OnPush/signals so rows are not re-checked, and moving heavy computation out of the template.',
+    sources: [
+      {
+        label: 'Angular CDK: Scrolling (virtual scroll)',
+        url: 'https://material.angular.dev/cdk/scrolling/overview',
+      },
+      {
+        label: 'Chrome DevTools: Analyze runtime performance',
+        url: 'https://developer.chrome.com/docs/devtools/performance',
+      },
+    ],
     details: [
       { type: 'heading3', text: '1. Reproduce and narrow down' },
       {
@@ -301,6 +323,12 @@ export class OrdersTableComponent {
   'bug-only-in-production': {
     summary:
       'I start by collecting real evidence from production rather than guessing: the exact error and stack trace from Sentry or RUM with source maps, the affected browsers, users, release and time it started. Then I list what is different between local and production (build optimizations, environment config, real data, CDN/caching, CSP, auth, browser and network) and try to reproduce by running the production build locally against production-like config and data. Once reproduced, I bisect and fix, and add a test or monitor so it cannot come back silently.',
+    sources: [
+      {
+        label: 'Angular docs: Workspace configuration (source maps)',
+        url: 'https://angular.dev/reference/configs/workspace-config',
+      },
+    ],
     details: [
       { type: 'heading3', text: '1. Reproduce and narrow down' },
       {
@@ -506,6 +534,12 @@ export class ChunkErrorHandler implements ErrorHandler {
   'works-in-postman-cors-error-in-browser': {
     summary:
       'CORS is enforced by the browser, not the server, so Postman and curl never show it: the request may even reach the server, but the browser refuses to give the response to JavaScript unless the server sends the right headers. I open the Network panel, find the failing request and its preflight `OPTIONS` call, read the exact console message, and reproduce the preflight with curl. The fix is always on the server or proxy: correct allowed origin, methods, headers and credentials handling, or serve the API from the same origin.',
+    sources: [
+      {
+        label: 'MDN: Cross-Origin Resource Sharing (CORS)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS',
+      },
+    ],
     details: [
       { type: 'heading3', text: '1. Reproduce and narrow down' },
       {
@@ -604,6 +638,13 @@ app.use(authMiddleware); // after CORS, so OPTIONS is not rejected`,
   'slow-first-load-lcp-and-bundle-size': {
     summary:
       'I measure with field data first (RUM via the `web-vitals` library or CrUX) to know how slow it is for real users, then use Lighthouse and the Performance panel to break LCP into its parts: server response time, resource load delay, load duration and render delay. For bundle size I run `ng build --stats-json` and inspect the output with the esbuild bundle analyzer or source-map-explorer. Fixes are usually lazy-loading routes and heavy widgets with `@defer`, prioritising the LCP image with `NgOptimizedImage`, removing large dependencies, and SSR or prerendering for content pages, protected by budgets in `angular.json`.',
+    sources: [
+      {
+        label: 'web.dev: Optimize Largest Contentful Paint',
+        url: 'https://web.dev/articles/optimize-lcp',
+      },
+      { label: 'Angular docs: Building Angular apps', url: 'https://angular.dev/tools/cli/build' },
+    ],
     details: [
       { type: 'heading3', text: '1. Reproduce and narrow down' },
       {
@@ -721,6 +762,16 @@ bootstrapApplication(AppComponent, {
   'view-doesn-t-update-after-data-changes': {
     summary:
       'Angular only re-renders a component when change detection runs for it and sees a new value, so I check two things: did Angular get notified, and is the binding actually reading the changed value. The common causes are mutating objects or arrays with OnPush, mutating a signal value in place, code running outside the Angular zone, manual subscriptions in OnPush components without marking for check, the component using a different service instance, and unstable `track` keys. I confirm with Angular DevTools before changing anything.',
+    sources: [
+      {
+        label: 'Angular docs: Skipping component subtrees',
+        url: 'https://angular.dev/best-practices/skipping-subtrees',
+      },
+      {
+        label: 'Angular docs: Angular without ZoneJS (Zoneless)',
+        url: 'https://angular.dev/guide/zoneless',
+      },
+    ],
     details: [
       { type: 'heading3', text: '1. Reproduce and narrow down' },
       {

@@ -485,6 +485,12 @@ class CompleteOrder {
   'designing-code-for-testability': {
     summary:
       'I keep business rules in a pure core of functions and domain objects that take data in and return decisions, with no I/O. Everything that touches the outside world (database, HTTP, clock, random IDs, queues) sits behind small interfaces the core owns, the ports, implemented by adapters at the edge. Then most tests are fast unit tests of pure logic, adapters get a few integration tests against real infrastructure, and only a handful of end-to-end tests cover the wiring.',
+    sources: [
+      {
+        label: 'Wikipedia: Hexagonal architecture (ports and adapters)',
+        url: 'https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)',
+      },
+    ],
     details: [
       { type: 'heading3', text: 'What makes code hard to test' },
       {

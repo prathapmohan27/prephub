@@ -335,6 +335,12 @@ spec:
   'reverse-proxies-and-nginx': {
     summary:
       'A reverse proxy sits in front of your servers and receives client requests on their behalf, forwarding them to backend apps. Nginx is commonly put in front of Node.js to terminate TLS, load-balance across Node instances, serve static files and cache efficiently, compress responses, buffer slow clients, and add rate limiting and security headers — so Node only handles application logic.',
+    sources: [
+      {
+        label: 'NGINX docs: Module ngx_http_proxy_module',
+        url: 'https://nginx.org/en/docs/http/ngx_http_proxy_module.html',
+      },
+    ],
     details: [
       {
         type: 'paragraph',

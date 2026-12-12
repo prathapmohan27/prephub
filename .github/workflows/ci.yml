@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch or PR cancels the run still in progress
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, content checks, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Angular 22 needs ^22.22.3 || ^24.15.0 || >=26
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Every question has a valid answer and short title; ids are unique
+      - name: Check answers
+        run: node scripts/check-answers.mjs
+
+      # Every Mermaid flow block parses
+      - name: Check diagrams
+        run: node scripts/check-diagrams.mjs
+
+      - name: Unit tests
+        run: npm test -- --watch=false
+
+      - name: Build
+        run: npm run build

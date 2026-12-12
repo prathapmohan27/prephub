@@ -1598,6 +1598,115 @@ export class Question {
       ],
     },
     {
+      id: 'git',
+      icon: 'ti-git-branch',
+      title: 'Git & Version Control',
+      color: '#C2410C',
+      bg: '#FFEDD5',
+      questions: [
+        { id: 'git-fetch-vs-pull', text: 'What is the difference between git fetch and git pull?' },
+        {
+          id: 'git-merge-vs-rebase',
+          text: 'Merge vs rebase: how do they differ and when do you use each?',
+        },
+        { id: 'git-resolving-merge-conflicts', text: 'How do you resolve a merge conflict?' },
+        {
+          id: 'git-undo-changes',
+          text: 'How do you undo changes in Git? Explain restore, reset (soft, mixed, hard) and revert.',
+        },
+        { id: 'git-stash-and-cherry-pick', text: 'When do you use git stash and git cherry-pick?' },
+        {
+          id: 'git-good-commit-messages',
+          text: 'What makes a good commit and commit message? What are Conventional Commits?',
+        },
+        {
+          id: 'git-clean-history-before-pr',
+          text: 'How do you clean up your commits before opening or merging a pull request?',
+        },
+        {
+          id: 'git-force-push-safely',
+          text: 'When is force-pushing acceptable, and what is the difference between --force and --force-with-lease?',
+        },
+        {
+          id: 'git-recover-lost-work',
+          text: 'You ran git reset --hard or deleted a branch by mistake. How do you get your work back?',
+          senior: true,
+        },
+        {
+          id: 'git-branching-strategies',
+          text: 'Compare Git Flow, GitHub Flow and trunk-based development. Which would you choose?',
+          senior: true,
+        },
+        {
+          id: 'git-bisect-find-regression',
+          text: 'How do you find the commit that introduced a bug? Explain git bisect.',
+          senior: true,
+        },
+        {
+          id: 'git-remove-committed-secret',
+          text: 'You committed and pushed an API key. What do you do?',
+          senior: true,
+        },
+        {
+          id: 'git-how-git-stores-data',
+          text: 'How does Git store data internally? Explain blobs, trees, commits, refs and HEAD.',
+          senior: true,
+        },
+      ],
+    },
+    {
+      id: 'code-review-ai',
+      icon: 'ti-git-pull-request',
+      title: 'Code Review & AI-Assisted Development',
+      color: '#A21CAF',
+      bg: '#FAE8FF',
+      questions: [
+        { id: 'cr-what-you-look-for', text: 'What do you look for when reviewing a pull request?' },
+        { id: 'cr-write-reviewable-pr', text: 'How do you make your pull request easy to review?' },
+        {
+          id: 'cr-legacy-codebase-safe-changes',
+          text: 'You join a team with a large legacy codebase. How do you get productive and make changes safely?',
+        },
+        {
+          id: 'cr-review-large-pr',
+          text: 'You are asked to review a 2,000-line pull request. How do you approach it?',
+          senior: true,
+        },
+        {
+          id: 'cr-security-review',
+          text: 'What security issues do you look for in a code review?',
+          senior: true,
+        },
+        {
+          id: 'ai-reviewing-ai-generated-code',
+          text: 'How do you review AI-generated code? What mistakes do AI tools commonly make?',
+        },
+        {
+          id: 'ai-effective-prompting-for-code',
+          text: 'How do you get good results from an AI coding assistant?',
+        },
+        { id: 'ai-when-not-to-trust', text: 'When should you not rely on AI-generated code?' },
+        {
+          id: 'ai-tests-with-ai',
+          text: 'Can you use AI to write tests? What are the benefits and the traps?',
+        },
+        {
+          id: 'ai-keeping-skills-sharp',
+          text: 'Does relying on AI tools make you a weaker engineer? How do you keep your skills sharp?',
+        },
+        {
+          id: 'ai-data-privacy-and-policy',
+          text: 'What are the risks of using AI tools at work, and how do you manage them?',
+          senior: true,
+        },
+        {
+          id: 'ai-coding-agents-in-team-workflow',
+          text: 'How should a team adopt coding agents that edit code, run commands and open pull requests?',
+          senior: true,
+        },
+      ],
+    },
+    {
       id: 'coding-round',
       icon: 'ti-terminal-2',
       title: 'JavaScript Coding',

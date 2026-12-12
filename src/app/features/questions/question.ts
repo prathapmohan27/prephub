@@ -84,6 +84,9 @@ const FOUNDATION_TOPICS = new Set([
   'fullstack-scenarios',
   // Low-level design and OOP: asked in both Angular and Node interview loops
   'lld-design',
+  // Day-to-day engineering practice: version control, code review, AI-assisted development
+  'git',
+  'code-review-ai',
 ]);
 
 export function trackOf(categoryId: string): Track {
@@ -120,6 +123,7 @@ export const TOPIC_GROUPS: { track: Track; title: string; topics: string[] }[] =
   { track: 'foundations', title: 'Problem solving', topics: ['dsa-patterns', 'coding-round'] },
   { track: 'foundations', title: 'Software design', topics: ['lld-design'] },
   { track: 'foundations', title: 'Full stack', topics: ['fullstack-scenarios'] },
+  { track: 'foundations', title: 'Engineering practice', topics: ['git', 'code-review-ai'] },
   { track: 'foundations', title: 'Interview skills', topics: ['experience-behavioral'] },
   {
     track: 'angular',

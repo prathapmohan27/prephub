@@ -27,60 +27,15 @@ import {
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { Header } from './components/header/header';
 import { MockInterview } from './components/mock-interview/mock-interview';
-import { QGroup, QItem, QuestionList, questionKey } from './components/question-list/question-list';
+import { QItem, QuestionList } from './components/question-list/question-list';
 import { QuestionReader } from './components/question-reader/question-reader';
-import { SidebarGroup, TopicSidebar } from './components/topic-sidebar/topic-sidebar';
-import {
-  CategoryModel,
-  QuestionModel,
-  Level,
-  TOPIC_GROUPS,
-  Track,
-  isTrack,
-  levelOf,
-  trackOf,
-} from '@features/questions/question';
-import { Question } from '@features/questions/data/question-bank';
+import { TopicSidebar } from './components/topic-sidebar/topic-sidebar';
+import { CategoryModel, Track } from '@features/questions/question';
 import { AnswerService } from '@features/questions/answer.service';
+import { ProgressStore } from '@features/questions/progress.store';
+import { RATINGS } from '@features/questions/reviews';
 import { legacyQuestionId } from '@core/progress/progress-migration';
-import {
-  RATINGS,
-  Review,
-  ReviewRating,
-  readReviews,
-  recordReview,
-} from '@features/questions/reviews';
-import {
-  readJson,
-  readString,
-  readStringList,
-  writeJson,
-  writeString,
-} from '@core/storage/storage';
-
-type AppMode = Track;
-
-/** Last question opened in a mode, saved to resume the next visit. */
-interface LastViewed {
-  topic: string | null;
-  key: string;
-}
-
-const lastViewedKey = (mode: AppMode) => `prep_last_${mode}`;
-
-function readFlag(key: string, fallback: boolean): boolean {
-  const v = readString(key);
-  return v === null ? fallback : v === '1';
-}
-
-function readLevel(): 'all' | Level {
-  const v = readString('prep_level');
-  return v === 'core' || v === 'senior' ? v : 'all';
-}
-
-const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' : '0');
-
-/** Below this width the list and reader share one pane (see questions.css). */
+import { QuestionsStore, StatusFilter } from './questions.store';
 
 @Component({
   selector: 'app-questions',
@@ -99,6 +54,8 @@ const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' 
     MatDialogTitle,
     MatProgressSpinner,
   ],
+  // One copy of progress and page state, shared with Mock Me (a child of this page)
+  providers: [ProgressStore, QuestionsStore],
   host: {
     '(document:keydown)': 'onKeydown($event)',
   },
@@ -132,12 +89,12 @@ const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' 
               </button>
             </div>
             <app-topic-sidebar
-              [mode]="mode()"
-              [selectedId]="selectedCategory()?.id ?? null"
-              [groups]="sidebarTopics()"
-              [mastered]="masteredInMode()"
-              [total]="totalDatabaseQuestions()"
-              [levelSuffix]="levelSuffix()"
+              [mode]="store.mode()"
+              [selectedId]="store.selectedCategory()?.id ?? null"
+              [groups]="store.sidebarTopics()"
+              [mastered]="store.masteredInMode()"
+              [total]="store.totalInMode()"
+              [levelSuffix]="store.levelSuffix()"
               (modeChange)="switchMode($event)"
               (categorySelect)="pickTopic($event)"
             />
@@ -151,13 +108,9 @@ const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' 
             @defer (on immediate) {
               <app-mock-interview
                 #mockCard
-                [prepared]="preparedSet()"
-                [starred]="starredSet()"
-                [mode]="mode()"
-                [topics]="modeCategories()"
-                (preparedChange)="setPrepared($event.id, $event.prepared)"
-                (starQuestions)="starAll($event)"
-                (closed)="closeMock()"
+                [mode]="store.mode()"
+                [topics]="store.modeCategories()"
+                (closed)="mockOpen.set(false)"
               />
             } @loading (after 150ms; minimum 300ms) {
               <div class="defer-loading" aria-live="polite">
@@ -175,24 +128,24 @@ const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' 
           <div class="q-split">
             <!-- Answer reader -->
             <div class="q-main">
-              @if (active(); as item) {
+              @if (store.active(); as item) {
                 <app-question-reader
                   class="reader-shell"
                   [item]="item"
-                  [position]="activeIndex() + 1"
-                  [total]="items().length"
-                  [starred]="starredSet().has(item.id)"
-                  [mode]="mode()"
-                  [practice]="practice()"
-                  [revealed]="revealedKey() === item.key"
-                  [rating]="ratingOf(item.id)"
-                  (rate)="rate(item.id, $event)"
-                  (reveal)="revealedKey.set(item.key)"
-                  (togglePractice)="togglePractice()"
+                  [position]="store.activeIndex() + 1"
+                  [total]="store.items().length"
+                  [starred]="progress.starred().has(item.id)"
+                  [mode]="store.mode()"
+                  [practice]="store.practice()"
+                  [revealed]="store.revealedKey() === item.key"
+                  [rating]="progress.ratingOf(item.id)"
+                  (rate)="store.rate(item.id, $event)"
+                  (reveal)="store.revealedKey.set(item.key)"
+                  (togglePractice)="store.togglePractice()"
                   (prev)="go(-1)"
                   (next)="go(1)"
                   (openTopics)="drawerOpen.set(true)"
-                  (toggleStarred)="toggleActiveStarred()"
+                  (toggleStarred)="store.toggleActiveStarred()"
                   (showShortcuts)="openShortcuts()"
                 />
               } @else {
@@ -224,35 +177,37 @@ const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' 
                   (click)="drawerOpen.set(true)"
                 >
                   <i matButtonIcon class="ti ti-layout-sidebar-left-expand"></i>
-                  <span class="q-topic-name">{{ selectedCategory()?.title ?? 'All topics' }}</span>
+                  <span class="q-topic-name">{{
+                    store.selectedCategory()?.title ?? 'All topics'
+                  }}</span>
                 </button>
-                <span class="q-count">{{ items().length }} questions</span>
+                <span class="q-count">{{ store.items().length }} questions</span>
               </div>
 
               <app-header
-                [activeFilter]="activeFilter()"
-                [counts]="filterCounts()"
-                [level]="levelFilter()"
-                [query]="searchFilter()"
-                (levelChange)="setLevel($event)"
-                (searchChange)="onSearch($event)"
+                [activeFilter]="store.activeFilter()"
+                [counts]="store.filterCounts()"
+                [level]="store.levelFilter()"
+                [query]="store.searchFilter()"
+                (levelChange)="store.setLevel($event)"
+                (searchChange)="store.setSearch($event)"
                 (filterChange)="onFilterChange($event)"
                 (randomChallenge)="startMock()"
               />
 
               <!-- Which filters are on, with a way to remove each one -->
-              @if (appliedFilters().length) {
+              @if (store.appliedFilters().length) {
                 <div class="filter-bar" role="status">
                   <span class="filter-bar-count">
-                    Showing <strong>{{ items().length }}</strong> of {{ scopeTotal() }}
+                    Showing <strong>{{ store.items().length }}</strong> of {{ store.scopeTotal() }}
                   </span>
-                  @for (f of appliedFilters(); track f.kind) {
+                  @for (f of store.appliedFilters(); track f.kind) {
                     <button
                       matButton="tonal"
                       type="button"
                       data-tone="info"
                       class="filter-bar-chip chip btn-xs"
-                      (click)="clearFilter(f.kind)"
+                      (click)="store.clearFilter(f.kind)"
                       [attr.aria-label]="'Remove filter: ' + f.label"
                       [title]="'Remove filter: ' + f.label"
                     >
@@ -260,13 +215,13 @@ const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' 
                       <i matButtonIcon iconPositionEnd class="ti ti-x"></i>
                     </button>
                   }
-                  @if (appliedFilters().length > 1) {
+                  @if (store.appliedFilters().length > 1) {
                     <button
                       matButton
                       type="button"
                       data-tone="neutral"
                       class="filter-bar-clear btn-xs"
-                      (click)="clearAllFilters()"
+                      (click)="store.clearAllFilters()"
                     >
                       Clear all
                     </button>
@@ -274,17 +229,17 @@ const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' 
                 </div>
               }
 
-              @if (items().length) {
+              @if (store.items().length) {
                 <app-question-list
                   class="q-list"
-                  [groups]="groups()"
-                  [activeKey]="active()?.key ?? null"
-                  [searchFilter]="searchFilter()"
-                  [preparedSet]="preparedSet()"
-                  [starredSet]="starredSet()"
-                  [showLevel]="levelFilter() === 'all'"
+                  [groups]="store.groups()"
+                  [activeKey]="store.active()?.key ?? null"
+                  [searchFilter]="store.searchFilter()"
+                  [preparedSet]="progress.prepared()"
+                  [starredSet]="progress.starred()"
+                  [showLevel]="store.levelFilter() === 'all'"
                   (selected)="select($event)"
-                  (togglePrepared)="togglePrepared($event)"
+                  (togglePrepared)="store.togglePrepared($event)"
                 />
               } @else {
                 <p class="q-empty">
@@ -319,34 +274,13 @@ const writeFlag = (key: string, value: boolean) => writeString(key, value ? '1' 
   styleUrl: './questions.css',
 })
 export class Questions implements OnInit {
-  categories = signal<CategoryModel[]>([]);
-  searchFilter = signal<string>('');
-
-  preparedSet = signal<Set<string>>(new Set());
-  starredSet = signal<Set<string>>(new Set());
-
-  activeFilter = signal<string>('all');
-  selectedCategory = signal<CategoryModel | null>(null);
-  mode = signal<AppMode>('angular');
-  /** Core = fundamentals; Senior = internals, trade-offs, design and production scenarios. */
-  levelFilter = signal<'all' | Level>(readLevel());
-
-  /** Practice mode: answers stay hidden until revealed, for active recall. */
-  practice = signal(readFlag('prep_practice', false));
-  /** The question whose answer has been revealed in practice mode. */
-  revealedKey = signal<string | null>(null);
-
-  /** Last self-rating per question (shared with Mock Me). */
-  reviews = signal<Record<string, Review>>(readReviews());
+  protected readonly store = inject(QuestionsStore);
+  protected readonly progress = inject(ProgressStore);
 
   mockOpen = signal(false);
   // Queried by template ref (not class) so MockInterview stays out of this chunk (@defer)
   private mockCard = viewChild<MockInterview>('mockCard');
 
-  /** Question the user explicitly picked; null means "first in the list". */
-  selectedKey = signal<string | null>(null);
-  /** Last selected position, used when the selected question drops out of the filtered list. */
-  private anchorIndex = signal(0);
   /** Topics drawer: closed by default, opened on demand. */
   drawerOpen = signal(false);
   /** The drawer sits below the fixed nav bar, and above the mobile tab bar on phones. */
@@ -385,7 +319,6 @@ export class Questions implements OnInit {
     { keys: ['Esc'], label: 'Mock Me: end session / close' },
   ];
 
-  private questionService: Question = inject(Question);
   private answerService = inject(AnswerService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -414,323 +347,55 @@ export class Questions implements OnInit {
 
     // Keep ?topic=&q= in the URL so a question can be shared or survive a refresh
     effect(() => {
-      const topic = this.selectedCategory()?.id;
-      const q = this.selectedKey() ? this.active()?.id : undefined;
+      const queryParams = this.store.urlParams();
       if (!this.urlReady()) return;
-      const tree = this.router.createUrlTree(['/questions'], { queryParams: { topic, q } });
+      const tree = this.router.createUrlTree(['/questions'], { queryParams });
       // Keep the router's history state (navigationId) so its scroll restoration still works
       this.location.replaceState(this.router.serializeUrl(tree), '', this.location.getState());
     });
 
-    effect(() => writeFlag('prep_practice', this.practice()));
-
-    // Remember the last opened question per mode, to resume on the next visit
-    effect(() => {
-      const key = this.selectedKey();
-      if (!key || this.active()?.key !== key) return;
-      const saved: LastViewed = { topic: this.selectedCategory()?.id ?? null, key };
-      writeJson(lastViewedKey(this.mode()), saved);
-    });
-
     // Start loading the neighbours' answers so prev/next feels instant
     effect(() => {
-      const list = this.items();
-      const i = this.activeIndex();
+      const list = this.store.items();
+      const i = this.store.activeIndex();
       for (const n of [list[i + 1], list[i - 1]]) {
         if (n) this.answerService.prefetch(n.cat.id);
       }
     });
   }
 
-  modeCategories = computed(() => {
-    const m = this.mode();
-    return this.categories().filter((cat) => trackOf(cat.id) === m);
-  });
-
-  /** Questions of a topic at the selected level; sidebar counts follow the level filter. */
-  private atLevel(cat: CategoryModel): QuestionModel[] {
-    const level = this.levelFilter();
-    return level === 'all' ? cat.questions : cat.questions.filter((q) => levelOf(q) === level);
-  }
-
-  /** " core" / " senior" for count tooltips, so "4 of 12" says what it is counting. */
-  levelSuffix = computed(() => (this.levelFilter() === 'all' ? '' : ` ${this.levelFilter()}`));
-
-  totalDatabaseQuestions = computed(() =>
-    this.modeCategories().reduce((acc, cat) => acc + this.atLevel(cat).length, 0),
-  );
-
-  /** Topics of the current track, in their sidebar sections. */
-  sidebarGroups = computed(() => {
-    const byId = new Map(this.modeCategories().map((c) => [c.id, c]));
-    const groups = TOPIC_GROUPS.filter((g) => g.track === this.mode()).map((g) => ({
-      title: g.title,
-      cats: g.topics.map((id) => byId.get(id)).filter((c): c is CategoryModel => !!c),
-    }));
-    // Any topic not yet assigned to a section still shows up, at the end
-    const placed = new Set(groups.flatMap((g) => g.cats.map((c) => c.id)));
-    const rest = this.modeCategories().filter((c) => !placed.has(c.id));
-    return rest.length ? [...groups, { title: 'More', cats: rest }] : groups;
-  });
-
-  /** Sidebar sections with each topic's mastered / total count at the selected level. */
-  sidebarTopics = computed<SidebarGroup[]>(() => {
-    const prepared = this.preparedSet();
-    return this.sidebarGroups().map((g) => ({
-      title: g.title,
-      topics: g.cats.map((cat) => {
-        const qs = this.atLevel(cat);
-        return { cat, total: qs.length, done: qs.filter((q) => prepared.has(q.id)).length };
-      }),
-    }));
-  });
-
-  visibleCategories = computed(() => {
-    const filter = this.searchFilter().toLowerCase();
-    const activeF = this.activeFilter();
-    const level = this.levelFilter();
-    const selectedCat = this.selectedCategory();
-    const targetCats = selectedCat ? [selectedCat] : this.modeCategories();
-
-    return targetCats
-      .map((cat) => ({
-        ...cat,
-        questions: cat.questions.filter((q) => {
-          if (filter && !q.text.toLowerCase().includes(filter)) return false;
-          if (level !== 'all' && levelOf(q) !== level) return false;
-          if (activeF === 'prepared') return this.preparedSet().has(q.id);
-          if (activeF === 'starred') return this.starredSet().has(q.id);
-          if (activeF === 'unprepared') return !this.preparedSet().has(q.id);
-          return true;
-        }),
-      }))
-      .filter((cat) => cat.questions.length > 0);
-  });
-
-  /** Visible questions grouped by topic, pointing at the original (unfiltered) category. */
-  groups = computed<QGroup[]>(() => {
-    const byId = new Map(this.modeCategories().map((c) => [c.id, c]));
-    return this.visibleCategories().map((vc) => {
-      const cat = byId.get(vc.id) ?? vc;
-      return {
-        cat,
-        items: vc.questions.map((q, i) => ({
-          key: questionKey(cat.id, q.id),
-          id: q.id,
-          q: q.text,
-          senior: !!q.senior,
-          cat,
-          num: i + 1,
-        })),
-      };
-    });
-  });
-
-  items = computed<QItem[]>(() => this.groups().flatMap((g) => g.items));
-
-  activeIndex = computed(() => {
-    const list = this.items();
-    if (!list.length) return -1;
-    const key = this.selectedKey();
-    const i = key ? list.findIndex((it) => it.key === key) : -1;
-    return i >= 0 ? i : Math.min(this.anchorIndex(), list.length - 1);
-  });
-
-  active = computed<QItem | null>(() => this.items()[this.activeIndex()] ?? null);
-
-  /** Mastered / starred counts for the current track (the sets hold both tracks). */
-  masteredInMode = computed(() => {
-    const prepared = this.preparedSet();
-    return this.modeCategories().reduce(
-      (n, c) => n + this.atLevel(c).filter((q) => prepared.has(q.id)).length,
-      0,
-    );
-  });
-
-  /**
-   * Counts for the status tabs. They cover everything the list is filtered by except the
-   * status itself (topic, level and search), so each tab shows how many it would list.
-   */
-  filterCounts = computed(() => {
-    const prepared = this.preparedSet();
-    const starred = this.starredSet();
-    const search = this.searchFilter().toLowerCase();
-    const selected = this.selectedCategory();
-    const scope = (selected ? [selected] : this.modeCategories())
-      .flatMap((c) => this.atLevel(c))
-      .filter((q) => !search || q.text.toLowerCase().includes(search));
-    const done = scope.filter((q) => prepared.has(q.id)).length;
-    return {
-      all: scope.length,
-      prepared: done,
-      starred: scope.filter((q) => starred.has(q.id)).length,
-      unprepared: scope.length - done,
-    };
-  });
-
-  /**
-   * The rating shown in the reader, kept consistent with the mastered flag: mastered shows
-   * "Nailed it" (or "Shaky" if rated so since), and an un-mastered question never shows "Nailed it".
-   */
-  ratingOf(id: string): ReviewRating | null {
-    const r = this.reviews()[id]?.r ?? null;
-    if (this.preparedSet().has(id)) return r === 'shaky' ? 'shaky' : 'nailed';
-    return r === 'nailed' ? null : r;
-  }
-
-  /** Same rules as Mock Me: Nailed it masters, Blanked un-masters, Shaky leaves it as it is. */
-  rate(id: string, rating: ReviewRating) {
-    this.reviews.set(recordReview(id, rating));
-    this.anchorIndex.set(this.activeIndex());
-    if (rating === 'nailed') this.setPrepared(id, true);
-    if (rating === 'blanked') this.setPrepared(id, false);
-  }
-
-  /** Questions in the current topic (or track) before level, status and search filters. */
-  scopeTotal = computed(() => {
-    const selected = this.selectedCategory();
-    return selected
-      ? selected.questions.length
-      : this.modeCategories().reduce((n, c) => n + c.questions.length, 0);
-  });
-
-  /** Non-default filters, shown as removable chips above the list. */
-  appliedFilters = computed(() => {
-    const list: { kind: 'level' | 'status' | 'search'; label: string }[] = [];
-    const level = this.levelFilter();
-    if (level !== 'all')
-      list.push({ kind: 'level', label: level === 'senior' ? 'Senior' : 'Core' });
-    const status = this.activeFilter();
-    if (status !== 'all') {
-      const names: Record<string, string> = {
-        prepared: 'Mastered',
-        starred: 'Starred',
-        unprepared: 'Unprepared',
-      };
-      list.push({ kind: 'status', label: names[status] ?? status });
-    }
-    const search = this.searchFilter().trim();
-    if (search) list.push({ kind: 'search', label: `"${search}"` });
-    return list;
-  });
-
-  clearFilter(kind: 'level' | 'status' | 'search') {
-    if (kind === 'level') this.setLevel('all');
-    if (kind === 'status') this.onFilterChange('all');
-    if (kind === 'search') this.onSearch('');
-  }
-
-  clearAllFilters() {
-    this.setLevel('all');
-    this.onFilterChange('all');
-    this.onSearch('');
-  }
-
-  closeMock() {
-    this.mockOpen.set(false);
-    this.reviews.set(readReviews()); // Mock Me may have added ratings
-  }
-
-  togglePractice() {
-    this.practice.update((v) => !v);
-    this.revealedKey.set(null);
-  }
-
   ngOnInit() {
-    const all = this.questionService.getCategories();
-    this.categories.set(all);
-    this.loadState();
-
     const params = this.route.snapshot.queryParamMap;
-    const topic = all.find((c) => c.id === params.get('topic'));
-    const rawQ = params.get('q');
-    const found = rawQ ? this.questionService.find(rawQ) : undefined;
-    const q = found?.question.id ?? null;
-    const qCat = found?.cat;
-
-    const linked = topic ?? qCat;
-    const savedMode = readString('prep_mode');
-    if (linked) {
-      this.mode.set(trackOf(linked.id));
-    } else if (isTrack(savedMode)) {
-      this.mode.set(savedMode);
-    }
-    if (topic) this.selectedCategory.set(topic);
-    if (q && qCat) {
-      this.selectedKey.set(questionKey(qCat.id, q));
-    } else if (rawQ) {
-      // Links shared before ids existed carry the question text
-      this.openLegacyLink(rawQ);
-    } else if (!topic) {
-      this.restoreLastViewed();
-    }
+    const { unresolvedQ } = this.store.init({ topic: params.get('topic'), q: params.get('q') });
+    if (unresolvedQ) this.openLegacyLink(unresolvedQ);
     this.urlReady.set(true);
-    afterNextRender(() => this.revealActive(false), { injector: this.injector });
+    this.afterRender(false);
   }
 
   /** Resolves an old `?q=<question text>` link to its question, then opens it. */
   private async openLegacyLink(text: string) {
     const id = await legacyQuestionId(text);
-    const found = id ? this.questionService.find(id) : undefined;
-    if (!found) return;
-    this.mode.set(trackOf(found.cat.id));
-    this.selectedKey.set(questionKey(found.cat.id, found.question.id));
-    afterNextRender(() => this.revealActive(false), { injector: this.injector });
+    if (id && this.store.openQuestion(id)) this.afterRender(false);
   }
 
-  /** Re-selects the question the user last opened in the current mode. */
-  private restoreLastViewed() {
-    const saved = readJson<Partial<LastViewed> | null>(lastViewedKey(this.mode()), null);
-    const key = saved?.key;
-    if (typeof key !== 'string') return;
-    const sep = key.indexOf('::');
-    const catId = key.slice(0, sep);
-    const cat = this.modeCategories().find((c) => c.id === catId);
-    const q = key.slice(sep + 2);
-    if (!cat || !cat.questions.some((it) => it.id === q)) return;
-
-    const topic =
-      typeof saved?.topic === 'string'
-        ? this.modeCategories().find((c) => c.id === saved?.topic)
-        : null;
-    this.selectedCategory.set(topic ?? null);
-    this.selectedKey.set(questionKey(cat.id, q));
-  }
-
-  switchMode(m: AppMode) {
-    this.mode.set(m);
-    this.selectedCategory.set(null);
-    this.searchFilter.set('');
-    this.resetSelection();
+  switchMode(mode: Track) {
+    this.store.switchMode(mode);
     this.mockOpen.set(false);
-    writeString('prep_mode', m);
-    this.restoreLastViewed();
-    afterNextRender(() => this.revealActive(false), { injector: this.injector });
+    this.afterRender(false);
   }
 
-  onSearch(filter: string) {
-    this.searchFilter.set(filter);
-    this.anchorIndex.set(0);
-  }
   onFilterChange(filter: string) {
-    this.activeFilter.set(filter);
-    this.anchorIndex.set(0);
-  }
-  selectCategory(cat: CategoryModel | null) {
-    this.selectedCategory.set(cat);
-    this.resetSelection();
-  }
-
-  private resetSelection() {
-    this.selectedKey.set(null);
-    this.anchorIndex.set(0);
+    this.store.setStatus(filter as StatusFilter);
   }
 
   /** Picking a question brings its answer into view. */
   select(item: QItem) {
-    this.selectedKey.set(item.key);
-    this.anchorIndex.set(this.items().indexOf(item));
-    afterNextRender(() => this.revealActive(), { injector: this.injector });
+    this.store.select(item);
+    this.afterRender();
+  }
+
+  go(delta: number) {
+    if (this.store.go(delta)) this.afterRender();
   }
 
   /** Mock Me covers the page; the drawer gets out of its way. */
@@ -741,37 +406,13 @@ export class Questions implements OnInit {
 
   /** Picking a topic in the drawer closes it; its questions show in the panel. */
   pickTopic(cat: CategoryModel | null) {
-    this.selectCategory(cat);
+    this.store.selectCategory(cat);
     this.drawerOpen.set(false);
   }
 
   openShortcuts() {
     // MatDialog moves focus into the dialog and restores it on close
     this.shortcutsOpen.set(true);
-  }
-
-  /** Moves to the previous (-1) or next (+1) question in the visible list. */
-  go(delta: number) {
-    const list = this.items();
-    const i = this.activeIndex();
-    const target = list[i + delta];
-    if (i < 0 || !target) return;
-    this.select(target);
-  }
-
-  toggleActivePrepared() {
-    const item = this.active();
-    if (!item) return;
-    // If the filter hides it now (e.g. "Unprepared"), the next question takes its place
-    this.anchorIndex.set(this.activeIndex());
-    this.togglePrepared(item.id);
-  }
-
-  toggleActiveStarred() {
-    const item = this.active();
-    if (!item) return;
-    this.anchorIndex.set(this.activeIndex());
-    this.toggleStarred(item.id);
   }
 
   /** Keyboard shortcuts — the full list is in `shortcuts` and the "?" dialog. */
@@ -815,27 +456,25 @@ export class Questions implements OnInit {
       return;
     }
     if (e.key === 'p') {
-      this.togglePractice();
+      this.store.togglePractice();
       e.preventDefault();
       return;
     }
-    if (!this.active()) return;
+    const active = this.store.active();
+    if (!active) return;
 
     const rating = RATINGS.find((r) => r.key === e.key);
     if (rating) {
-      this.rate(this.active()!.id, rating.value);
+      this.store.rate(active.id, rating.value);
       e.preventDefault();
       return;
     }
 
     switch (e.key) {
-      case ' ': {
+      case ' ':
         // Practice mode: Space reveals the hidden answer; otherwise let the page scroll
-        const item = this.active();
-        if (!this.practice() || !item || this.revealedKey() === item.key) return;
-        this.revealedKey.set(item.key);
+        if (!this.store.revealActive()) return;
         break;
-      }
       case 'j':
       case 'ArrowRight':
         this.go(1);
@@ -845,10 +484,10 @@ export class Questions implements OnInit {
         this.go(-1);
         break;
       case 'm':
-        this.toggleActivePrepared();
+        this.store.toggleActivePrepared();
         break;
       case 's':
-        this.toggleActiveStarred();
+        this.store.toggleActiveStarred();
         break;
       case 'Escape':
         if (!this.drawerOpen()) return;
@@ -858,6 +497,10 @@ export class Questions implements OnInit {
         return;
     }
     e.preventDefault();
+  }
+
+  private afterRender(scrollPage = true) {
+    afterNextRender(() => this.revealActive(scrollPage), { injector: this.injector });
   }
 
   /** Keeps the active row visible in the list and brings the reader's top into view. */
@@ -880,50 +523,6 @@ export class Questions implements OnInit {
     const top = reader.getBoundingClientRect().top;
     const offset = this.navHeight + 16;
     if (top < offset) window.scrollTo({ top: window.scrollY + top - offset });
-  }
-
-  private loadState() {
-    // Question ids (saved text from older versions is converted at startup)
-    this.preparedSet.set(new Set(readStringList('prep_prepared')));
-    this.starredSet.set(new Set(readStringList('prep_starred')));
-  }
-
-  togglePrepared(id: string) {
-    const updated = new Set(this.preparedSet());
-    if (updated.has(id)) {
-      updated.delete(id);
-    } else {
-      updated.add(id);
-    }
-    this.preparedSet.set(updated);
-    writeJson('prep_prepared', [...updated]);
-  }
-
-  toggleStarred(id: string) {
-    const updated = new Set(this.starredSet());
-    if (updated.has(id)) {
-      updated.delete(id);
-    } else {
-      updated.add(id);
-    }
-    this.starredSet.set(updated);
-    writeJson('prep_starred', [...updated]);
-  }
-
-  setLevel(level: 'all' | Level) {
-    this.levelFilter.set(level);
-    writeString('prep_level', level);
-  }
-
-  setPrepared(id: string, prepared: boolean) {
-    if (this.preparedSet().has(id) !== prepared) this.togglePrepared(id);
-  }
-
-  starAll(ids: string[]) {
-    const updated = new Set(this.starredSet());
-    ids.forEach((id) => updated.add(id));
-    this.starredSet.set(updated);
-    writeJson('prep_starred', [...updated]);
   }
 }
 

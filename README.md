@@ -1,6 +1,6 @@
 # PrepHub
 
-**Interview preparation for Angular and Node.js developers.** Questions with model answers, timed mock interviews, a daily practice routine, and visual explainers for core concepts, and a system design roadmap with worked case studies.
+**Interview preparation for Angular and Node.js developers.** Questions with model answers, timed mock interviews, a daily practice routine, a system design roadmap, visual explainers for core concepts, and worked system design case studies.
 
 🌐 **Live:** [prathapmohan27.github.io/prephub](https://prathapmohan27.github.io/prephub/)
 
@@ -19,11 +19,12 @@
 
 ## Interview Q&A
 
-- **Three tracks.** Foundations (shared JavaScript, TypeScript and browser topics), Angular and Node.js. Switch at the top of the topics sidebar; each track remembers the last question you opened.
+- **Three tracks.** Foundations (shared JavaScript, TypeScript and browser topics), Angular and Node.js. Switch at the top of the topics drawer; each track remembers the last question you opened.
 - **Core and Senior levels.** About half of the questions are marked **Senior**: internals, trade-offs, design and production scenarios. Filter by level next to the status tabs; topics are grouped into sections such as _Reactivity_ or _Data & state_.
 - **Track your progress.** Rate each answer **Nailed it / Shaky / Blanked** (the same scale as Mock Me, which uses it to bring weak questions back sooner), mark questions **mastered** and **star** the ones to revisit. Every count follows the active level, topic and search filters.
 - **Practice mode.** Hide answers until you reveal them, so you answer out loud first instead of just reading.
-- **List + reader.** The list shows short titles that lead with what sets each question apart; the reader shows the full question and answer, with a table of contents for long answers. On phones, the reader opens full screen.
+- **List + reader.** The question panel (search, filters, Mock Me and the list) sits beside the answer; the list shows short titles that lead with what sets each question apart, and the reader shows the full question and answer with a table of contents for long answers. On narrower screens the panel moves above the answer.
+- **Sources and review status.** Answers list the official docs that back them and show when they were last reviewed ("Not yet reviewed" until someone checks them; reviews older than a year are flagged).
 - **Search** across all questions in the current track.
 - **Shareable links.** The URL holds the topic and question (`?topic=forms&q=…`), so a refresh or a shared link opens the same question.
 - **Keyboard first:**
@@ -37,15 +38,15 @@
   | `Space`              | Reveal the answer in practice    |
   | `S`                  | Star / unstar                    |
   | `/`                  | Search                           |
-  | `F`                  | Focus mode (collapse topics)     |
-  | `Esc`                | Close / back to list             |
+  | `F`                  | Open / close the topics drawer   |
+  | `Esc`                | Close the topics drawer          |
   | `?`                  | Show all shortcuts               |
 
 ## Mock Me
 
-Click **Mock Me** to practise on the questions currently on screen (the selected topic, filter and search all apply).
+Click **Mock Me** in the question panel. It has its own scope, separate from the list's filters and remembered between sessions: a **topic** (or all topics of the track), a **level** (all, Core or Senior) and a **focus** (everything, unmastered only or starred only).
 
-1. **Set up.** Choose a 5, 10 or 20 question session, or endless free practice. The thinking timer is 2 minutes per question, or 5 for system design and coding rounds, and can be turned off.
+1. **Set up.** Choose a 5, 10 or 20 question session (or **All** when 30 or fewer questions are in scope), or endless free practice. The thinking timer is 2 minutes per question, or 5 for system design and coding rounds, and can be turned off.
 2. **Answer out loud**, then reveal the model answer.
 3. **Rate yourself.** _Nailed it_ marks the question mastered, _Blanked_ un-marks it, _Shaky_ leaves it alone. Your ratings shape the order of later sessions: missed and unmastered questions come up sooner, and recently nailed ones come up later.
 4. **Review.** See your score, time per question and weakest topics. Retry the missed questions or star them in one click.
@@ -69,24 +70,40 @@ All progress (mastered, starred, ratings, streaks, preferences) is saved in your
 
 ## Getting started
 
-Requires a recent Node.js LTS (the project uses npm 11).
+Requires Node.js 22.22+ or 24.15+ (what Angular 22 supports) and npm 10 or later.
 
 ```bash
 git clone https://github.com/prathapmohan27/prephub.git
 cd prephub
-npm install
+npm ci             # installs exactly what package-lock.json records
 npm start          # http://localhost:4200
 ```
 
-| Command          | What it does                            |
-| ---------------- | --------------------------------------- |
-| `npm start`      | Dev server with live reload             |
-| `npm run build`  | Production build into `dist/prephup/`   |
-| `npm run lint`   | ESLint over `src/**/*.ts` and templates |
-| `npm run format` | Prettier over the whole project         |
-| `npm test`       | Unit tests (Vitest)                     |
+The project's `.npmrc` sets `legacy-peer-deps=false`, so peer dependencies resolve the same way locally as in CI, even if your user-level npm config ignores them. If you change dependencies, run `npm install` and commit the updated `package-lock.json`; CI runs `npm ci`, which fails if the lock file and `package.json` disagree.
+
+| Command                           | What it does                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `npm start`                       | Dev server with live reload                                                           |
+| `npm run build`                   | Production build into `dist/prephub/`                                                 |
+| `npm run lint`                    | ESLint over `src/**/*.ts` and templates                                               |
+| `npm run format`                  | Prettier over the whole project                                                       |
+| `npm test`                        | Unit tests (Vitest), in watch mode; add `-- --watch=false` to run once                |
+| `node scripts/check-answers.mjs`  | Every question has a valid answer and short title; sources and review dates are valid |
+| `node scripts/check-diagrams.mjs` | Every Mermaid diagram in the content parses                                           |
 
 The Angular CLI is a local dependency, so use `npx ng …` (or `npm run ng -- …`) unless you've installed it globally.
+
+## Testing
+
+Unit tests run with Vitest through `ng test`, next to the code they cover (`*.spec.ts`). They focus on logic, not markup:
+
+- **State stores:** `QuestionsStore` (filters, counts, selection, navigation, links, practice mode), `ProgressStore` (mastery, stars and the rating rules shared by the reader and Mock Me) and `MockSessionStore` (scope, session sizes, the deck, scoring, the thinking timer, keyboard rules and question weighting).
+- **Content invariants:** the roadmap's dependency order, that every study link resolves, and that every concept and case study is reachable from the roadmap.
+- **Core utilities:** safe `localStorage` access, backup and restore, lesson progress, the chunk-reload handler and rich text.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `npm ci`, lint, both content checks, the unit tests and a production build. A failing step fails the run.
 
 ## Deployment
 
@@ -116,20 +133,26 @@ src/
     │   ├── pipes/              # Search highlight
     │   └── utils/              # Small helpers (e.g. difficulty badge colours)
     ├── features/               # Domain logic, data and UI reused across pages
-    │   ├── questions/          # Topics & tracks (question.ts), ratings, AnswerService
+    │   ├── questions/          # Topics & tracks (question.ts), ratings, AnswerService,
+    │   │   │                   # progress.store.ts (mastered, starred, ratings)
     │   │   ├── data/           # question-bank.ts, short-titles.ts, answers/ (one file per topic)
-    │   │   └── components/     # answer/ (quick answer + detailed explanation)
+    │   │   └── components/     # answer/ (quick answer, explanation, sources, review status)
     │   ├── daily-learning/     # Daily session service
+    │   ├── roadmap/            # roadmap-data.ts (phases and topics), progress service,
+    │   │                       # "On the roadmap" strip for lesson pages
     │   ├── core-concepts/      # Catalog + service; data/ has one file per concept
-    │   └── system-design/      # Catalog + service; data/ has one file per design
+    │   └── system-design/      # Catalog + service; data/ has one file per case study
     └── pages/                  # One folder per route; components only that page uses live inside it
         ├── home/
-        ├── questions/          # Q&A page: topics sidebar, list + reader, shortcuts
+        ├── questions/          # Q&A page: topics drawer, question panel + reader, shortcuts
+        │   ├── questions.store.ts  # Page state: track, topic, filters, selection
         │   └── components/     # header (search, filters, Mock Me), question-list,
-        │                       # question-reader, mock-interview
+        │                       # question-reader, topic-sidebar, mock-interview
+        │                       # (with mock-session.store.ts)
         ├── daily-learning/
-        ├── core-concepts/
-        └── system-design/
+        ├── roadmap/
+        ├── core-concepts/      # Concepts (route /core-concepts)
+        └── system-design/      # Case Studies (route /system-design)
 ```
 
 **Where new code goes:**
@@ -138,6 +161,7 @@ src/
 - `shared/` must not import from `features/` or `pages/`, and `features/` must not import from `pages/`. Features may use `core/` and `shared/`.
 - Import across areas with the path aliases `@core/*`, `@layout/*`, `@shared/*`, `@features/*` and `@pages/*`; use relative imports inside a feature or page folder.
 - Keep large data behind dynamic `import()` (question bank, answers, lesson catalogs) so it stays out of the initial bundle.
+- **State and rules go in a store, not the component.** A page with real state gets an `@Injectable()` store provided in its own `providers`, so it lives and dies with the page and its child components share one instance (see `QuestionsStore` and `MockSessionStore`). State shared by several parts of a page belongs in a feature store (`ProgressStore`). Components keep what needs the DOM: dialogs, focus, scrolling, the URL and keyboard events, which they translate into store calls. Persist to `localStorage` inside store actions, through `@core/storage`, and test stores directly with `TestBed.inject`.
 
 ## UI components (Angular Material)
 
@@ -179,7 +203,8 @@ src/
 - **Its sources and review date:** add `sources: [{ label, url }]` with 1–2 authoritative references (official docs first). Only add a URL after opening it and confirming it covers the answer. Set `reviewedAt: 'YYYY-MM-DD'` only when you have actually checked the answer against current docs; leave it out otherwise, and the answer shows "Not yet reviewed". Reviews older than a year are flagged as possibly out of date.
 - **Its list title:** add a short title (48 characters or fewer) under the same `id` in `src/app/features/questions/data/short-titles.ts`.
 - **Rewording a question:** just edit its `text`. The `id` stays, so nobody loses progress.
-- **Check your work:** `node scripts/check-answers.mjs` verifies ids, answers and short titles; `node scripts/check-diagrams.mjs` validates Mermaid diagrams.
+- **Check your work:** `node scripts/check-answers.mjs` verifies ids, answers, short titles, sources and review dates, and reports how many answers are reviewed and sourced; `node scripts/check-diagrams.mjs` validates Mermaid diagrams. CI runs both.
+- **A concept or case study:** add a file under `data/` in `features/core-concepts` or `features/system-design` and register it in the catalog, then link it from at least one roadmap topic's `study` list in `features/roadmap/roadmap-data.ts`. A unit test fails if any concept or case study is not reachable from the roadmap.
 
 ## Contributing
 

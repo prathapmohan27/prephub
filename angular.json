@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "prephup": {
+    "prephub": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -74,10 +74,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "prephup:build:production"
+              "buildTarget": "prephub:build:production"
             },
             "development": {
-              "buildTarget": "prephup:build:development"
+              "buildTarget": "prephub:build:development"
             }
           },
           "defaultConfiguration": "development"

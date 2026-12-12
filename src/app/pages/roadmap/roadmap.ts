@@ -14,6 +14,7 @@ import { RoadmapService } from '@features/roadmap/roadmap.service';
 import {
   DEPTH_HINTS,
   DEPTH_LABELS,
+  ExternalRef,
   RoadmapPhase,
   RoadmapTopic,
   SYSTEM_DESIGN_GATE,
@@ -21,6 +22,25 @@ import {
 } from '@features/roadmap/roadmap-data';
 
 type DepthFilter = 'all' | TopicDepth;
+
+/** References under one subtopic heading; `about` is '' for links about the whole topic. */
+interface ResourceGroup {
+  about: string;
+  refs: ExternalRef[];
+}
+
+/** Groups a topic's references by subtopic, whole-topic links first, otherwise in data order. */
+function groupResources(refs: ExternalRef[]): ResourceGroup[] {
+  const groups = new Map<string, ExternalRef[]>([['', []]]);
+  for (const r of refs) {
+    const key = r.about ?? '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(r);
+  }
+  return [...groups]
+    .filter(([, list]) => list.length)
+    .map(([about, list]) => ({ about, refs: list }));
+}
 
 /** The phase the "ready to start system design" checkpoint is shown before. */
 const GATE_PHASE_ID = 'system-design-fundamentals';
@@ -195,6 +215,9 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
                         ><i class="ti ti-clock" aria-hidden="true"></i> {{ phase.duration }}</span
                       >
                       <span>{{ p.read }}/{{ p.total }} topics learned</span>
+                      @if (newCount(phase); as n) {
+                        <span class="phase-new">{{ n }} new</span>
+                      }
                     </div>
                   </div>
                 </div>
@@ -241,6 +264,11 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
                               <span class="depth-badge" [attr.data-depth]="topic.depth">
                                 {{ depthLabels[topic.depth] }}
                               </span>
+                              @if (topic.isNew) {
+                                <span class="new-badge" title="Added in the latest roadmap review"
+                                  >New</span
+                                >
+                              }
                             </span>
                             <span class="topic-why">{{ topic.why }}</span>
                           </span>
@@ -320,19 +348,30 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
                           }
 
                           @if (topic.references?.length) {
-                            <div class="topic-deps">
-                              <span class="builds-on-label">Further reading</span>
-                              @for (r of topic.references; track r.href) {
-                                <a
-                                  class="study-link study-link--external"
-                                  [href]="r.href"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  <i class="ti ti-external-link" aria-hidden="true"></i>
-                                  {{ r.label }}
-                                  <span class="sr-only">(opens in a new tab)</span>
-                                </a>
+                            <div class="topic-block topic-resources">
+                              <h3 class="topic-block-title">
+                                <i class="ti ti-books" aria-hidden="true"></i> Learning resources
+                              </h3>
+                              @for (g of resourceGroups(topic); track g.about) {
+                                <div class="resource-group">
+                                  @if (g.about) {
+                                    <span class="resource-about">{{ g.about }}</span>
+                                  }
+                                  <div class="topic-deps">
+                                    @for (r of g.refs; track r.href) {
+                                      <a
+                                        class="study-link study-link--external"
+                                        [href]="r.href"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        <i class="ti ti-external-link" aria-hidden="true"></i>
+                                        {{ r.label }}
+                                        <span class="sr-only">(opens in a new tab)</span>
+                                      </a>
+                                    }
+                                  </div>
+                                </div>
                               }
                             </div>
                           }
@@ -455,6 +494,21 @@ export class Roadmap {
       sections.forEach((s) => observer.observe(s));
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+
+  private readonly resourceGroupCache = new Map<string, ResourceGroup[]>();
+
+  protected resourceGroups(topic: RoadmapTopic): ResourceGroup[] {
+    let groups = this.resourceGroupCache.get(topic.id);
+    if (!groups) {
+      groups = groupResources(topic.references ?? []);
+      this.resourceGroupCache.set(topic.id, groups);
+    }
+    return groups;
+  }
+
+  protected newCount(phase: RoadmapPhase): number {
+    return phase.topics.filter((t) => t.isNew).length;
   }
 
   protected visibleTopics(phase: RoadmapPhase): RoadmapTopic[] {

@@ -17,6 +17,8 @@ export interface StudyLink {
 export interface ExternalRef {
   label: string;
   href: string;
+  /** The subtopic (usually one `learn` bullet) this resource covers. Unset = the whole topic. */
+  about?: string;
 }
 
 export interface RoadmapTopic {
@@ -35,8 +37,10 @@ export interface RoadmapTopic {
   dependsOn: string[];
   /** Matching PrepHub lessons. */
   study?: StudyLink[];
-  /** Further reading outside PrepHub. */
+  /** Learning resources outside PrepHub, grouped in the UI by `about`. */
   references?: ExternalRef[];
+  /** Added in the latest roadmap review; shown with a "New" badge. */
+  isNew?: boolean;
 }
 
 export interface RoadmapPhase {
@@ -82,15 +86,17 @@ const practice = (label: string, topic: string): StudyLink => ({
   link: ['/questions'],
   query: { topic },
 });
-const ref = (label: string, href: string): ExternalRef => ({ label, href });
+const ref = (label: string, href: string, about?: string): ExternalRef =>
+  about ? { label, href, about } : { label, href };
 
 const PRIMER = 'https://github.com/donnemartin/system-design-primer';
-const primer = (label: string, anchor: string) =>
-  ref(`System Design Primer: ${label}`, `${PRIMER}#${anchor}`);
-const primerSolution = (label: string, folder: string) =>
+const primer = (label: string, anchor: string, about?: string) =>
+  ref(`System Design Primer: ${label}`, `${PRIMER}#${anchor}`, about);
+const primerSolution = (label: string, folder: string, about?: string) =>
   ref(
     `System Design Primer solution: ${label}`,
     `${PRIMER}/blob/master/solutions/system_design/${folder}/README.md`,
+    about,
   );
 
 /** Checklist shown between Phase 4 and Phase 5. */
@@ -132,6 +138,67 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A NestJS endpoint that generates a PDF report with a synchronous library raises P99 latency for the whole API. Fix: move the work to worker_threads, or push a job to a BullMQ queue on Redis and let a separate worker produce the file.',
         dependsOn: [],
         study: [practice('Node.js fundamentals questions', 'nodejs-fundamentals')],
+        references: [
+          ref(
+            'Node.js workers explained: threads vs processes vs event loop',
+            'https://medium.com/@vinaykumarbr07/node-js-workers-explained-threads-vs-processes-vs-event-loop-vs-memory-sharing-c0a88c22a41a',
+          ),
+          ref(
+            'OSTEP: Processes (free OS textbook chapter)',
+            'https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf',
+            'Process vs thread',
+          ),
+          ref(
+            'OSTEP: Concurrency and threads',
+            'https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf',
+            'Process vs thread',
+          ),
+          ref(
+            'Node.js docs: Blocking vs non-blocking',
+            'https://nodejs.org/learn/asynchronous-work/overview-of-blocking-vs-non-blocking',
+            'CPU-bound vs I/O-bound',
+          ),
+          ref(
+            'Node.js docs: The event loop, timers and process.nextTick()',
+            'https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick',
+            'Event loop',
+          ),
+          ref(
+            'What the heck is the event loop anyway? (Philip Roberts, JSConf EU)',
+            'https://www.youtube.com/watch?v=8aGhZQkoFbQ',
+            'Event loop',
+          ),
+          ref(
+            'Tasks, microtasks, queues and schedules (Jake Archibald)',
+            'https://jakearchibald.com/2015/tasks-microtasks-queues-and-schedules/',
+            'Event loop',
+          ),
+          ref(
+            'libuv design overview: event loop and thread pool',
+            'https://docs.libuv.org/en/v1.x/design.html',
+            'Event loop',
+          ),
+          ref(
+            "Node.js docs: Don't block the event loop (or the worker pool)",
+            'https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop',
+            'Blocking the event loop',
+          ),
+          ref(
+            'Node.js API: worker_threads',
+            'https://nodejs.org/api/worker_threads.html',
+            'Cluster, worker_threads, child processes',
+          ),
+          ref(
+            'Node.js API: cluster',
+            'https://nodejs.org/api/cluster.html',
+            'Cluster, worker_threads, child processes',
+          ),
+          ref(
+            'Node.js API: child_process',
+            'https://nodejs.org/api/child_process.html',
+            'Cluster, worker_threads, child processes',
+          ),
+        ],
       },
       {
         id: 'memory-storage-latency',
@@ -150,7 +217,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A product page makes 12 sequential calls from Node.js to PostgreSQL, each about 2 ms, plus one cross-region call to a payment API at 120 ms. The cross-region call dominates, so caching it or moving it off the critical path matters more than tuning SQL.',
         dependsOn: ['processes-threads'],
-        references: [primer('Latency numbers', 'latency-numbers-every-programmer-should-know')],
+        references: [
+          primer(
+            'Latency numbers',
+            'latency-numbers-every-programmer-should-know',
+            'Latency numbers',
+          ),
+          ref(
+            'Interactive latency numbers by year (Colin Scott)',
+            'https://colin-scott.github.io/personal_website/research/interactive_latency.html',
+            'Latency numbers',
+          ),
+          ref(
+            'Napkin math: up-to-date performance numbers (Simon Eskildsen)',
+            'https://github.com/sirupsen/napkin-math',
+            'Latency numbers',
+          ),
+          ref(
+            'The pathologies of big data (ACM Queue)',
+            'https://queue.acm.org/detail.cfm?id=1563874',
+            'Sequential vs random I/O',
+          ),
+          ref(
+            'Node.js docs: Understanding and tuning memory',
+            'https://nodejs.org/learn/diagnostics/memory/understanding-and-tuning-memory',
+            'Node.js memory and GC',
+          ),
+          ref(
+            'V8 blog: Trash talk, the Orinoco garbage collector',
+            'https://v8.dev/blog/trash-talk',
+            'Node.js memory and GC',
+          ),
+        ],
       },
       {
         id: 'data-structures-systems',
@@ -171,6 +269,44 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A Redis sorted set (ZADD, ZREVRANGE) gives an O(log n) leaderboard; doing the same with ORDER BY score LIMIT 10 on a busy PostgreSQL table needs an index and still costs more per request.',
         dependsOn: [],
+        references: [
+          ref('Big-O cheat sheet', 'https://www.bigocheatsheet.com/'),
+          ref(
+            'B-trees and database indexes (PlanetScale, interactive)',
+            'https://planetscale.com/blog/btrees-and-database-indexes',
+            'B-trees',
+          ),
+          ref(
+            'Log-structured merge trees (Ben Stopford)',
+            'https://benstopford.com/2015/02/14/log-structured-merge-trees/',
+            'LSM trees',
+          ),
+          ref(
+            'RocksDB overview',
+            'https://github.com/meta/rocksdb/wiki/RocksDB-Overview',
+            'LSM trees',
+          ),
+          ref(
+            'Redis docs: Sorted sets',
+            'https://redis.io/docs/latest/develop/data-types/sorted-sets/',
+            'Hash tables and sorted sets',
+          ),
+          ref(
+            'Bloom filters by example (interactive)',
+            'https://llimllib.github.io/bloomfilter-tutorial/',
+            'Bloom filters',
+          ),
+          ref(
+            'Redis docs: HyperLogLog',
+            'https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/',
+            'HyperLogLog and Count-Min sketch',
+          ),
+          ref(
+            'Redis docs: Count-min sketch',
+            'https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/',
+            'HyperLogLog and Count-Min sketch',
+          ),
+        ],
       },
       {
         id: 'concurrency-races',
@@ -189,6 +325,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Two users buy the last item at the same time. Reading stock, checking it in Node.js and then writing it oversells. Fix: UPDATE products SET stock = stock - 1 WHERE id = $1 AND stock > 0 and check the affected row count, or use SELECT … FOR UPDATE inside a transaction.',
         dependsOn: ['processes-threads'],
+        references: [
+          ref(
+            'Node.js race conditions (Node.js design patterns, Luciano Mammino)',
+            'https://nodejsdesignpatterns.com/blog/node-js-race-conditions/',
+            'Race conditions in Node.js',
+          ),
+          ref(
+            'Redis docs: INCR and atomic counters',
+            'https://redis.io/docs/latest/commands/incr/',
+            'Atomic operations',
+          ),
+          ref(
+            'Optimistic vs pessimistic locking (Vlad Mihalcea)',
+            'https://vladmihalcea.com/optimistic-vs-pessimistic-locking/',
+            'Pessimistic vs optimistic locking',
+          ),
+          ref(
+            'PostgreSQL docs: Explicit locking',
+            'https://www.postgresql.org/docs/current/explicit-locking.html',
+            'Pessimistic vs optimistic locking',
+          ),
+          ref(
+            'PostgreSQL docs: Deadlocks',
+            'https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-DEADLOCKS',
+            'Deadlocks',
+          ),
+        ],
       },
       {
         id: 'solid-separation',
@@ -206,6 +369,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'An OrdersService that calls Stripe directly cannot be tested or switched to Razorpay. Introduce a PaymentGateway interface, inject an implementation through NestJS DI, and the service no longer depends on a vendor.',
         dependsOn: [],
+        references: [
+          ref(
+            'SOLID: the first five principles of object-oriented design (DigitalOcean)',
+            'https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design',
+            'SOLID',
+          ),
+          ref(
+            'Cohesion and coupling: the difference (Enterprise Craftsmanship)',
+            'https://enterprisecraftsmanship.com/posts/cohesion-coupling-difference/',
+            'Coupling vs cohesion',
+          ),
+          ref(
+            'Inversion of control containers and the dependency injection pattern (Martin Fowler)',
+            'https://martinfowler.com/articles/injection.html',
+            'Dependency injection',
+          ),
+          ref(
+            'NestJS docs: Providers and dependency injection',
+            'https://docs.nestjs.com/providers',
+            'Dependency injection',
+          ),
+          ref(
+            'Angular docs: Dependency injection',
+            'https://angular.dev/guide/di',
+            'Dependency injection',
+          ),
+          ref(
+            'Presentation, domain, data layering (Martin Fowler)',
+            'https://martinfowler.com/bliki/PresentationDomainDataLayering.html',
+            'Layered architecture',
+          ),
+        ],
       },
       {
         id: 'design-patterns',
@@ -224,6 +419,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'An Angular HTTP interceptor chain (auth header, retry, error toast) and NestJS interceptors (logging, caching) are both chain of responsibility. A notification service with EmailSender, SmsSender and PushSender is Strategy plus Factory.',
         dependsOn: ['solid-separation'],
         study: [practice('Design pattern questions', 'nodejs-design-patterns')],
+        references: [
+          ref(
+            'Refactoring.Guru: design patterns catalog with TypeScript examples',
+            'https://refactoring.guru/design-patterns/catalog',
+          ),
+          ref(
+            'Node.js API: EventEmitter',
+            'https://nodejs.org/api/events.html',
+            'Observer and pub/sub',
+          ),
+          ref('RxJS overview', 'https://rxjs.dev/guide/overview', 'Observer and pub/sub'),
+          ref(
+            'Repository (Patterns of Enterprise Application Architecture)',
+            'https://martinfowler.com/eaaCatalog/repository.html',
+            'Repository and Unit of Work',
+          ),
+          ref(
+            'Unit of Work (Patterns of Enterprise Application Architecture)',
+            'https://martinfowler.com/eaaCatalog/unitOfWork.html',
+            'Repository and Unit of Work',
+          ),
+          ref(
+            'Express: Using middleware',
+            'https://expressjs.com/en/guide/using-middleware/',
+            'Middleware / chain of responsibility',
+          ),
+          ref(
+            'NestJS docs: Interceptors',
+            'https://docs.nestjs.com/interceptors',
+            'Middleware / chain of responsibility',
+          ),
+        ],
       },
       {
         id: 'estimation-math',
@@ -242,6 +469,17 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           '1M daily users, each placing 2 orders a day at 2 KB each: about 23 writes/s on average, ~100/s at peak, and roughly 1.5 TB of order data a year. One PostgreSQL primary handles this easily, so sharding would be premature.',
         dependsOn: ['memory-storage-latency'],
         study: [concept('Back-of-the-envelope estimation', 'back-of-the-envelope-estimation')],
+        references: [
+          ref(
+            'ByteByteGo: Back-of-the-envelope estimation',
+            'https://bytebytego.com/courses/system-design-interview/back-of-the-envelope-estimation',
+          ),
+          primer('Powers of two table', 'powers-of-two-table', 'Powers of two'),
+          ref(
+            'Napkin math: estimation reference and exercises',
+            'https://github.com/sirupsen/napkin-math',
+          ),
+        ],
       },
       {
         id: 'serialization',
@@ -259,6 +497,88 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Uploading images as Base64 inside JSON from Angular bloats requests and Node.js memory. Upload directly to S3 with a pre-signed URL instead, and send only the object key to the API.',
         dependsOn: [],
+        references: [
+          ref(
+            'Protocol Buffers overview',
+            'https://protobuf.dev/overview/',
+            'JSON vs Protobuf vs MessagePack',
+          ),
+          ref('MessagePack', 'https://msgpack.org/', 'JSON vs Protobuf vs MessagePack'),
+          ref(
+            'The absolute minimum every developer must know about Unicode (Joel Spolsky)',
+            'https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/',
+            'UTF-8 and Base64',
+          ),
+          ref(
+            'MDN: Base64',
+            'https://developer.mozilla.org/en-US/docs/Glossary/Base64',
+            'UTF-8 and Base64',
+          ),
+          ref(
+            'MDN: Compression in HTTP',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression',
+            'Gzip and Brotli',
+          ),
+          ref('Node.js API: zlib', 'https://nodejs.org/api/zlib.html', 'Gzip and Brotli'),
+          ref(
+            'Schema evolution in Avro, Protocol Buffers and Thrift (Martin Kleppmann)',
+            'https://martin.kleppmann.com/2012/12/05/schema-evolution-in-avro-protocol-buffers-thrift.html',
+            'Schema evolution',
+          ),
+          ref(
+            'Protocol Buffers: Updating a message type',
+            'https://protobuf.dev/programming-guides/proto3/#updating',
+            'Schema evolution',
+          ),
+        ],
+      },
+      {
+        id: 'node-streams',
+        title: 'Streams, backpressure and large payloads in Node.js',
+        depth: 'should',
+        isNew: true,
+        why: 'Reading a large file, export or upload fully into memory is the easiest way to crash a Node.js instance; streams keep memory flat.',
+        learn: [
+          'Readable, writable, duplex and transform streams',
+          'Backpressure: highWaterMark, write() returning false and the drain event',
+          'stream.pipeline() for error handling and cleanup, instead of chained .pipe() calls',
+          'Async iteration over streams (for await … of)',
+          'Streaming HTTP responses, CSV exports and database cursors',
+          'Streaming uploads straight to object storage instead of buffering them in memory or on disk',
+        ],
+        howDeep:
+          'Medium. You should be able to explain why loading a 2 GB file with readFile fails, and write a pipeline that streams rows from PostgreSQL into a gzipped CSV response with flat memory use.',
+        example:
+          'An admin "export all orders" endpoint in NestJS loads 3 million rows into an array and the container is OOM-killed. Fix: stream rows with pg-query-stream, transform each into a CSV line, gzip it and send it to the response with stream.pipeline(), so memory stays at a few megabytes whatever the size of the export.',
+        dependsOn: ['processes-threads', 'memory-storage-latency'],
+        references: [
+          ref('Node.js API: Stream', 'https://nodejs.org/api/stream.html'),
+          ref(
+            'Node.js docs: Backpressuring in streams',
+            'https://nodejs.org/learn/modules/backpressuring-in-streams',
+            'Backpressure',
+          ),
+          ref(
+            'Node.js API: stream.pipeline()',
+            'https://nodejs.org/api/stream.html#streampipelinesource-transforms-destination-callback',
+            'pipeline() and error handling',
+          ),
+          ref(
+            'NestJS docs: Streaming files',
+            'https://docs.nestjs.com/techniques/streaming-files',
+            'Streaming files and exports',
+          ),
+          ref(
+            'pg-query-stream: stream PostgreSQL rows with a cursor',
+            'https://github.com/brianc/node-postgres/tree/master/packages/pg-query-stream',
+            'Streaming database rows',
+          ),
+          ref(
+            'AWS SDK v3: Upload large files with @aws-sdk/lib-storage',
+            'https://github.com/aws/aws-sdk-js-v3/tree/main/lib/lib-storage',
+            'Streaming uploads to S3',
+          ),
+        ],
       },
     ],
     exercise: {
@@ -311,6 +631,37 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How the internet works', 'how-internet-works'),
           practice('Networking questions', 'nodejs-networking'),
         ],
+        references: [
+          ref(
+            'High Performance Browser Networking: Building blocks of TCP (free book)',
+            'https://hpbn.co/building-blocks-of-tcp/',
+          ),
+          ref(
+            'Cloudflare: What is an IP address?',
+            'https://www.cloudflare.com/learning/dns/glossary/what-is-my-ip-address/',
+            'IP addresses and ports',
+          ),
+          ref(
+            'Cloudflare: What is TCP/IP?',
+            'https://www.cloudflare.com/learning/ddos/glossary/tcp-ip/',
+            'TCP',
+          ),
+          ref(
+            'High Performance Browser Networking: Building blocks of UDP',
+            'https://hpbn.co/building-blocks-of-udp/',
+            'UDP and QUIC',
+          ),
+          ref(
+            'Cloudflare: What is UDP?',
+            'https://www.cloudflare.com/learning/ddos/glossary/user-datagram-protocol-udp/',
+            'UDP and QUIC',
+          ),
+          ref(
+            'Cloudflare: What is the OSI model?',
+            'https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/',
+            'TCP/IP layers',
+          ),
+        ],
       },
       {
         id: 'dns',
@@ -329,6 +680,26 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Route 53 points api.example.com to an ALB with an ALIAS record and a health check. If the primary region fails the check, failover routing sends traffic to a standby region. A long TTL slows that switch down.',
         dependsOn: ['ip-tcp-udp'],
         study: [concept('How DNS works', 'how-dns-works')],
+        references: [
+          ref('Cloudflare: What is DNS?', 'https://www.cloudflare.com/learning/dns/what-is-dns/'),
+          ref('How DNS works (illustrated comic)', 'https://howdns.works/'),
+          primer('Domain name system', 'domain-name-system'),
+          ref(
+            'Cloudflare: DNS records',
+            'https://www.cloudflare.com/learning/dns/dns-records/',
+            'Record types',
+          ),
+          ref(
+            'Cloudflare: What is time-to-live (TTL)?',
+            'https://www.cloudflare.com/learning/cdn/glossary/time-to-live-ttl/',
+            'TTL and caching',
+          ),
+          ref(
+            'AWS Route 53: Choosing a routing policy',
+            'https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html',
+            'DNS-based routing',
+          ),
+        ],
       },
       {
         id: 'http',
@@ -348,6 +719,47 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A NestJS endpoint returns 200 with { error: "not found" }. The Angular app cannot tell errors apart, CDN caches the error and monitoring shows zero errors. Returning 404 fixes all three.',
         dependsOn: ['ip-tcp-udp'],
         study: [concept('How HTTP works', 'how-http-works')],
+        references: [
+          ref(
+            'MDN: An overview of HTTP',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview',
+          ),
+          ref(
+            'MDN: HTTP request methods',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods',
+            'Methods, safety and idempotency',
+          ),
+          ref(
+            'RFC 9110: HTTP semantics (method properties)',
+            'https://www.rfc-editor.org/rfc/rfc9110.html#name-common-method-properties',
+            'Methods, safety and idempotency',
+          ),
+          ref(
+            'MDN: HTTP response status codes',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status',
+            'Status codes',
+          ),
+          ref(
+            'MDN: HTTP headers',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers',
+            'Headers and cookies',
+          ),
+          ref(
+            'MDN: Connection management in HTTP/1.x',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_in_HTTP_1.x',
+            'Keep-alive',
+          ),
+          ref(
+            'High Performance Browser Networking: HTTP/2',
+            'https://hpbn.co/http2/',
+            'HTTP/2 and HTTP/3',
+          ),
+          ref(
+            'Cloudflare: What is HTTP/3?',
+            'https://www.cloudflare.com/learning/performance/what-is-http3/',
+            'HTTP/2 and HTTP/3',
+          ),
+        ],
       },
       {
         id: 'tls-https',
@@ -366,6 +778,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'An ACM certificate on CloudFront and the ALB terminates TLS; traffic from ALB to ECS tasks stays inside the VPC. Regulated workloads may re-encrypt to the tasks or use mTLS between services.',
         dependsOn: ['http'],
         study: [concept('How HTTPS works', 'how-https-works')],
+        references: [
+          ref(
+            'The illustrated TLS 1.3 connection, byte by byte',
+            'https://tls13.xargs.org/',
+            'TLS handshake',
+          ),
+          ref(
+            'Cloudflare: What happens in a TLS handshake?',
+            'https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/',
+            'TLS handshake',
+          ),
+          ref(
+            'High Performance Browser Networking: TLS',
+            'https://hpbn.co/transport-layer-security-tls/',
+            'TLS handshake',
+          ),
+          ref(
+            "Let's Encrypt: How it works",
+            'https://letsencrypt.org/how-it-works/',
+            'Certificates and chain of trust',
+          ),
+          ref(
+            'AWS: HTTPS listeners for Application Load Balancers',
+            'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html',
+            'TLS termination',
+          ),
+          ref(
+            'Cloudflare: What is mutual TLS (mTLS)?',
+            'https://www.cloudflare.com/learning/access-management/what-is-mutual-tls/',
+            'Mutual TLS',
+          ),
+        ],
       },
       {
         id: 'cookies-cors',
@@ -383,6 +827,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'An Angular app on app.example.com calls api.example.com with a session cookie. The API needs Access-Control-Allow-Origin set to the exact origin, Allow-Credentials true, and the cookie needs SameSite and Secure set for it to be sent.',
         dependsOn: ['http'],
+        references: [
+          ref(
+            'MDN: Same-origin policy',
+            'https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy',
+            'Same-origin policy',
+          ),
+          ref(
+            'MDN: Cross-Origin Resource Sharing (CORS)',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS',
+            'CORS and preflight',
+          ),
+          ref(
+            'How to win at CORS (Jake Archibald)',
+            'https://jakearchibald.com/2021/cors/',
+            'CORS and preflight',
+          ),
+          ref(
+            'MDN: Using HTTP cookies',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies',
+            'Cookie attributes',
+          ),
+          ref(
+            'web.dev: SameSite cookies explained',
+            'https://web.dev/articles/samesite-cookies-explained',
+            'Cookie attributes',
+          ),
+          ref(
+            'MDN: fetch() credentials option',
+            'https://developer.mozilla.org/en-US/docs/Web/API/RequestInit#credentials',
+            'Credentials mode',
+          ),
+        ],
       },
       {
         id: 'proxies',
@@ -401,7 +877,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A NestJS app behind an ALB sees every request coming from the load balancer’s IP address, so per-IP rate limiting blocks all users at once. Enable trust proxy and read the client IP from X-Forwarded-For.',
         dependsOn: ['http'],
-        references: [primer('Load balancer vs reverse proxy', 'load-balancer-vs-reverse-proxy')],
+        references: [
+          ref(
+            'Cloudflare: What is a reverse proxy?',
+            'https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/',
+            'Forward vs reverse proxy',
+          ),
+          ref(
+            'NGINX docs: Reverse proxy',
+            'https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/',
+            'Nginx in front of Node.js',
+          ),
+          ref(
+            'MDN: X-Forwarded-For',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For',
+            'Proxy headers',
+          ),
+          ref(
+            'Express: Behind proxies (trust proxy)',
+            'https://expressjs.com/en/guide/behind-proxies/',
+            'Proxy headers',
+          ),
+          primer(
+            'Load balancer vs reverse proxy',
+            'load-balancer-vs-reverse-proxy',
+            'Load balancer vs reverse proxy',
+          ),
+        ],
       },
       {
         id: 'request-lifecycle',
@@ -421,6 +923,27 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How a website is served', 'how-website-is-served'),
           concept('How the browser works', 'how-browser-works'),
         ],
+        references: [
+          ref(
+            'What happens when you type a URL and press Enter',
+            'https://github.com/alex/what-happens-when',
+          ),
+          ref(
+            'MDN: How browsers work',
+            'https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work',
+            'The path back and rendering',
+          ),
+          ref(
+            'Chrome DevTools: Network timing explained',
+            'https://developer.chrome.com/docs/devtools/network/reference#timing-explanation',
+            'Where time is spent',
+          ),
+          ref(
+            'MDN: Server-Timing header',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing',
+            'Where time is spent',
+          ),
+        ],
       },
       {
         id: 'http-caching-cdn',
@@ -438,7 +961,39 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Angular builds produce hashed file names, so main.abc123.js can be cached for a year with immutable, while index.html uses no-cache so users get new releases. Serve both from S3 through CloudFront.',
         dependsOn: ['request-lifecycle'],
-        references: [primer('Content delivery network', 'content-delivery-network')],
+        references: [
+          ref(
+            'MDN: HTTP caching',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching',
+            'Cache-Control',
+          ),
+          ref(
+            'Caching best practices and max-age gotchas (Jake Archibald)',
+            'https://jakearchibald.com/2016/caching-best-practices/',
+            'Cache-Control',
+          ),
+          ref(
+            'web.dev: Prevent unnecessary network requests with the HTTP cache',
+            'https://web.dev/articles/http-cache',
+            'ETag and 304',
+          ),
+          ref(
+            'Cloudflare: What is a CDN?',
+            'https://www.cloudflare.com/learning/cdn/what-is-a-cdn/',
+            'CDN caching and invalidation',
+          ),
+          ref(
+            'CloudFront: Understand the cache key',
+            'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html',
+            'CDN caching and invalidation',
+          ),
+          ref(
+            'CloudFront: Invalidate files',
+            'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html',
+            'CDN caching and invalidation',
+          ),
+          primer('Content delivery network', 'content-delivery-network', 'Pull vs push CDNs'),
+        ],
       },
       {
         id: 'realtime-communication',
@@ -458,6 +1013,39 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Order status updates only flow server → client, so SSE is enough. Chat needs two-way messages, so use a NestJS WebSocket gateway with the Socket.IO Redis adapter so messages reach users connected to other instances.',
         dependsOn: ['http'],
         study: [design('Chat system', 'chat-system')],
+        references: [
+          ref('High Performance Browser Networking: WebSocket', 'https://hpbn.co/websocket/'),
+          ref(
+            'javascript.info: Long polling',
+            'https://javascript.info/long-polling',
+            'Polling and long polling',
+          ),
+          ref(
+            'MDN: Using server-sent events',
+            'https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events',
+            'Server-Sent Events',
+          ),
+          ref(
+            'MDN: The WebSocket API',
+            'https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API',
+            'WebSockets',
+          ),
+          ref(
+            'Socket.IO: Using multiple nodes',
+            'https://socket.io/docs/v4/using-multiple-nodes/',
+            'Scaling stateful connections',
+          ),
+          ref(
+            'Socket.IO: Redis adapter',
+            'https://socket.io/docs/v4/redis-adapter/',
+            'Scaling stateful connections',
+          ),
+          ref(
+            'Slack engineering: Real-time messaging',
+            'https://slack.engineering/real-time-messaging/',
+            'Scaling stateful connections',
+          ),
+        ],
       },
     ],
     exercise: {
@@ -508,6 +1096,39 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A NestJS app with feature modules (users, products, orders), DTOs validated by class-validator, an exception filter that maps errors to a standard JSON shape, and @nestjs/config for environment settings.',
         dependsOn: ['solid-separation', 'request-lifecycle'],
         study: [concept('How the backend works', 'how-backend-works')],
+        references: [
+          ref(
+            'Node.js best practices (Yoni Goldberg, GitHub)',
+            'https://github.com/goldbergyoni/nodebestpractices',
+          ),
+          ref('NestJS docs: Controllers', 'https://docs.nestjs.com/controllers', 'Layers'),
+          ref(
+            'NestJS docs: Validation',
+            'https://docs.nestjs.com/techniques/validation',
+            'Validation with DTOs',
+          ),
+          ref(
+            'NestJS docs: Exception filters',
+            'https://docs.nestjs.com/exception-filters',
+            'Error handling',
+          ),
+          ref(
+            'RFC 9457: Problem details for HTTP APIs',
+            'https://www.rfc-editor.org/rfc/rfc9457.html',
+            'Error handling',
+          ),
+          ref('The Twelve-Factor App', 'https://12factor.net/', 'Configuration and twelve-factor'),
+          ref(
+            'NestJS docs: Configuration',
+            'https://docs.nestjs.com/techniques/configuration',
+            'Configuration and twelve-factor',
+          ),
+          ref(
+            'NestJS docs: Queues',
+            'https://docs.nestjs.com/techniques/queues',
+            'Background jobs',
+          ),
+        ],
       },
       {
         id: 'rest-api-design',
@@ -532,6 +1153,47 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How APIs work', 'how-apis-work'),
           practice('API design questions', 'nodejs-api-design'),
         ],
+        references: [
+          ref(
+            'Microsoft: Best practices for RESTful web API design',
+            'https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design',
+          ),
+          ref(
+            'Zalando RESTful API guidelines',
+            'https://opensource.zalando.com/restful-api-guidelines/',
+          ),
+          ref(
+            'Slack engineering: Evolving API pagination at Slack',
+            'https://slack.engineering/evolving-api-pagination-at-slack/',
+            'Pagination',
+          ),
+          ref(
+            'Use The Index, Luke: Paging through results (no offset)',
+            'https://use-the-index-luke.com/no-offset',
+            'Pagination',
+          ),
+          ref(
+            'Stripe: APIs as infrastructure, future-proofing with versioning',
+            'https://stripe.com/blog/api-versioning',
+            'Versioning',
+          ),
+          ref(
+            'RFC 9457: Problem details for HTTP APIs',
+            'https://www.rfc-editor.org/rfc/rfc9457.html',
+            'Error format',
+          ),
+          ref(
+            'NestJS docs: OpenAPI (Swagger)',
+            'https://docs.nestjs.com/openapi/introduction',
+            'OpenAPI',
+          ),
+          ref(
+            'Stripe docs: Receive and verify webhook events',
+            'https://docs.stripe.com/webhooks',
+            'Webhooks',
+          ),
+          ref('Standard Webhooks specification', 'https://www.standardwebhooks.com/', 'Webhooks'),
+        ],
       },
       {
         id: 'relational-modeling',
@@ -548,6 +1210,24 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'orders, order_items, products and users in PostgreSQL. order_items copies the price at purchase time on purpose: that is intentional denormalization, because the product price can change later.',
         dependsOn: ['data-structures-systems'],
+        references: [
+          ref(
+            'PostgreSQL tutorial: Foreign keys',
+            'https://www.postgresql.org/docs/current/tutorial-fk.html',
+            'Keys and relationships',
+          ),
+          ref(
+            'Microsoft: Database normalization description',
+            'https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description',
+            'Normal forms',
+          ),
+          primer('Denormalization', 'denormalization', 'Denormalization'),
+          ref(
+            'PostgreSQL docs: Constraints',
+            'https://www.postgresql.org/docs/current/ddl-constraints.html',
+            'Constraints',
+          ),
+        ],
       },
       {
         id: 'database-internals',
@@ -566,6 +1246,43 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A background job leaves a transaction open for two hours. PostgreSQL cannot clean up rows that transaction might still see, so tables bloat and queries slow down across the app. Keep transactions short and set idle_in_transaction_session_timeout.',
         dependsOn: ['relational-modeling', 'data-structures-systems'],
+        references: [
+          ref('The Internals of PostgreSQL (free online book)', 'https://www.interdb.jp/pg/'),
+          ref(
+            'CMU 15-445 Database Systems (Andy Pavlo, lectures and notes)',
+            'https://15445.courses.cs.cmu.edu/',
+          ),
+          ref(
+            'The Internals of PostgreSQL: Buffer manager',
+            'https://www.interdb.jp/pg/pgsql08.html',
+            'Pages and buffer pool',
+          ),
+          ref(
+            'PostgreSQL docs: Write-ahead logging (WAL)',
+            'https://www.postgresql.org/docs/current/wal-intro.html',
+            'Write-ahead log',
+          ),
+          ref(
+            'PostgreSQL docs: MVCC introduction',
+            'https://www.postgresql.org/docs/current/mvcc-intro.html',
+            'MVCC and VACUUM',
+          ),
+          ref(
+            'PostgreSQL docs: Routine vacuuming',
+            'https://www.postgresql.org/docs/current/routine-vacuuming.html',
+            'MVCC and VACUUM',
+          ),
+          ref(
+            'PostgreSQL docs: Statistics used by the planner',
+            'https://www.postgresql.org/docs/current/planner-stats.html',
+            'Query planner',
+          ),
+          ref(
+            'MongoDB docs: WiredTiger storage engine',
+            'https://www.mongodb.com/docs/manual/core/wiredtiger/',
+            'B-tree vs LSM storage',
+          ),
+        ],
       },
       {
         id: 'indexing-queries',
@@ -588,6 +1305,47 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How databases work', 'how-databases-work'),
           practice('SQL questions', 'nodejs-sql'),
         ],
+        references: [
+          ref(
+            'Use The Index, Luke: SQL indexing and tuning (free book)',
+            'https://use-the-index-luke.com/',
+          ),
+          ref(
+            'PostgreSQL docs: Index types',
+            'https://www.postgresql.org/docs/current/indexes-types.html',
+            'B-tree indexes',
+          ),
+          ref(
+            'Use The Index, Luke: Concatenated indexes',
+            'https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys',
+            'Composite indexes',
+          ),
+          ref(
+            'PostgreSQL docs: Index-only scans and covering indexes',
+            'https://www.postgresql.org/docs/current/indexes-index-only-scans.html',
+            'Covering, partial and unique',
+          ),
+          ref(
+            'PostgreSQL docs: Partial indexes',
+            'https://www.postgresql.org/docs/current/indexes-partial.html',
+            'Covering, partial and unique',
+          ),
+          ref(
+            'PostgreSQL docs: Using EXPLAIN',
+            'https://www.postgresql.org/docs/current/using-explain.html',
+            'EXPLAIN ANALYZE',
+          ),
+          ref(
+            'Prisma docs: Query optimization and the N+1 problem',
+            'https://www.prisma.io/docs/orm/prisma-client/queries/query-optimization-performance',
+            'N+1 queries',
+          ),
+          ref(
+            'Use The Index, Luke: Insert performance',
+            'https://use-the-index-luke.com/sql/dml/insert',
+            'Write cost of indexes',
+          ),
+        ],
       },
       {
         id: 'transactions-isolation',
@@ -606,6 +1364,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Two admins edit the same product. With a version column, UPDATE … SET …, version = version + 1 WHERE id = $1 AND version = $2 affects 0 rows for the slower one, and NestJS returns 409 Conflict so Angular can show "this item was changed".',
         dependsOn: ['concurrency-races', 'relational-modeling'],
+        references: [
+          ref(
+            'PostgreSQL tutorial: Transactions',
+            'https://www.postgresql.org/docs/current/tutorial-transactions.html',
+            'ACID',
+          ),
+          ref(
+            'PostgreSQL docs: Transaction isolation',
+            'https://www.postgresql.org/docs/current/transaction-iso.html',
+            'Isolation levels',
+          ),
+          ref(
+            'Hermitage: testing isolation levels in real databases (Martin Kleppmann)',
+            'https://github.com/ept/hermitage',
+            'Anomalies',
+          ),
+          ref(
+            'A critique of ANSI SQL isolation levels (paper)',
+            'https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-95-51.pdf',
+            'Anomalies',
+          ),
+          ref(
+            'PostgreSQL docs: SELECT … FOR UPDATE',
+            'https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE',
+            'Row locks',
+          ),
+          ref(
+            'Optimistic vs pessimistic locking (Vlad Mihalcea)',
+            'https://vladmihalcea.com/optimistic-vs-pessimistic-locking/',
+            'Optimistic concurrency',
+          ),
+        ],
       },
       {
         id: 'nosql-families',
@@ -622,6 +1412,30 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Sessions and carts fit a key-value store (Redis, DynamoDB). A social graph with "friends of friends" queries fits a graph database. Reporting across many entities with ad-hoc filters fits neither; keep that relational.',
         dependsOn: ['relational-modeling'],
+        references: [
+          primer('NoSQL', 'nosql'),
+          ref('AWS: What is NoSQL?', 'https://aws.amazon.com/nosql/', 'Database families'),
+          ref(
+            'Neo4j: What is a graph database?',
+            'https://neo4j.com/docs/getting-started/graph-database/',
+            'Database families',
+          ),
+          ref(
+            'Alex DeBrie: The what, why and when of single-table design',
+            'https://www.alexdebrie.com/posts/dynamodb-single-table/',
+            'Designing for access patterns',
+          ),
+          ref(
+            'DynamoDB: Core components (partition and sort keys)',
+            'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html',
+            'DynamoDB keys',
+          ),
+          ref(
+            'DynamoDB: Designing partition keys',
+            'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html',
+            'DynamoDB keys',
+          ),
+        ],
       },
       {
         id: 'mongodb-schema-design',
@@ -642,6 +1456,42 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A product catalog with very different attributes per category (laptops vs shoes) fits MongoDB documents well. Reviews are referenced, not embedded, because a popular product can have unbounded reviews.',
         dependsOn: ['nosql-families', 'indexing-queries'],
         study: [practice('MongoDB questions', 'nodejs-nosql')],
+        references: [
+          ref(
+            'MongoDB blog: Building with patterns, a summary',
+            'https://www.mongodb.com/company/blog/building-with-patterns-a-summary',
+          ),
+          ref(
+            'MongoDB docs: Data modeling best practices (embed vs reference)',
+            'https://www.mongodb.com/docs/manual/data-modeling/best-practices/',
+            'Embedding vs referencing',
+          ),
+          ref(
+            'MongoDB docs: Avoid unbounded arrays',
+            'https://www.mongodb.com/docs/manual/data-modeling/design-antipatterns/unbounded-arrays/',
+            'Unbounded arrays',
+          ),
+          ref(
+            'MongoDB docs: The ESR (equality, sort, range) guideline',
+            'https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/',
+            'ESR rule',
+          ),
+          ref(
+            'MongoDB docs: Aggregation operations',
+            'https://www.mongodb.com/docs/manual/aggregation/',
+            'Aggregation',
+          ),
+          ref(
+            'MongoDB docs: Transactions',
+            'https://www.mongodb.com/docs/manual/core/transactions/',
+            'Transactions',
+          ),
+          ref(
+            'MongoDB docs: Schema validation',
+            'https://www.mongodb.com/docs/manual/core/schema-validation/',
+            'Schema validation',
+          ),
+        ],
       },
       {
         id: 'redis-fundamentals',
@@ -659,6 +1509,43 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'INCR plus EXPIRE on rate:{userId}:{minute} is a fixed-window rate limiter. A sorted set keyed by timestamp gives a sliding window. KEYS * on a production ElastiCache cluster blocks every other client; use SCAN.',
         dependsOn: ['data-structures-systems'],
+        references: [
+          ref(
+            'Redis docs: Data types',
+            'https://redis.io/docs/latest/develop/data-types/',
+            'Data types',
+          ),
+          ref(
+            'Redis docs: Streams',
+            'https://redis.io/docs/latest/develop/data-types/streams/',
+            'Data types',
+          ),
+          ref(
+            'Redis docs: EXPIRE',
+            'https://redis.io/docs/latest/commands/expire/',
+            'TTL and expiry',
+          ),
+          ref(
+            'Redis docs: SET (NX, EX options)',
+            'https://redis.io/docs/latest/commands/set/',
+            'Atomic commands and Lua',
+          ),
+          ref(
+            'Redis docs: Scripting with Lua',
+            'https://redis.io/docs/latest/develop/programmability/eval-intro/',
+            'Atomic commands and Lua',
+          ),
+          ref(
+            'Redis docs: Diagnosing latency issues',
+            'https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/',
+            'Single-threaded execution',
+          ),
+          ref(
+            'Redis docs: Persistence (RDB and AOF)',
+            'https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/',
+            'Persistence',
+          ),
+        ],
       },
       {
         id: 'connection-pooling',
@@ -675,6 +1562,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           '20 ECS tasks with a pg pool of 20 each open 400 connections, above the limit of a small RDS instance. Lower the pool size, or put RDS Proxy in front, especially for Lambda functions.',
         dependsOn: ['backend-architecture'],
+        references: [
+          ref(
+            'Analyzing the limits of connection scalability in Postgres (Citus)',
+            'https://www.citusdata.com/blog/2020/10/08/analyzing-connection-scalability/',
+            'Why connections are expensive',
+          ),
+          ref(
+            'HikariCP: About pool sizing',
+            'https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing',
+            'Pool sizing',
+          ),
+          ref(
+            'node-postgres: Pooling',
+            'https://node-postgres.com/features/pooling',
+            'Pool sizing',
+          ),
+          ref('PgBouncer', 'https://www.pgbouncer.org/', 'External poolers'),
+          ref(
+            'Amazon RDS Proxy',
+            'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html',
+            'External poolers',
+          ),
+          ref(
+            'Prisma docs: Database connections and serverless',
+            'https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration/databases-connections',
+            'Serverless connection storms',
+          ),
+        ],
       },
       {
         id: 'choosing-database',
@@ -691,6 +1606,23 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Orders and payments go in PostgreSQL (transactions, constraints). Product search goes in OpenSearch (full-text, facets). Sessions and carts go in Redis (fast, can expire).',
         dependsOn: ['transactions-isolation', 'nosql-families', 'redis-fundamentals'],
+        references: [
+          primer('SQL or NoSQL', 'sql-or-nosql'),
+          ref(
+            'AWS: Choosing an AWS database service',
+            'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html',
+          ),
+          ref(
+            'Choose boring technology (Dan McKinley)',
+            'https://mcfunley.com/choose-boring-technology',
+            'Relational as the default',
+          ),
+          ref(
+            'Polyglot persistence (Martin Fowler)',
+            'https://martinfowler.com/bliki/PolyglotPersistence.html',
+            'Polyglot persistence',
+          ),
+        ],
       },
       {
         id: 'authentication',
@@ -710,6 +1642,39 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Angular keeps a short-lived access token in memory and the refresh token in an HttpOnly cookie. An HTTP interceptor refreshes on 401 and replays the request once. Sessions kept in Redis can be revoked instantly; a JWT stays valid until it expires unless you add a deny list.',
         dependsOn: ['cookies-cors', 'tls-https', 'redis-fundamentals'],
         study: [practice('Auth questions', 'nodejs-auth-advanced')],
+        references: [
+          ref(
+            'OWASP: Authentication cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html',
+          ),
+          ref(
+            'OWASP: Session management cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html',
+            'Sessions vs JWT',
+          ),
+          ref(
+            'jwt.io: Introduction to JSON Web Tokens',
+            'https://www.jwt.io/introduction',
+            'Sessions vs JWT',
+          ),
+          ref(
+            'Auth0: Refresh token rotation',
+            'https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation',
+            'Access and refresh tokens',
+          ),
+          ref(
+            'An illustrated guide to OAuth and OpenID Connect (Okta)',
+            'https://developer.okta.com/blog/2019/10/21/illustrated-guide-to-oauth-and-oidc',
+            'OAuth 2.0 and OIDC',
+          ),
+          ref('OAuth.net: PKCE', 'https://oauth.net/2/pkce/', 'OAuth 2.0 and OIDC'),
+          ref(
+            'OpenID Foundation: How OpenID Connect works',
+            'https://openid.net/developers/how-connect-works/',
+            'OAuth 2.0 and OIDC',
+          ),
+          ref('NestJS docs: Authentication', 'https://docs.nestjs.com/security/authentication'),
+        ],
       },
       {
         id: 'authorization',
@@ -726,6 +1691,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'GET /orders/42 checks that the user is logged in but not that order 42 is theirs, so any customer can read any order by changing the id. A NestJS guard must compare the order’s user_id with the caller, and the query should filter by user_id as well.',
         dependsOn: ['authentication'],
+        references: [
+          ref(
+            'OWASP: Authorization cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html',
+          ),
+          ref(
+            'OWASP: Insecure direct object reference prevention',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html',
+            'Resource-level checks',
+          ),
+          ref(
+            'PostgreSQL docs: Row security policies',
+            'https://www.postgresql.org/docs/current/ddl-rowsecurity.html',
+            'Where to enforce',
+          ),
+          ref(
+            'NestJS docs: Authorization (RBAC and CASL)',
+            'https://docs.nestjs.com/security/authorization',
+            'Where to enforce',
+          ),
+          ref(
+            "Zanzibar: Google's consistent, global authorization system (paper)",
+            'https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/',
+            'RBAC vs ABAC at scale',
+          ),
+        ],
       },
       {
         id: 'web-security',
@@ -744,7 +1735,40 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A Node.js query built with string concatenation is open to SQL injection; use parameterized queries ($1) with pg or an ORM. In MongoDB, passing req.body.email directly lets { "$ne": null } bypass a login check, so validate input with class-validator.',
         dependsOn: ['cookies-cors'],
         study: [practice('Security questions', 'nodejs-security')],
-        references: [ref('OWASP Top 10', 'https://owasp.org/www-project-top-ten/')],
+        references: [
+          ref('OWASP Top 10', 'https://owasp.org/www-project-top-ten/', 'OWASP Top 10'),
+          ref(
+            'OWASP: Cross-site scripting prevention cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html',
+            'XSS',
+          ),
+          ref('Angular docs: Security', 'https://angular.dev/best-practices/security', 'XSS'),
+          ref(
+            'OWASP: CSRF prevention cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html',
+            'CSRF',
+          ),
+          ref(
+            'OWASP: SQL injection prevention cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html',
+            'Injection',
+          ),
+          ref(
+            'OWASP WSTG: Testing for NoSQL injection',
+            'https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Injection_Testing/05.6-Testing_for_NoSQL_Injection',
+            'Injection',
+          ),
+          ref('Helmet: security headers for Express', 'https://helmet.js.org/', 'Security headers'),
+          ref(
+            'MDN: Content Security Policy (CSP)',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP',
+            'Security headers',
+          ),
+          ref(
+            'Node.js docs: Security best practices',
+            'https://nodejs.org/learn/getting-started/security-best-practices',
+          ),
+        ],
       },
     ],
     exercise: {
@@ -797,6 +1821,30 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'NestJS calls the payment provider, which charges the card and then the response is lost. Your service sees a timeout. Retrying blindly double-charges; not retrying loses an order. This is why idempotency and reconciliation exist.',
         dependsOn: ['ip-tcp-udp'],
         study: [practice('Distributed systems questions', 'nodejs-distributed-systems')],
+        references: [
+          ref(
+            "AWS Builders' Library: Challenges with distributed systems",
+            'https://aws.amazon.com/builders-library/challenges-with-distributed-systems/',
+          ),
+          ref(
+            'Distributed systems lecture series (Martin Kleppmann, Cambridge)',
+            'https://www.youtube.com/playlist?list=PLeKd45zvjcDFUEv_ohr_HdUFe97RItdiB',
+          ),
+          ref(
+            'Distributed systems lecture notes (Martin Kleppmann, PDF)',
+            'https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf',
+          ),
+          ref(
+            'Fallacies of distributed computing',
+            'https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing',
+            'Fallacies of distributed computing',
+          ),
+          ref(
+            'Notes on distributed systems for young bloods (Jeff Hodges)',
+            'https://www.somethingsimilar.com/2013/01/14/notes-on-distributed-systems-for-young-bloods/',
+            'Partial failure and timeouts',
+          ),
+        ],
       },
       {
         id: 'idempotency',
@@ -813,6 +1861,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Angular sends POST /payments with an Idempotency-Key header generated per checkout attempt. NestJS stores the key with the result in PostgreSQL under a unique index; a retried request returns the stored result instead of charging twice.',
         dependsOn: ['rest-api-design', 'concurrency-races', 'why-distributed-hard'],
+        references: [
+          ref(
+            'MDN: Idempotent',
+            'https://developer.mozilla.org/en-US/docs/Glossary/Idempotent',
+            'HTTP method idempotency',
+          ),
+          ref(
+            'Stripe: Designing robust and predictable APIs with idempotency',
+            'https://stripe.com/blog/idempotency',
+            'Idempotency keys',
+          ),
+          ref(
+            "AWS Builders' Library: Making retries safe with idempotent APIs",
+            'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-apis/',
+            'Idempotency keys',
+          ),
+          ref(
+            'Implementing Stripe-like idempotency keys in Postgres (Brandur Leach)',
+            'https://brandur.org/idempotency-keys',
+            'Storing and replaying responses',
+          ),
+          ref(
+            'IETF draft: The Idempotency-Key HTTP header',
+            'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/',
+            'Idempotency keys',
+          ),
+        ],
       },
       {
         id: 'sync-vs-async',
@@ -829,6 +1904,19 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Placing an order: reserving stock and authorizing payment are synchronous because the user waits for a result. The confirmation email, invoice PDF and analytics event go to a queue.',
         dependsOn: ['why-distributed-hard'],
+        references: [
+          primer('Asynchronism', 'asynchronism'),
+          ref(
+            'Microsoft: Communication in a microservice architecture',
+            'https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/communication-in-microservice-architecture',
+            'Temporal coupling',
+          ),
+          ref(
+            'Azure patterns: Asynchronous request-reply',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply',
+            'Eventual completion',
+          ),
+        ],
       },
       {
         id: 'message-queue-fundamentals',
@@ -849,6 +1937,40 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'An image upload endpoint in NestJS returns 202 right after adding a job to a BullMQ queue on Redis. A worker resizes the image; if it throws, the job is retried three times with backoff and then kept in a failed set you can inspect.',
         dependsOn: ['sync-vs-async', 'redis-fundamentals'],
         study: [concept('How message queues work', 'how-message-queues-work')],
+        references: [
+          primer('Message queues', 'message-queues'),
+          ref(
+            'AWS: What is pub/sub messaging?',
+            'https://aws.amazon.com/what-is/pub-sub-messaging/',
+            'Queue vs pub/sub',
+          ),
+          ref(
+            'Amazon SQS: Visibility timeout',
+            'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html',
+            'Acknowledgements and visibility timeouts',
+          ),
+          ref(
+            'RabbitMQ: Consumer acknowledgements and publisher confirms',
+            'https://www.rabbitmq.com/docs/confirms',
+            'Acknowledgements and visibility timeouts',
+          ),
+          ref(
+            'Amazon SQS: Dead-letter queues',
+            'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html',
+            'Dead-letter queues',
+          ),
+          ref(
+            'Amazon SQS: FIFO queues',
+            'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html',
+            'Ordering',
+          ),
+          ref(
+            'BullMQ: Introduction',
+            'https://docs.bullmq.io/guide/introduction',
+            'Job queues vs brokers',
+          ),
+          ref('RabbitMQ tutorials (JavaScript)', 'https://www.rabbitmq.com/tutorials'),
+        ],
       },
       {
         id: 'stateless-services',
@@ -865,6 +1987,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A Node.js app keeps sessions in memory and saves uploads to local disk. Behind an ALB with three tasks, users get logged out and files disappear. Move sessions to ElastiCache and files to S3.',
         dependsOn: ['backend-architecture'],
+        references: [
+          ref(
+            'The Twelve-Factor App: Processes',
+            'https://12factor.net/processes',
+            'Where state lives',
+          ),
+          ref(
+            'The Twelve-Factor App: Backing services',
+            'https://12factor.net/backing-services',
+            'Externalizing state',
+          ),
+          ref(
+            'connect-redis: Redis session store for Express',
+            'https://github.com/tj/connect-redis',
+            'Externalizing state',
+          ),
+          ref(
+            'Amazon S3: Presigned URLs for uploads',
+            'https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html',
+            'Externalizing state',
+          ),
+          ref(
+            'AWS ALB: Target group attributes (sticky sessions)',
+            'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#sticky-sessions',
+            'Sticky sessions',
+          ),
+          ref(
+            'Kubernetes: StatefulSets',
+            'https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/',
+            'Stateful on purpose',
+          ),
+        ],
       },
       {
         id: 'replication',
@@ -882,6 +2036,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A user updates their profile (write to the RDS primary) and the next page reads from a replica that is 500 ms behind, showing old data. Fix: read your own recent writes from the primary.',
         dependsOn: ['transactions-isolation', 'why-distributed-hard'],
+        references: [
+          primer('Replication (master-slave, master-master)', 'master-slave-replication'),
+          ref(
+            'PostgreSQL docs: High availability, load balancing and replication',
+            'https://www.postgresql.org/docs/current/high-availability.html',
+            'Leader-follower',
+          ),
+          ref(
+            'PostgreSQL docs: Synchronous replication',
+            'https://www.postgresql.org/docs/current/warm-standby.html#SYNCHRONOUS-REPLICATION',
+            'Synchronous vs asynchronous',
+          ),
+          ref(
+            'Amazon RDS: Read replicas',
+            'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html',
+            'Replication lag',
+          ),
+          ref(
+            'MongoDB docs: Replication and automatic failover',
+            'https://www.mongodb.com/docs/manual/replication/',
+            'Failover',
+          ),
+          ref(
+            'Apache Cassandra: Dynamo-style leaderless replication',
+            'https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html',
+            'Multi-leader and leaderless',
+          ),
+        ],
       },
       {
         id: 'consistency-models',
@@ -901,7 +2083,35 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A bank balance in PostgreSQL must be strongly consistent. A product view counter can be updated in Redis and written to the database every minute. Users accept a stale count; they do not accept a stale balance.',
         dependsOn: ['replication'],
-        references: [primer('Consistency patterns', 'consistency-patterns')],
+        references: [
+          ref('Jepsen: Consistency models (clickable map)', 'https://jepsen.io/consistency'),
+          ref(
+            'Jepsen: Linearizability',
+            'https://jepsen.io/consistency/models/linearizable',
+            'Strong consistency',
+          ),
+          ref(
+            'Eventually consistent, revisited (Werner Vogels)',
+            'https://www.allthingsdistributed.com/2008/12/eventually_consistent.html',
+            'Eventual consistency',
+          ),
+          ref(
+            'Jepsen: Read your writes',
+            'https://jepsen.io/consistency/models/read-your-writes',
+            'Read-your-writes',
+          ),
+          ref(
+            'MongoDB docs: Causal consistency and read/write concerns',
+            'https://www.mongodb.com/docs/manual/core/causal-consistency-read-write-concerns/',
+            'Causal consistency',
+          ),
+          ref(
+            'Replicated data consistency explained through baseball (Doug Terry)',
+            'https://www.microsoft.com/en-us/research/publication/replicated-data-consistency-explained-through-baseball/',
+            'Picking a model',
+          ),
+          primer('Consistency patterns', 'consistency-patterns', 'Weak consistency'),
+        ],
       },
       {
         id: 'cap-pacelc',
@@ -919,6 +2129,29 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'DynamoDB offers eventually consistent reads (faster, cheaper) or strongly consistent reads. MongoDB lets you choose writeConcern and readConcern: w: "majority" survives a primary failure but adds latency.',
         dependsOn: ['consistency-models'],
+        references: [
+          primer('CAP theorem', 'cap-theorem'),
+          ref(
+            'CAP twelve years later: how the rules have changed (Eric Brewer)',
+            'https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/',
+            'CAP',
+          ),
+          ref(
+            'Consistency tradeoffs in modern distributed database design (Daniel Abadi, PDF)',
+            'https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf',
+            'PACELC',
+          ),
+          ref(
+            'Please stop calling databases CP or AP (Martin Kleppmann)',
+            'https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html',
+            'Real databases',
+          ),
+          ref(
+            'DynamoDB: Read consistency',
+            'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html',
+            'Real databases',
+          ),
+        ],
       },
       {
         id: 'partitioning-sharding',
@@ -936,6 +2169,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Sharding orders by user_id makes "my orders" a single-shard query, but "all orders today" for the admin dashboard must hit every shard, so feed it from a separate analytics store. A celebrity seller can still create a hot shard.',
         dependsOn: ['indexing-queries', 'replication'],
+        references: [
+          primer('Sharding', 'sharding'),
+          ref(
+            'PostgreSQL docs: Table partitioning',
+            'https://www.postgresql.org/docs/current/ddl-partitioning.html',
+            'Partitioning in one database',
+          ),
+          ref(
+            'MongoDB docs: Choose a shard key',
+            'https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/',
+            'Choosing a shard key',
+          ),
+          ref(
+            'DynamoDB: Designing partition keys to distribute workload',
+            'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-uniform-load.html',
+            'Hot keys',
+          ),
+          ref(
+            'Notion: Sharding Postgres at Notion',
+            'https://www.notion.com/blog/sharding-postgres-at-notion',
+            'Resharding',
+          ),
+          ref(
+            "Figma: How Figma's databases team lived to tell the scale",
+            'https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/',
+            'Resharding',
+          ),
+        ],
       },
       {
         id: 'consistent-hashing',
@@ -952,6 +2213,27 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'With hash % 3 across three Redis nodes, adding a fourth remaps about 75% of keys and floods PostgreSQL with cache misses. Consistent hashing moves only about 25%.',
         dependsOn: ['partitioning-sharding'],
         study: [design('Distributed cache', 'distributed-cache')],
+        references: [
+          ref(
+            'ByteByteGo: Design consistent hashing',
+            'https://bytebytego.com/courses/system-design-interview/design-consistent-hashing',
+          ),
+          ref(
+            'Consistent hashing (Tom White)',
+            'https://tom-e-white.com/2007/11/consistent-hashing.html',
+            'Hash ring and virtual nodes',
+          ),
+          ref(
+            'Google Research: Consistent hashing with bounded loads',
+            'https://research.google/blog/consistent-hashing-with-bounded-loads/',
+            'Hash ring and virtual nodes',
+          ),
+          ref(
+            'Redis cluster specification: Hash slots',
+            'https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/',
+            'Redis Cluster hash slots',
+          ),
+        ],
       },
       {
         id: 'delivery-semantics',
@@ -968,6 +2250,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'An SQS consumer in Node.js processes "OrderPaid" and crashes before deleting the message, so it is delivered again. Recording the event id in a processed_events table with a unique constraint, in the same transaction as the work, makes the second delivery a no-op.',
         dependsOn: ['idempotency', 'message-queue-fundamentals'],
+        references: [
+          ref(
+            'Confluent docs: Kafka message delivery guarantees',
+            'https://docs.confluent.io/kafka/design/delivery-semantics.html',
+          ),
+          ref(
+            'You cannot have exactly-once delivery (Tyler Treat)',
+            'https://bravenewgeek.com/you-cannot-have-exactly-once-delivery/',
+            'Exactly-once',
+          ),
+          ref(
+            'Confluent: Exactly-once semantics are possible, here is how Kafka does it',
+            'https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/',
+            'Exactly-once',
+          ),
+          ref(
+            'microservices.io: Idempotent consumer',
+            'https://microservices.io/patterns/communication-style/idempotent-consumer.html',
+            'Deduplication',
+          ),
+          ref(
+            'Amazon SQS: Exactly-once processing in FIFO queues',
+            'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html',
+            'Deduplication',
+          ),
+        ],
       },
       {
         id: 'distributed-locks',
@@ -985,6 +2293,82 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Two NestJS cron instances must not run the nightly billing job twice. A Redis lock with a TTL can expire during a long garbage-collection pause, letting a second instance start. Use a database row lock or a single scheduled ECS task, and make the job idempotent anyway.',
         dependsOn: ['concurrency-races', 'redis-fundamentals', 'why-distributed-hard'],
+        references: [
+          ref(
+            'Redis docs: Distributed locks with Redis',
+            'https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/',
+            'Redis locks',
+          ),
+          ref(
+            'How to do distributed locking (Martin Kleppmann)',
+            'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html',
+            'Fencing tokens',
+          ),
+          ref(
+            'PostgreSQL docs: Advisory locks',
+            'https://www.postgresql.org/docs/current/explicit-locking.html#ADVISORY-LOCKS',
+            'Database options',
+          ),
+          ref(
+            'node-redlock: Redlock for Node.js',
+            'https://github.com/mike-marcacci/node-redlock',
+            'Redis locks',
+          ),
+        ],
+      },
+      {
+        id: 'background-jobs',
+        title: 'Background jobs, scheduled tasks and workers',
+        depth: 'should',
+        isNew: true,
+        why: 'Emails, reports, retries and nightly clean-ups run outside the request; done badly they run twice, never, or all at once.',
+        learn: [
+          'Separating API processes from worker processes, and scaling each independently',
+          'Job design: small, idempotent jobs that carry ids rather than whole payloads',
+          'Retries with exponential backoff, attempt limits and a failed-jobs queue',
+          'Scheduled work: in-process cron vs a central scheduler (BullMQ job schedulers, EventBridge Scheduler, Kubernetes CronJobs)',
+          'Why @Cron in every instance runs the job once per instance, and how to fix it (one scheduler, a lock or a unique job id)',
+          'Postgres-backed queues with SELECT … FOR UPDATE SKIP LOCKED as an alternative to Redis',
+          'Monitoring jobs: queue depth, failure rate, stalled and stuck jobs',
+        ],
+        howDeep:
+          'Medium. You should be able to design a nightly billing job that runs exactly once across ten instances, survives a crash halfway through and can be retried safely.',
+        example:
+          'A NestJS app uses @Cron to send a daily digest email. After scaling to four ECS tasks, users get four emails. Fix: move scheduling to one BullMQ job scheduler, give each email job the id userId + date so a retry cannot send twice, and run workers as a separate ECS service scaled on queue depth.',
+        dependsOn: ['message-queue-fundamentals', 'idempotency', 'distributed-locks'],
+        references: [
+          ref('BullMQ documentation', 'https://docs.bullmq.io/'),
+          ref(
+            'BullMQ: Retrying failing jobs',
+            'https://docs.bullmq.io/guide/retrying-failing-jobs',
+            'Retries and backoff',
+          ),
+          ref(
+            'BullMQ: Job schedulers',
+            'https://docs.bullmq.io/guide/job-schedulers',
+            'Scheduled and repeatable jobs',
+          ),
+          ref(
+            'NestJS docs: Task scheduling',
+            'https://docs.nestjs.com/techniques/task-scheduling',
+            'Scheduled and repeatable jobs',
+          ),
+          ref(
+            'Slack engineering: Executing cron scripts reliably at scale',
+            'https://slack.engineering/executing-cron-scripts-reliably-at-scale/',
+            'Distributed scheduling',
+          ),
+          ref(
+            'Amazon EventBridge Scheduler',
+            'https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html',
+            'Distributed scheduling',
+          ),
+          ref(
+            'pg-boss: job queue on PostgreSQL (SKIP LOCKED)',
+            'https://github.com/timgit/pg-boss',
+            'Postgres-backed queues',
+          ),
+        ],
       },
       {
         id: 'time-ordering',
@@ -1001,6 +2385,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Sorting chat messages by each server’s Date.now() can put a reply before the question. Use per-conversation sequence numbers or time-ordered IDs generated in one place.',
         dependsOn: ['why-distributed-hard'],
         study: [design('Unique ID generator', 'unique-id-generator')],
+        references: [
+          ref(
+            'There is no now (ACM Queue)',
+            'https://queue.acm.org/detail.cfm?id=2745385',
+            'Clock skew',
+          ),
+          ref(
+            'Time, clocks, and the ordering of events (Leslie Lamport, PDF)',
+            'https://lamport.azurewebsites.net/pubs/time-clocks.pdf',
+            'Logical and vector clocks',
+          ),
+          ref(
+            'Vector clock',
+            'https://en.wikipedia.org/wiki/Vector_clock',
+            'Logical and vector clocks',
+          ),
+          ref(
+            'X engineering: Announcing Snowflake',
+            'https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake',
+            'Time-ordered IDs',
+          ),
+          ref(
+            'RFC 9562: UUIDs, including UUIDv7',
+            'https://www.rfc-editor.org/rfc/rfc9562.html',
+            'Time-ordered IDs',
+          ),
+          ref('ULID specification', 'https://github.com/ulid/spec', 'Time-ordered IDs'),
+        ],
       },
       {
         id: 'consensus-coordination',
@@ -1018,7 +2430,86 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A three-node MongoDB replica set loses its primary. The two remaining nodes are a majority, so they elect a new primary within seconds. If the network splits one against two, the single node steps down and refuses writes, which prevents split brain. This is why replica sets use an odd number of members.',
         dependsOn: ['replication', 'time-ordering'],
-        references: [ref('The Raft consensus algorithm', 'https://raft.github.io/')],
+        references: [
+          ref('The Raft consensus algorithm', 'https://raft.github.io/', 'Raft'),
+          ref(
+            'The secret lives of data: Raft, visualized',
+            'https://thesecretlivesofdata.com/raft/',
+            'Raft',
+          ),
+          ref(
+            "AWS Builders' Library: Leader election in distributed systems",
+            'https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/',
+            'Leader election and split brain',
+          ),
+          ref(
+            'Patterns of distributed systems: Majority quorum (Unmesh Joshi)',
+            'https://martinfowler.com/articles/patterns-of-distributed-systems/majority-quorum.html',
+            'Quorums',
+          ),
+          ref(
+            'Patterns of distributed systems: Gossip dissemination',
+            'https://martinfowler.com/articles/patterns-of-distributed-systems/gossip-dissemination.html',
+            'Gossip',
+          ),
+        ],
+      },
+      {
+        id: 'failure-detection',
+        title: 'Failure detection, membership and anti-entropy',
+        depth: 'advanced',
+        isNew: true,
+        why: 'Clusters and leaderless stores must decide who is alive and repair diverged replicas without a central coordinator.',
+        learn: [
+          'Heartbeats and timeouts, and why a fixed timeout trades fast detection against false alarms',
+          'Phi accrual failure detection: a suspicion level instead of alive or dead',
+          'Membership with SWIM-style gossip: indirect probes and spreading updates like an epidemic',
+          'Hinted handoff: another node accepts writes for a down replica and replays them later',
+          'Read repair and anti-entropy with Merkle trees to find and fix divergent data',
+          'Where you meet these: Cassandra, DynamoDB, Consul, Redis Cluster, Kubernetes node heartbeats',
+        ],
+        howDeep:
+          'Overview. You should be able to explain how a Dynamo-style store keeps accepting writes while a replica is down, and how the replicas converge afterwards. Implementation details are not expected.',
+        example:
+          'A three-node Cassandra cluster behind a notification-history service loses one node for ten minutes. Writes at QUORUM still succeed; the coordinator stores hints for the missing node and replays them when it returns, and a scheduled repair compares Merkle trees to fix anything the hints missed.',
+        dependsOn: ['consensus-coordination', 'replication'],
+        references: [
+          ref(
+            'Patterns of distributed systems: HeartBeat',
+            'https://martinfowler.com/articles/patterns-of-distributed-systems/heartbeat.html',
+            'Heartbeats',
+          ),
+          ref(
+            'Apache Cassandra: Failure detection and gossip',
+            'https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html#gossip',
+            'Phi accrual detector',
+          ),
+          ref(
+            'SWIM: scalable weakly-consistent infection-style membership (paper)',
+            'https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf',
+            'SWIM membership',
+          ),
+          ref(
+            'HashiCorp Consul: Gossip protocol (Serf/SWIM in practice)',
+            'https://developer.hashicorp.com/consul/docs/architecture/gossip',
+            'SWIM membership',
+          ),
+          ref(
+            'Apache Cassandra: Hints',
+            'https://cassandra.apache.org/doc/latest/cassandra/managing/operating/hints.html',
+            'Hinted handoff and read repair',
+          ),
+          ref(
+            'Apache Cassandra: Read repair',
+            'https://cassandra.apache.org/doc/latest/cassandra/managing/operating/read_repair.html',
+            'Hinted handoff and read repair',
+          ),
+          ref(
+            "Dynamo: Amazon's highly available key-value store (paper)",
+            'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf',
+            'Merkle trees',
+          ),
+        ],
       },
     ],
     exercise: {
@@ -1067,6 +2558,22 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'For checkout: functional = place order, pay, get confirmation. Non-functional = 99.99% available, no double charges (consistency), P99 under 500 ms, orders never lost (durability), PCI scope minimized (security).',
         dependsOn: [],
+        references: [
+          ref(
+            'Hello Interview: System design delivery framework',
+            'https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery',
+          ),
+          ref(
+            'ByteByteGo: A framework for system design interviews',
+            'https://bytebytego.com/courses/system-design-interview/a-framework-for-system-design-interviews',
+            'Functional and non-functional requirements',
+          ),
+          ref(
+            'AWS Well-Architected Framework: the six pillars',
+            'https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html',
+            'Non-functional requirements',
+          ),
+        ],
       },
       {
         id: 'sla-slo-sli',
@@ -1086,10 +2593,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Your NestJS API depends on RDS, ElastiCache and a payment provider, each 99.95%. Calling all three on every request caps you near 99.85%. Removing Redis from the critical path (fallback to the database) raises it.',
         dependsOn: ['requirements', 'estimation-math'],
         references: [
-          primer('Availability in numbers', 'availability-in-numbers'),
+          primer('Availability in numbers', 'availability-in-numbers', 'Nines'),
+          ref('uptime.is: SLA and uptime calculator', 'https://uptime.is/', 'Nines'),
           ref(
-            'Google SRE book: Service Level Objectives',
+            'Google SRE book: Service level objectives',
             'https://sre.google/sre-book/service-level-objectives/',
+            'SLI, SLO and SLA',
+          ),
+          ref(
+            'Google SRE workbook: Implementing SLOs',
+            'https://sre.google/workbook/implementing-slos/',
+            'SLI, SLO and SLA',
+          ),
+          ref(
+            'Google SRE workbook: Error budget policy',
+            'https://sre.google/workbook/error-budget-policy/',
+            'Error budgets',
+          ),
+          ref(
+            'How NOT to measure latency (Gil Tene, talk)',
+            'https://www.youtube.com/watch?v=lJ8ydIuPFeU',
+            'Percentiles',
+          ),
+          ref(
+            'Everything you know about latency is wrong (Tyler Treat)',
+            'https://bravenewgeek.com/everything-you-know-about-latency-is-wrong/',
+            'Percentiles',
           ),
         ],
       },
@@ -1114,6 +2643,22 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How caching works', 'how-caching-works'),
           concept('How message queues work', 'how-message-queues-work'),
         ],
+        references: [
+          ref(
+            'Hello Interview: Key technologies',
+            'https://www.hellointerview.com/learn/system-design/in-a-hurry/key-technologies',
+          ),
+          ref(
+            'ByteByteGo: System design 101 (GitHub)',
+            'https://github.com/ByteByteGoHq/system-design-101',
+          ),
+          primer('Index of system design topics', 'index-of-system-design-topics'),
+          ref(
+            'AWS: What is object storage?',
+            'https://aws.amazon.com/what-is/object-storage/',
+            'Object storage',
+          ),
+        ],
       },
       {
         id: 'architecture-styles',
@@ -1130,6 +2675,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A NestJS modular monolith with users, catalog, orders and payments modules, each owning its own tables and talking through service interfaces. Later, payments can be extracted because its boundary is already clean.',
         dependsOn: ['solid-separation', 'sync-vs-async'],
+        references: [
+          ref(
+            'Microsoft: Architecture styles',
+            'https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/',
+          ),
+          ref(
+            'MonolithFirst (Martin Fowler)',
+            'https://martinfowler.com/bliki/MonolithFirst.html',
+            'Monolith',
+          ),
+          ref(
+            'Shopify: Deconstructing the monolith',
+            'https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity',
+            'Modular monolith',
+          ),
+          ref(
+            'Modular monolith: a primer (Kamil Grzybek)',
+            'https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer',
+            'Modular monolith',
+          ),
+          ref(
+            'Microservices (James Lewis and Martin Fowler)',
+            'https://martinfowler.com/articles/microservices.html',
+            'Microservices',
+          ),
+        ],
       },
       {
         id: 'frontend-architecture',
@@ -1153,6 +2724,44 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           practice('Frontend system design questions', 'frontend-system-design'),
           practice('Web performance questions', 'web-performance'),
         ],
+        references: [
+          ref(
+            'web.dev: Rendering on the web',
+            'https://web.dev/articles/rendering-on-the-web',
+            'Rendering strategies',
+          ),
+          ref(
+            'Angular docs: Server-side and hybrid rendering',
+            'https://angular.dev/guide/ssr',
+            'Rendering strategies',
+          ),
+          ref(
+            'TanStack Query: Does this replace client state?',
+            'https://tanstack.com/query/latest/docs/framework/react/guides/does-this-replace-client-state',
+            'Server state vs UI state',
+          ),
+          ref(
+            'Angular docs: Signals',
+            'https://angular.dev/guide/signals',
+            'Server state vs UI state',
+          ),
+          ref(
+            'Angular docs: Deferrable views (@defer)',
+            'https://angular.dev/guide/templates/defer',
+            'Bundle size and lazy loading',
+          ),
+          ref(
+            'web.dev: Reduce JavaScript payloads with code splitting',
+            'https://web.dev/articles/reduce-javascript-payloads-with-code-splitting',
+            'Bundle size and lazy loading',
+          ),
+          ref('web.dev: Web Vitals', 'https://web.dev/articles/vitals', 'Core Web Vitals'),
+          ref(
+            'Micro frontends (Cam Jackson, martinfowler.com)',
+            'https://martinfowler.com/articles/micro-frontends.html',
+            'Micro-frontends',
+          ),
+        ],
       },
       {
         id: 'ddd',
@@ -1170,6 +2779,46 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           '"Product" means different things in Catalog (description, images), Inventory (stock per warehouse) and Orders (price at purchase). These are three bounded contexts, each with its own model.',
         dependsOn: ['architecture-styles'],
+        references: [
+          ref(
+            'Domain-Driven Design quickly (free InfoQ book)',
+            'https://www.infoq.com/minibooks/domain-driven-design-quickly/',
+          ),
+          ref(
+            'DDD reference (Eric Evans, PDF)',
+            'https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf',
+          ),
+          ref(
+            'UbiquitousLanguage (Martin Fowler)',
+            'https://martinfowler.com/bliki/UbiquitousLanguage.html',
+            'Ubiquitous language',
+          ),
+          ref(
+            'BoundedContext (Martin Fowler)',
+            'https://martinfowler.com/bliki/BoundedContext.html',
+            'Bounded contexts',
+          ),
+          ref(
+            'DDD Crew: Context mapping',
+            'https://github.com/ddd-crew/context-mapping',
+            'Bounded contexts',
+          ),
+          ref(
+            'DDD aggregate (Martin Fowler)',
+            'https://martinfowler.com/bliki/DDD_Aggregate.html',
+            'Aggregates',
+          ),
+          ref(
+            'Effective aggregate design (Vaughn Vernon, PDF)',
+            'https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf',
+            'Aggregates',
+          ),
+          ref(
+            'Domain event (Martin Fowler)',
+            'https://martinfowler.com/eaaDev/DomainEvent.html',
+            'Domain events',
+          ),
+        ],
       },
       {
         id: 'design-framework',
@@ -1196,6 +2845,19 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
             'How to approach a system design interview',
             'how-to-approach-a-system-design-interview-question',
           ),
+          ref(
+            'ByteByteGo: A framework for system design interviews',
+            'https://bytebytego.com/courses/system-design-interview/a-framework-for-system-design-interviews',
+          ),
+          ref(
+            'Hello Interview: System design delivery framework',
+            'https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery',
+          ),
+          ref(
+            'ByteByteGo: Scale from zero to millions of users',
+            'https://bytebytego.com/courses/system-design-interview/scale-from-zero-to-millions-of-users',
+            'Scaling iteratively',
+          ),
         ],
       },
       {
@@ -1213,6 +2875,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           '"I am caching product prices in Redis for 60 seconds. The trade-off is that a price change can take a minute to appear; checkout always reads the price from PostgreSQL, so customers are never charged a stale price."',
         dependsOn: ['cap-pacelc', 'architecture-styles'],
+        references: [
+          primer(
+            'Availability vs consistency',
+            'availability-vs-consistency',
+            'Consistency vs availability vs latency',
+          ),
+          ref(
+            'AWS Well-Architected Framework',
+            'https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html',
+            'Cost vs resilience',
+          ),
+          ref(
+            'Choose boring technology (Dan McKinley)',
+            'https://mcfunley.com/choose-boring-technology',
+            'Simplicity and build vs buy',
+          ),
+          ref(
+            'Utility vs strategic dichotomy (Martin Fowler)',
+            'https://martinfowler.com/bliki/UtilityVsStrategicDichotomy.html',
+            'Simplicity and build vs buy',
+          ),
+          ref(
+            'Documenting architecture decisions (Michael Nygard)',
+            'https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions',
+            'Architecture decision records',
+          ),
+          ref(
+            'ADR GitHub organization: templates and tooling',
+            'https://adr.github.io/',
+            'Architecture decision records',
+          ),
+        ],
       },
       {
         id: 'low-level-design',
@@ -1231,9 +2925,24 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         dependsOn: ['design-patterns'],
         study: [practice('LLD questions', 'lld-design')],
         references: [
+          ref(
+            'Awesome low-level design (GitHub)',
+            'https://github.com/ashishps1/awesome-low-level-design',
+          ),
+          ref(
+            'UML class diagram tutorial (Visual Paradigm)',
+            'https://www.visual-paradigm.com/guide/uml-unified-modeling-language/uml-class-diagram-tutorial/',
+            'Class diagrams',
+          ),
+          ref(
+            'Refactoring.Guru: Design patterns',
+            'https://refactoring.guru/design-patterns',
+            'Applying patterns',
+          ),
           primer(
             'Object-oriented design questions',
             'object-oriented-design-interview-questions-with-solutions',
+            'Object-oriented design prompts',
           ),
         ],
       },
@@ -1291,7 +3000,29 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How scaling works', 'how-scaling-works'),
           practice('Clustering and scaling questions', 'nodejs-clustering'),
         ],
-        references: [primer('Performance vs scalability', 'performance-vs-scalability')],
+        references: [
+          primer(
+            'Performance vs scalability',
+            'performance-vs-scalability',
+            'Performance vs scalability',
+          ),
+          primer('Horizontal scaling', 'horizontal-scaling', 'Horizontal scaling'),
+          ref(
+            'EC2 Auto Scaling: Target tracking scaling policies',
+            'https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html',
+            'Auto scaling policies',
+          ),
+          ref(
+            'Amazon ECS: Service auto scaling',
+            'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html',
+            'Auto scaling policies',
+          ),
+          ref(
+            'EC2 Auto Scaling: Scaling based on SQS queue depth',
+            'https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html',
+            'Auto scaling policies',
+          ),
+        ],
       },
       {
         id: 'load-balancing',
@@ -1311,6 +3042,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         study: [
           concept('How load balancers work', 'how-load-balancers-work'),
           design('Distributed load balancer', 'load-balancer'),
+        ],
+        references: [
+          primer('Load balancer', 'load-balancer'),
+          ref(
+            'Load balancing, an interactive explainer (Sam Rose)',
+            'https://samwho.dev/load-balancing/',
+          ),
+          ref(
+            'Introduction to modern network load balancing and proxying (Matt Klein)',
+            'https://blog.envoyproxy.io/introduction-to-modern-network-load-balancing-and-proxying-a57f6ff80236',
+            'L4 vs L7',
+          ),
+          ref(
+            'AWS: Elastic Load Balancing features (ALB vs NLB)',
+            'https://aws.amazon.com/elasticloadbalancing/features/',
+            'L4 vs L7',
+          ),
+          ref(
+            'AWS ALB: Target group health checks',
+            'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html',
+            'Health checks and draining',
+          ),
+          ref(
+            "AWS Builders' Library: Implementing health checks",
+            'https://aws.amazon.com/builders-library/implementing-health-checks/',
+            'Health checks and draining',
+          ),
         ],
       },
       {
@@ -1335,7 +3093,27 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How caching works', 'how-caching-works'),
           practice('Caching questions', 'nodejs-caching'),
         ],
-        references: [primer('Cache', 'cache')],
+        references: [
+          primer('Cache', 'cache'),
+          ref('AWS: Caching best practices', 'https://aws.amazon.com/caching/best-practices/'),
+          primer('Cache-aside', 'cache-aside', 'Cache-aside, write-through, write-behind'),
+          ref(
+            'Amazon ElastiCache: Caching strategies',
+            'https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html',
+            'Cache-aside, write-through, write-behind',
+          ),
+          primer('Refresh-ahead', 'refresh-ahead', 'Refresh-ahead'),
+          ref(
+            'Redis docs: Key eviction (LRU and LFU)',
+            'https://redis.io/docs/latest/develop/reference/eviction/',
+            'Eviction policies',
+          ),
+          ref(
+            'NestJS docs: Caching',
+            'https://docs.nestjs.com/techniques/caching',
+            'Application cache in NestJS',
+          ),
+        ],
       },
       {
         id: 'cache-failure-modes',
@@ -1353,6 +3131,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'The home page cache key expires at peak and 5,000 concurrent requests all hit PostgreSQL. Fix: a short Redis lock so one request rebuilds the value while others serve the stale copy, plus random jitter on TTLs.',
         dependsOn: ['caching-strategies'],
+        references: [
+          ref(
+            'Scaling Memcache at Facebook (paper)',
+            'https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf',
+          ),
+          ref(
+            'Instagram engineering: Thundering herds and promises',
+            'https://instagram-engineering.com/thundering-herds-promises-82191c8af57d',
+            'Cache stampede',
+          ),
+          ref(
+            'Optimal probabilistic cache stampede prevention (paper)',
+            'https://cseweb.ucsd.edu/~avattani/papers/cache_stampede.pdf',
+            'Cache stampede',
+          ),
+          ref(
+            'Bloom filters by example (interactive)',
+            'https://llimllib.github.io/bloomfilter-tutorial/',
+            'Cache penetration',
+          ),
+          ref(
+            'Meta engineering: Cache made consistent',
+            'https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/',
+            'Cache and database consistency',
+          ),
+        ],
       },
       {
         id: 'database-scaling',
@@ -1372,7 +3176,35 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'An order history page is slow. Order of attack: add the missing index, cache the first page in Redis, move reads to an RDS replica, partition the orders table by month, and only then consider sharding.',
         dependsOn: ['partitioning-sharding', 'replication'],
-        references: [primer('Federation', 'federation')],
+        references: [
+          primer('SQL tuning', 'sql-tuning', 'Query and index tuning'),
+          ref(
+            'Amazon RDS: Read replicas',
+            'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html',
+            'Read replicas',
+          ),
+          ref(
+            'Prisma: Read replicas extension',
+            'https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration/read-replicas',
+            'Read replicas',
+          ),
+          primer('Federation', 'federation', 'Federation'),
+          ref(
+            "Figma: How Figma's databases team lived to tell the scale",
+            'https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/',
+            'Partitioning then sharding',
+          ),
+          ref(
+            'Discord: How Discord stores trillions of messages',
+            'https://discord.com/blog/how-discord-stores-trillions-of-messages',
+            'Partitioning then sharding',
+          ),
+          ref(
+            'PostgreSQL docs: Partition maintenance (detach and drop)',
+            'https://www.postgresql.org/docs/current/ddl-partitioning.html#DDL-PARTITIONING-DECLARATIVE-MAINTENANCE',
+            'Archiving old data',
+          ),
+        ],
       },
       {
         id: 'search-indexes',
@@ -1391,6 +3223,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Product search starts with PostgreSQL full-text search and a GIN index. When facets, typo tolerance and ranking are needed, products are indexed into OpenSearch from change events, and PostgreSQL stays the source of truth.',
         dependsOn: ['indexing-queries', 'data-structures-systems'],
         study: [design('Search autocomplete', 'search-autocomplete')],
+        references: [
+          ref(
+            'Use The Index, Luke: LIKE performance',
+            'https://use-the-index-luke.com/sql/where-clause/searching-for-ranges/like-performance-tuning',
+            'Why LIKE cannot use a B-tree',
+          ),
+          ref(
+            'PostgreSQL docs: pg_trgm trigram indexes',
+            'https://www.postgresql.org/docs/current/pgtrgm.html',
+            'Why LIKE cannot use a B-tree',
+          ),
+          ref(
+            'Elastic: Practical BM25, the algorithm and its variables',
+            'https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables',
+            'Inverted indexes and relevance',
+          ),
+          ref(
+            'PostgreSQL docs: Full text search',
+            'https://www.postgresql.org/docs/current/textsearch-intro.html',
+            'PostgreSQL full-text search',
+          ),
+          ref(
+            'OpenSearch: Intro to OpenSearch',
+            'https://docs.opensearch.org/latest/getting-started/intro/',
+            'Elasticsearch / OpenSearch',
+          ),
+        ],
       },
       {
         id: 'async-load-leveling',
@@ -1407,6 +3266,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A flash sale sends 50× normal traffic. Orders are accepted quickly into SQS and processed by workers at a steady rate; the API returns 429 with Retry-After when a user exceeds their limit, enforced with a Redis sliding window.',
         dependsOn: ['message-queue-fundamentals'],
+        references: [
+          ref(
+            'Azure patterns: Queue-based load leveling',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling',
+            'Queue-based load leveling',
+          ),
+          ref(
+            'Backpressure explained (Jay Phelps)',
+            'https://medium.com/@jayphelps/backpressure-explained-the-flow-of-data-through-software-2350b3e77ce7',
+            'Backpressure',
+          ),
+          ref(
+            "AWS Builders' Library: Avoiding insurmountable queue backlogs",
+            'https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/',
+            'Backpressure',
+          ),
+          ref(
+            'KEDA: Event-driven autoscaling for Kubernetes',
+            'https://keda.sh/',
+            'Scaling workers on queue depth',
+          ),
+          ref(
+            'Stripe: Scaling your API with rate limiters',
+            'https://stripe.com/blog/rate-limiters',
+            'Rate limiting at the edge',
+          ),
+        ],
       },
       {
         id: 'resilience-patterns',
@@ -1424,6 +3310,47 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Node.js calls a shipping-rates API with AbortSignal.timeout(800), retries twice with jittered backoff only on 503 and timeouts, and wraps it in an opossum circuit breaker. When the breaker is open, checkout uses a flat shipping rate.',
         dependsOn: ['why-distributed-hard', 'idempotency'],
+        references: [
+          ref(
+            "AWS Builders' Library: Timeouts, retries and backoff with jitter",
+            'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/',
+            'Timeouts',
+          ),
+          ref(
+            'AWS Architecture blog: Exponential backoff and jitter',
+            'https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/',
+            'Retries with backoff and jitter',
+          ),
+          ref(
+            'Google SRE book: Handling overload (retry budgets)',
+            'https://sre.google/sre-book/handling-overload/',
+            'Retries with backoff and jitter',
+          ),
+          ref(
+            'CircuitBreaker (Martin Fowler)',
+            'https://martinfowler.com/bliki/CircuitBreaker.html',
+            'Circuit breakers',
+          ),
+          ref(
+            'Opossum: circuit breaker for Node.js',
+            'https://nodeshift.dev/opossum/',
+            'Circuit breakers',
+          ),
+          ref(
+            'Azure patterns: Bulkhead',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead',
+            'Bulkheads',
+          ),
+          ref(
+            'Google SRE book: Addressing cascading failures',
+            'https://sre.google/sre-book/addressing-cascading-failures/',
+            'Cascading failures',
+          ),
+          ref(
+            'Cockatiel: resilience policies for Node.js (retry, breaker, bulkhead, timeout)',
+            'https://github.com/connor4312/cockatiel',
+          ),
+        ],
       },
       {
         id: 'observability',
@@ -1444,8 +3371,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         study: [practice('Backend operations questions', 'nodejs-backend-operations')],
         references: [
           ref(
+            'OpenTelemetry: Observability primer',
+            'https://opentelemetry.io/docs/concepts/observability-primer/',
+          ),
+          ref(
+            'Pino: fast structured JSON logging for Node.js',
+            'https://getpino.io/',
+            'Structured logs',
+          ),
+          ref(
+            'The RED method (Tom Wilkie, Grafana)',
+            'https://grafana.com/blog/the-red-method-how-to-instrument-your-services/',
+            'RED and USE',
+          ),
+          ref(
+            'The USE method (Brendan Gregg)',
+            'https://www.brendangregg.com/usemethod.html',
+            'RED and USE',
+          ),
+          ref(
+            'OpenTelemetry: Traces',
+            'https://opentelemetry.io/docs/concepts/signals/traces/',
+            'Distributed tracing',
+          ),
+          ref(
             'Google SRE book: Monitoring distributed systems',
             'https://sre.google/sre-book/monitoring-distributed-systems/',
+            'What to alert on',
+          ),
+          ref(
+            'Google SRE workbook: Alerting on SLOs',
+            'https://sre.google/workbook/alerting-on-slos/',
+            'What to alert on',
           ),
         ],
       },
@@ -1465,6 +3422,24 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'ECS tasks spread across three availability zones, RDS Multi-AZ with automatic failover (about a minute), ElastiCache with a replica in another zone. The NestJS app reconnects to the new primary through the same endpoint.',
         dependsOn: ['load-balancing', 'replication'],
+        references: [
+          primer('Availability patterns', 'availability-patterns'),
+          ref(
+            'AWS Well-Architected: Reliability pillar',
+            'https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html',
+          ),
+          primer('Fail-over', 'fail-over', 'Active-active vs active-passive'),
+          ref(
+            "AWS Builders' Library: Static stability using Availability Zones",
+            'https://aws.amazon.com/builders-library/static-stability-using-availability-zones/',
+            'Multi-AZ',
+          ),
+          ref(
+            'Amazon RDS: Multi-AZ deployments',
+            'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html',
+            'Multi-AZ',
+          ),
+        ],
       },
       {
         id: 'graceful-degradation',
@@ -1481,6 +3456,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'If the recommendation service is down, the Angular product page hides the "You may also like" section instead of showing an error. If Redis is down, the API reads from PostgreSQL with a concurrency limit so it does not overload the database.',
         dependsOn: ['resilience-patterns'],
+        references: [
+          ref(
+            'AWS Well-Architected: Implement graceful degradation',
+            'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_graceful_degradation.html',
+            'Critical vs non-critical features',
+          ),
+          ref(
+            "AWS Builders' Library: Avoiding fallback in distributed systems",
+            'https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/',
+            'Fallbacks',
+          ),
+          ref(
+            'Feature toggles (Pete Hodgson, martinfowler.com)',
+            'https://martinfowler.com/articles/feature-toggles.html',
+            'Feature flags as kill switches',
+          ),
+          ref(
+            "AWS Builders' Library: Using load shedding to avoid overload",
+            'https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/',
+            'Load shedding',
+          ),
+          ref(
+            'Netflix: Keeping Netflix reliable using prioritized load shedding',
+            'https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94',
+            'Load shedding',
+          ),
+        ],
       },
       {
         id: 'disaster-recovery',
@@ -1497,6 +3499,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'RDS point-in-time recovery gives an RPO of about 5 minutes. An Aurora Global Database replica in a second region with infrastructure ready to scale (warm standby) gives an RTO of minutes, at roughly double the database cost.',
         dependsOn: ['high-availability'],
+        references: [
+          ref(
+            'AWS whitepaper: Disaster recovery of workloads on AWS',
+            'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html',
+            'RTO and RPO',
+          ),
+          ref(
+            'PostgreSQL docs: Continuous archiving and point-in-time recovery',
+            'https://www.postgresql.org/docs/current/continuous-archiving.html',
+            'Backups and point-in-time recovery',
+          ),
+          ref(
+            'GitLab: Postmortem of database outage of January 31 (why you test restores)',
+            'https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/',
+            'Backups and point-in-time recovery',
+          ),
+          ref(
+            'AWS Architecture blog: DR strategies for recovery in the cloud',
+            'https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-i-strategies-for-recovery-in-the-cloud/',
+            'DR strategies',
+          ),
+          ref(
+            'Amazon Aurora global databases',
+            'https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html',
+            'Multi-region replication',
+          ),
+        ],
       },
       {
         id: 'performance-testing',
@@ -1514,6 +3543,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A k6 test shows the API saturating at 800 requests per second with CPU at 30%. The flame graph shows time waiting on the pg pool, so the fix is pool size and queries, not more tasks.',
         dependsOn: ['scaling-strategies'],
         study: [practice('Performance questions', 'nodejs-performance')],
+        references: [
+          ref(
+            'Grafana k6: Load test types',
+            'https://grafana.com/docs/k6/latest/testing-guides/test-types/',
+            'Load, stress, spike and soak',
+          ),
+          ref(
+            'autocannon: HTTP benchmarking for Node.js',
+            'https://github.com/mcollina/autocannon',
+            'Tools',
+          ),
+          ref('Artillery documentation', 'https://www.artillery.io/docs', 'Tools'),
+          ref(
+            'Node.js docs: Profiling Node.js applications',
+            'https://nodejs.org/learn/getting-started/profiling',
+            'Profiling Node.js',
+          ),
+          ref(
+            'Node.js docs: Flame graphs',
+            'https://nodejs.org/learn/diagnostics/flame-graphs',
+            'Profiling Node.js',
+          ),
+          ref(
+            'Flame graphs (Brendan Gregg)',
+            'https://www.brendangregg.com/flamegraphs.html',
+            'Profiling Node.js',
+          ),
+        ],
       },
       {
         id: 'chaos-engineering',
@@ -1529,6 +3586,24 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'In staging, stop the ElastiCache primary and check that the API stays up, latency rises within the SLO, and alerts fire.',
         dependsOn: ['graceful-degradation'],
+        references: [
+          ref(
+            'Principles of chaos engineering',
+            'https://principlesofchaos.org/',
+            'Steady state and hypothesis',
+          ),
+          ref(
+            'AWS Well-Architected: Conduct game days regularly',
+            'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_testing_resiliency_game_days_resiliency.html',
+            'Game days',
+          ),
+          ref(
+            'AWS FIS: What is AWS Fault Injection Service?',
+            'https://docs.aws.amazon.com/fis/latest/userguide/what-is.html',
+            'AWS Fault Injection Service',
+          ),
+          ref('Netflix Chaos Monkey', 'https://netflix.github.io/chaosmonkey/'),
+        ],
       },
     ],
     exercise: {
@@ -1586,6 +3661,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A five-person team with one NestJS monolith deploying daily should not split. Ten teams blocking each other on releases, with payments needing different scaling and compliance, is a good reason to extract services.',
         dependsOn: ['architecture-styles'],
         study: [practice('Microservices questions', 'nodejs-microservices')],
+        references: [
+          ref(
+            'microservices.io: Microservice architecture pattern',
+            'https://microservices.io/patterns/microservices.html',
+            'Benefits',
+          ),
+          ref(
+            'Microservice trade-offs (Martin Fowler)',
+            'https://martinfowler.com/articles/microservice-trade-offs.html',
+            'Costs',
+          ),
+          ref(
+            "Conway's law (Martin Fowler)",
+            'https://martinfowler.com/bliki/ConwaysLaw.html',
+            "Conway's law",
+          ),
+          ref(
+            'Team Topologies: Key concepts',
+            'https://teamtopologies.com/key-concepts',
+            "Conway's law",
+          ),
+          ref(
+            'Microservice prerequisites (Martin Fowler)',
+            'https://martinfowler.com/bliki/MicroservicePrerequisites.html',
+            'Signs you are ready',
+          ),
+        ],
       },
       {
         id: 'service-boundaries',
@@ -1602,6 +3704,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Order Service needs a product name for the order history page. Instead of querying the Catalog database, it stores the name and price on the order when it is placed, and listens to ProductUpdated events if it needs current data.',
         dependsOn: ['microservices-why', 'ddd'],
+        references: [
+          ref(
+            'Microsoft: Identify microservice boundaries',
+            'https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries',
+            'Drawing boundaries',
+          ),
+          ref(
+            'microservices.io: Decompose by business capability',
+            'https://microservices.io/patterns/decomposition/decompose-by-business-capability.html',
+            'Drawing boundaries',
+          ),
+          ref(
+            'microservices.io: Database per service',
+            'https://microservices.io/patterns/data/database-per-service.html',
+            'Database per service',
+          ),
+          ref(
+            'microservices.io: Shared database',
+            'https://microservices.io/patterns/data/shared-database.html',
+            'Shared database coupling',
+          ),
+          ref(
+            'Microsoft: Data considerations for microservices',
+            'https://learn.microsoft.com/en-us/azure/architecture/microservices/design/data-considerations',
+            'Getting data you do not own',
+          ),
+          ref(
+            'microservices.io: API composition',
+            'https://microservices.io/patterns/data/api-composition.html',
+            'Getting data you do not own',
+          ),
+        ],
       },
       {
         id: 'protocol-selection',
@@ -1622,7 +3756,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Angular talks to a BFF over REST. Internal NestJS services call each other with gRPC (@nestjs/microservices). Order events go through Kafka or SNS+SQS so new consumers can subscribe without changing the Order Service.',
         dependsOn: ['rest-api-design', 'realtime-communication', 'sync-vs-async'],
-        references: [primer('Remote procedure call (RPC)', 'remote-procedure-call-rpc')],
+        references: [
+          ref('GraphQL: Learn', 'https://graphql.org/learn/', 'GraphQL'),
+          ref(
+            'DataLoader: batching to fix N+1 in GraphQL',
+            'https://github.com/graphql/dataloader',
+            'GraphQL',
+          ),
+          primer('Remote procedure call (RPC)', 'remote-procedure-call-rpc', 'RPC vs REST'),
+          ref(
+            'Google Cloud: REST vs RPC, what problems are you trying to solve?',
+            'https://cloud.google.com/blog/products/application-development/rest-vs-rpc-what-problems-are-you-trying-to-solve-with-your-apis',
+            'RPC vs REST',
+          ),
+          ref('gRPC: Core concepts', 'https://grpc.io/docs/what-is-grpc/core-concepts/', 'gRPC'),
+          ref(
+            'Connect: gRPC-compatible APIs that work in browsers',
+            'https://connectrpc.com/docs/introduction',
+            'gRPC',
+          ),
+          ref(
+            'RabbitMQ: AMQP 0-9-1 model explained',
+            'https://www.rabbitmq.com/tutorials/amqp-concepts',
+            'AMQP',
+          ),
+          ref('MQTT: The standard for IoT messaging', 'https://mqtt.org/', 'MQTT'),
+        ],
       },
       {
         id: 'api-gateway-bff',
@@ -1641,6 +3800,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'The Angular dashboard needs user, orders and recommendations in one call. A NestJS BFF calls three services in parallel and returns one shaped response, with a timeout per call so a slow recommendation does not delay the page.',
         dependsOn: ['service-boundaries', 'protocol-selection', 'load-balancing'],
+        references: [
+          ref(
+            'microservices.io: API gateway and BFF',
+            'https://microservices.io/patterns/apigateway.html',
+            'API gateway',
+          ),
+          ref(
+            'Backends for frontends (Sam Newman)',
+            'https://samnewman.io/patterns/architectural/bff/',
+            'BFF',
+          ),
+          ref(
+            'Azure patterns: Gateway aggregation',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation',
+            'Aggregating calls',
+          ),
+          ref(
+            'Kubernetes: DNS for services and pods',
+            'https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/',
+            'Service discovery',
+          ),
+          ref(
+            'Amazon ECS: Service Connect',
+            'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html',
+            'Service discovery',
+          ),
+          ref(
+            'Istio: What is a service mesh?',
+            'https://istio.io/latest/about/service-mesh/',
+            'Service mesh',
+          ),
+        ],
       },
       {
         id: 'message-brokers',
@@ -1659,6 +3850,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'OrderPlaced is published to SNS and fanned out to SQS queues for Inventory, Notifications and Analytics. Each queue has a DLQ after 5 failed attempts, with a CloudWatch alarm on DLQ depth.',
         dependsOn: ['message-queue-fundamentals', 'delivery-semantics'],
+        references: [
+          ref(
+            'Apache Kafka: Introduction',
+            'https://kafka.apache.org/intro/',
+            'Consumer groups and partitions',
+          ),
+          ref(
+            'Confluent: Kafka consumers (free course)',
+            'https://developer.confluent.io/courses/apache-kafka/consumers/',
+            'Consumer groups and partitions',
+          ),
+          ref(
+            'AWS: RabbitMQ vs Kafka',
+            'https://aws.amazon.com/compare/the-difference-between-rabbitmq-and-kafka/',
+            'When to choose each',
+          ),
+          ref(
+            'AWS decision guide: SQS, SNS or EventBridge?',
+            'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge.html',
+            'When to choose each',
+          ),
+          ref(
+            'RabbitMQ tutorial: Routing (JavaScript)',
+            'https://www.rabbitmq.com/tutorials/tutorial-four-javascript',
+            'Routing with RabbitMQ',
+          ),
+          ref('KafkaJS documentation', 'https://kafka.js.org/', 'Kafka from Node.js'),
+        ],
       },
       {
         id: 'event-driven',
@@ -1675,6 +3894,36 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'OrderPlaced (event, past tense) lets any service react. ReserveStock (command) is sent to Inventory specifically. Adding a loyalty-points feature means adding a new subscriber without touching the Order Service.',
         dependsOn: ['message-brokers'],
+        references: [
+          ref(
+            'What do you mean by "event-driven"? (Martin Fowler)',
+            'https://martinfowler.com/articles/201701-event-driven.html',
+          ),
+          ref(
+            'Serverless Land: Event-driven architecture',
+            'https://serverlessland.com/event-driven-architecture/intro',
+          ),
+          ref(
+            'Serverless Land: Choreography and orchestration',
+            'https://serverlessland.com/event-driven-architecture/choreography-and-orchestration',
+            'Choreography vs orchestration',
+          ),
+          ref(
+            'CloudEvents specification',
+            'https://cloudevents.io/',
+            'Event schema and versioning',
+          ),
+          ref(
+            'Confluent: Schema evolution and compatibility',
+            'https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html',
+            'Event schema and versioning',
+          ),
+          ref(
+            'microservices.io: Idempotent consumer',
+            'https://microservices.io/patterns/communication-style/idempotent-consumer.html',
+            'Duplicate and out-of-order events',
+          ),
+        ],
       },
       {
         id: 'saga-outbox',
@@ -1693,6 +3942,39 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Checkout saga: create order (pending) → reserve stock → charge payment → confirm order. If payment fails, compensate by releasing stock and cancelling the order. Order Service writes the order and an outbox row in one PostgreSQL transaction; a relay publishes outbox rows to SNS.',
         dependsOn: ['event-driven', 'transactions-isolation'],
         study: [design('Payment system', 'payment-system')],
+        references: [
+          ref(
+            'Patterns of distributed systems: Two-phase commit',
+            'https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html',
+            'Why 2PC is avoided',
+          ),
+          ref('microservices.io: Saga', 'https://microservices.io/patterns/data/saga.html', 'Saga'),
+          ref(
+            'Azure patterns: Saga distributed transactions',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/saga',
+            'Saga',
+          ),
+          ref(
+            'Distributed sagas (Caitie McCaffrey, talk)',
+            'https://www.youtube.com/watch?v=0UTOLRTwOX0',
+            'Saga',
+          ),
+          ref(
+            'microservices.io: Transactional outbox',
+            'https://microservices.io/patterns/data/transactional-outbox.html',
+            'Transactional outbox',
+          ),
+          ref(
+            'Debezium: Outbox event router',
+            'https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html',
+            'Transactional outbox',
+          ),
+          ref(
+            'microservices.io: Idempotent consumer',
+            'https://microservices.io/patterns/communication-style/idempotent-consumer.html',
+            'Inbox and deduplication',
+          ),
+        ],
       },
       {
         id: 'cdc-data-pipelines',
@@ -1710,6 +3992,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'The admin dashboard runs "revenue by category this year" on the orders table and slows down checkout. Stream changes with AWS DMS into S3 or Redshift and run the report there; a few minutes of delay is fine for reporting.',
         dependsOn: ['saga-outbox', 'replication'],
+        references: [
+          ref(
+            'AWS: OLAP vs OLTP',
+            'https://aws.amazon.com/compare/the-difference-between-olap-and-oltp/',
+            'OLTP vs OLAP',
+          ),
+          ref(
+            'ClickHouse: What is OLAP?',
+            'https://clickhouse.com/resources/engineering/what-is-olap',
+            'Analytics stores',
+          ),
+          ref(
+            'Debezium: Architecture',
+            'https://debezium.io/documentation/reference/stable/architecture.html',
+            'Change data capture',
+          ),
+          ref(
+            'DynamoDB Streams',
+            'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html',
+            'Change data capture',
+          ),
+          ref(
+            "Shopify: Capturing every change from Shopify's sharded monolith",
+            'https://shopify.engineering/capturing-every-change-shopify-sharded-monolith',
+            'Change data capture',
+          ),
+          ref(
+            'Turning the database inside-out (Martin Kleppmann)',
+            'https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html',
+            'Batch vs stream',
+          ),
+        ],
       },
       {
         id: 'batch-stream-processing',
@@ -1733,6 +4047,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           ref(
             'MapReduce paper (Google, 2004)',
             'https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/',
+            'MapReduce',
+          ),
+          ref(
+            'The tail at scale (Google, paper)',
+            'https://research.google/pubs/the-tail-at-scale/',
+            'Scatter-gather',
+          ),
+          ref(
+            'Streaming 101: the world beyond batch (Tyler Akidau)',
+            'https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/',
+            'Batch vs stream',
+          ),
+          ref(
+            'Streaming 102 (Tyler Akidau)',
+            'https://www.oreilly.com/radar/the-world-beyond-batch-streaming-102/',
+            'Windows and event time',
+          ),
+          ref(
+            'Apache Flink docs: Windows',
+            'https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/',
+            'Windows and event time',
+          ),
+          ref(
+            'Questioning the Lambda architecture (Jay Kreps)',
+            'https://www.oreilly.com/radar/questioning-the-lambda-architecture/',
+            'Lambda vs Kappa',
           ),
         ],
       },
@@ -1752,6 +4092,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Orders are written to PostgreSQL, and an OrderPlaced consumer builds a denormalized MongoDB view for the admin search page. That is CQRS without event sourcing, and is the most common practical use.',
         dependsOn: ['event-driven', 'consistency-models'],
+        references: [
+          ref('CQRS (Martin Fowler)', 'https://martinfowler.com/bliki/CQRS.html', 'CQRS'),
+          ref(
+            'Azure patterns: CQRS',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs',
+            'CQRS',
+          ),
+          ref(
+            'Event sourcing (Martin Fowler)',
+            'https://martinfowler.com/eaaDev/EventSourcing.html',
+            'Event sourcing',
+          ),
+          ref(
+            'Azure patterns: Event sourcing',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing',
+            'Event sourcing',
+          ),
+          ref(
+            'NestJS docs: CQRS',
+            'https://docs.nestjs.com/recipes/cqrs',
+            'Projections and read models',
+          ),
+          ref(
+            'When not to use event sourcing (Oskar Dudycz)',
+            'https://event-driven.io/en/when_not_to_use_event_sourcing/',
+            'When not to use them',
+          ),
+        ],
       },
       {
         id: 'strangler-migration',
@@ -1767,6 +4135,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'An Express monolith is migrated by putting an ALB with path-based rules in front: /api/payments/* goes to the new NestJS payments service, everything else still hits the monolith, until it can be removed.',
         dependsOn: ['service-boundaries'],
+        references: [
+          ref(
+            'StranglerFigApplication (Martin Fowler)',
+            'https://martinfowler.com/bliki/StranglerFigApplication.html',
+            'Strangler Fig',
+          ),
+          ref(
+            'Azure patterns: Strangler Fig',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig',
+            'Strangler Fig',
+          ),
+          ref(
+            'Azure patterns: Anti-corruption layer',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer',
+            'Anti-corruption layer',
+          ),
+          ref(
+            'GitHub: Move fast and fix things (Scientist)',
+            'https://github.blog/engineering/engineering-principles/move-fast-and-fix-things/',
+            'Running old and new in parallel',
+          ),
+          ref(
+            'Patterns of legacy displacement (martinfowler.com)',
+            'https://martinfowler.com/articles/patterns-legacy-displacement/',
+          ),
+        ],
       },
       {
         id: 'multi-tenancy',
@@ -1783,6 +4177,28 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A NestJS SaaS app keeps all tenants in shared PostgreSQL tables with a tenant_id column. One forgotten WHERE clause would expose another tenant’s rows, so row-level security policies enforce the filter in the database, with the tenant id set per request from the token.',
         dependsOn: ['authorization', 'partitioning-sharding'],
+        references: [
+          ref(
+            'AWS SaaS architecture fundamentals: Tenant isolation',
+            'https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/tenant-isolation.html',
+            'Tenancy models',
+          ),
+          ref(
+            'Microsoft: Multitenant storage and data approaches',
+            'https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data',
+            'Tenancy models',
+          ),
+          ref(
+            'AWS Database blog: Multi-tenant data isolation with PostgreSQL row-level security',
+            'https://aws.amazon.com/blogs/database/multi-tenant-data-isolation-with-postgresql-row-level-security/',
+            'Enforcing isolation',
+          ),
+          ref(
+            'Microsoft: Noisy neighbor antipattern',
+            'https://learn.microsoft.com/en-us/azure/architecture/antipatterns/noisy-neighbor/noisy-neighbor',
+            'Noisy neighbours',
+          ),
+        ],
       },
       {
         id: 'microservices-challenges',
@@ -1800,6 +4216,83 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Renaming a field in an event breaks consumers deployed by other teams. Add the new field alongside the old one, migrate consumers, then remove the old field: expand, migrate, contract.',
         dependsOn: ['event-driven', 'resilience-patterns'],
+        references: [
+          ref(
+            'Google SRE book: Addressing cascading failures',
+            'https://sre.google/sre-book/addressing-cascading-failures/',
+            'Cascading failures',
+          ),
+          ref(
+            'ParallelChange (expand and contract, Martin Fowler)',
+            'https://martinfowler.com/bliki/ParallelChange.html',
+            'Backward-compatible changes',
+          ),
+          ref(
+            'TolerantReader (Martin Fowler)',
+            'https://martinfowler.com/bliki/TolerantReader.html',
+            'Backward-compatible changes',
+          ),
+          ref('Pact documentation', 'https://docs.pact.io/', 'Contract testing'),
+          ref(
+            'OpenTelemetry: Context propagation',
+            'https://opentelemetry.io/docs/concepts/context-propagation/',
+            'Debugging across services',
+          ),
+        ],
+      },
+      {
+        id: 'testing-distributed-systems',
+        title: 'Testing strategy for backend and distributed systems',
+        depth: 'should',
+        isNew: true,
+        why: 'Mocks pass while real databases, brokers and other services fail; a senior engineer chooses which tests catch which bugs.',
+        learn: [
+          'The test pyramid: unit, integration, contract and end-to-end tests, and what each one catches',
+          'Integration tests against real PostgreSQL, Redis and Kafka in containers (Testcontainers) instead of mocks',
+          'Consumer-driven contract tests between services as a cheaper alternative to shared end-to-end environments',
+          'Testing failure paths: timeouts, retries, duplicate messages and idempotency',
+          'Fault injection with a proxy (Toxiproxy) to simulate latency and dropped connections',
+          'Keeping tests fast and isolated: per-test data, parallel runs, no shared state',
+        ],
+        howDeep:
+          'Medium. You should be able to say which tests you would write for a checkout service that calls a payment provider and publishes events, and why.',
+        example:
+          'An order service passes every unit test with a mocked repository, but fails in staging because a unique index rejects a duplicate SQS delivery with an unhandled error. A Jest + Testcontainers test that starts PostgreSQL, delivers the same message twice and asserts that one order exists would have caught it in CI.',
+        dependsOn: ['microservices-challenges', 'delivery-semantics', 'idempotency'],
+        references: [
+          ref(
+            'The practical test pyramid (Ham Vocke, martinfowler.com)',
+            'https://martinfowler.com/articles/practical-test-pyramid.html',
+            'Test pyramid',
+          ),
+          ref(
+            'Testing strategies in a microservice architecture (Toby Clemson)',
+            'https://martinfowler.com/articles/microservice-testing/',
+            'Test pyramid',
+          ),
+          ref(
+            'Testcontainers for Node.js',
+            'https://node.testcontainers.org/',
+            'Integration tests with real dependencies',
+          ),
+          ref(
+            'Node.js testing best practices (Yoni Goldberg, GitHub)',
+            'https://github.com/goldbergyoni/nodejs-testing-best-practices',
+            'Integration tests with real dependencies',
+          ),
+          ref(
+            'Consumer-driven contracts (Ian Robinson, martinfowler.com)',
+            'https://martinfowler.com/articles/consumerDrivenContracts.html',
+            'Contract testing',
+          ),
+          ref('Pact documentation', 'https://docs.pact.io/', 'Contract testing'),
+          ref(
+            'Toxiproxy: simulate network failures in tests (Shopify)',
+            'https://github.com/Shopify/toxiproxy',
+            'Testing failures, retries and idempotency',
+          ),
+          ref('NestJS docs: Testing', 'https://docs.nestjs.com/fundamentals/testing'),
+        ],
       },
     ],
     exercise: {
@@ -1849,6 +4342,42 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A multi-stage Dockerfile: install and build in node:22, copy dist and production node_modules into a slim image, run as the node user. The Angular app is built once and served from S3 + CloudFront, not from a container.',
         dependsOn: ['backend-architecture'],
+        references: [
+          ref(
+            'Docker docs: What is a container?',
+            'https://docs.docker.com/learn/content/what-is-a-container/',
+          ),
+          ref(
+            'Docker docs: Build cache',
+            'https://docs.docker.com/build/cache/',
+            'Images, layers and caching',
+          ),
+          ref(
+            'Docker docs: Multi-stage builds',
+            'https://docs.docker.com/build/building/multi-stage/',
+            'Multi-stage builds',
+          ),
+          ref(
+            'Docker docs: Networking overview',
+            'https://docs.docker.com/engine/network/',
+            'Networking and configuration',
+          ),
+          ref(
+            'Docker docs: Building best practices',
+            'https://docs.docker.com/build/building/best-practices/',
+            'Non-root and small images',
+          ),
+          ref(
+            'Node.js Docker best practices (official docker-node)',
+            'https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md',
+            'Non-root and small images',
+          ),
+          ref(
+            'Snyk: 10 best practices to containerize Node.js apps',
+            'https://snyk.io/blog/10-best-practices-to-containerize-nodejs-web-applications-with-docker/',
+            'Non-root and small images',
+          ),
+        ],
       },
       {
         id: 'aws-compute',
@@ -1866,6 +4395,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Steady API traffic runs well on ECS Fargate. Spiky, short tasks such as image resizing on S3 upload fit Lambda. A key-value lookup at very high scale with simple access patterns fits DynamoDB.',
         dependsOn: ['containers', 'scaling-strategies'],
+        references: [
+          ref(
+            'AWS decision guide: Choosing an AWS compute service',
+            'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html',
+          ),
+          ref(
+            'AWS decision guide: Choosing an AWS container service',
+            'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html',
+            'ECS and EKS',
+          ),
+          ref(
+            'Amazon ECS: AWS Fargate',
+            'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html',
+            'ECS on Fargate',
+          ),
+          ref(
+            'AWS Lambda: Quotas',
+            'https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html',
+            'Lambda limits and cold starts',
+          ),
+          ref(
+            'AWS Compute blog: Understanding and remediating cold starts',
+            'https://aws.amazon.com/blogs/compute/understanding-and-remediating-cold-starts-an-aws-lambda-perspective/',
+            'Lambda limits and cold starts',
+          ),
+          ref('AWS Lambda pricing', 'https://aws.amazon.com/lambda/pricing/', 'Cost model'),
+          ref('AWS Fargate pricing', 'https://aws.amazon.com/fargate/pricing/', 'Cost model'),
+        ],
       },
       {
         id: 'aws-managed-services',
@@ -1886,6 +4443,39 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Lambdas in a VPC pulling large files from S3 through a NAT gateway pay data processing on every byte. A VPC gateway endpoint for S3 removes that cost.',
         dependsOn: ['building-blocks'],
         study: [practice('AWS and cloud questions', 'nodejs-aws-cloud')],
+        references: [
+          ref('Amazon S3 storage classes', 'https://aws.amazon.com/s3/storage-classes/', 'Storage'),
+          ref(
+            'Amazon S3: Managing the lifecycle of objects',
+            'https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html',
+            'Storage',
+          ),
+          ref(
+            'AWS: Choosing an AWS database service',
+            'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html',
+            'Databases',
+          ),
+          ref(
+            'Amazon ElastiCache: What is ElastiCache?',
+            'https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html',
+            'Caching',
+          ),
+          ref(
+            'AWS decision guide: SQS, SNS or EventBridge?',
+            'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge.html',
+            'Messaging',
+          ),
+          ref(
+            'AWS Architecture blog: Data transfer costs for common architectures',
+            'https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/',
+            'Cost drivers',
+          ),
+          ref(
+            'AWS Well-Architected: Cost optimization pillar',
+            'https://docs.aws.amazon.com/wellarchitected/latest/framework/cost-optimization.html',
+            'Cost drivers',
+          ),
+        ],
       },
       {
         id: 'aws-networking',
@@ -1902,6 +4492,37 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'ALB in public subnets, NestJS tasks in private subnets with outbound access through a NAT gateway, RDS and ElastiCache in isolated subnets that only accept traffic from the app security group.',
         dependsOn: ['ip-tcp-udp', 'aws-managed-services'],
+        references: [
+          ref(
+            'Amazon VPC: How Amazon VPC works',
+            'https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html',
+          ),
+          ref(
+            'Amazon VPC: Internet gateways',
+            'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html',
+            'Internet and NAT gateways',
+          ),
+          ref(
+            'Amazon VPC: NAT gateways',
+            'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html',
+            'Internet and NAT gateways',
+          ),
+          ref(
+            'Amazon VPC: Security groups',
+            'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html',
+            'Security groups vs NACLs',
+          ),
+          ref(
+            'Amazon VPC: Network ACLs',
+            'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html',
+            'Security groups vs NACLs',
+          ),
+          ref(
+            'AWS PrivateLink: Gateway endpoints for S3 and DynamoDB',
+            'https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html',
+            'VPC endpoints',
+          ),
+        ],
       },
       {
         id: 'kubernetes',
@@ -1919,6 +4540,52 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A NestJS pod with no memory limit leaks and takes down its node. With requests and limits set, Kubernetes restarts only that pod, and the Horizontal Pod Autoscaler adds replicas when CPU stays above 70%.',
         dependsOn: ['containers'],
+        references: [
+          ref(
+            'Kubernetes basics tutorial',
+            'https://kubernetes.io/docs/tutorials/kubernetes-basics/',
+          ),
+          ref(
+            'Kubernetes: Deployments',
+            'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/',
+            'Pods, deployments, services, ingress',
+          ),
+          ref(
+            'Kubernetes: Service',
+            'https://kubernetes.io/docs/concepts/services-networking/service/',
+            'Pods, deployments, services, ingress',
+          ),
+          ref(
+            'Kubernetes: Ingress',
+            'https://kubernetes.io/docs/concepts/services-networking/ingress/',
+            'Pods, deployments, services, ingress',
+          ),
+          ref(
+            'Kubernetes: ConfigMaps',
+            'https://kubernetes.io/docs/concepts/configuration/configmap/',
+            'ConfigMaps and secrets',
+          ),
+          ref(
+            'Kubernetes: Secrets',
+            'https://kubernetes.io/docs/concepts/configuration/secret/',
+            'ConfigMaps and secrets',
+          ),
+          ref(
+            'Kubernetes: Configure liveness, readiness and startup probes',
+            'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/',
+            'Probes',
+          ),
+          ref(
+            'Kubernetes: Horizontal Pod Autoscaling',
+            'https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/',
+            'Horizontal Pod Autoscaler',
+          ),
+          ref(
+            'Kubernetes: Resource management for pods and containers',
+            'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/',
+            'Requests and limits',
+          ),
+        ],
       },
       {
         id: 'infrastructure-as-code',
@@ -1935,6 +4602,34 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'An AWS CDK stack in TypeScript defines the VPC, ECS service, RDS and CloudFront distribution, so staging and production are identical except for sizes.',
         dependsOn: ['aws-networking'],
+        references: [
+          ref(
+            'InfrastructureAsCode (Martin Fowler)',
+            'https://martinfowler.com/bliki/InfrastructureAsCode.html',
+          ),
+          ref(
+            'Terraform: State',
+            'https://developer.hashicorp.com/terraform/language/state',
+            'Declarative infrastructure and state',
+          ),
+          ref(
+            'Terraform: What is Terraform?',
+            'https://developer.hashicorp.com/terraform/intro',
+            'Terraform, CDK, CloudFormation',
+          ),
+          ref(
+            'AWS CDK developer guide',
+            'https://docs.aws.amazon.com/cdk/v2/guide/home.html',
+            'Terraform, CDK, CloudFormation',
+          ),
+          ref(
+            'Terraform: Modules',
+            'https://developer.hashicorp.com/terraform/language/modules',
+            'Environments and modules',
+          ),
+          ref('OpenGitOps: GitOps principles', 'https://opengitops.dev/', 'GitOps'),
+          ref('Argo CD documentation', 'https://argo-cd.readthedocs.io/en/stable/', 'GitOps'),
+        ],
       },
       {
         id: 'cicd-deployments',
@@ -1953,6 +4648,48 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Renaming users.name to full_name: add full_name, write to both, backfill, switch reads, deploy, stop writing name, then drop it in a later release. Each step works with both the old and new NestJS versions running during a rolling deploy.',
         dependsOn: ['containers'],
         study: [practice('DevOps questions', 'nodejs-devops')],
+        references: [
+          ref(
+            'Continuous integration (Martin Fowler)',
+            'https://martinfowler.com/articles/continuousIntegration.html',
+            'CI pipeline',
+          ),
+          ref(
+            'GitHub Actions: Building and testing Node.js',
+            'https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs',
+            'CI pipeline',
+          ),
+          ref(
+            'AWS whitepaper: Deployment strategies',
+            'https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/deployment-strategies.html',
+            'Rolling, blue-green and canary',
+          ),
+          ref(
+            'CanaryRelease (Martin Fowler)',
+            'https://martinfowler.com/bliki/CanaryRelease.html',
+            'Rolling, blue-green and canary',
+          ),
+          ref(
+            'Feature toggles (Pete Hodgson, martinfowler.com)',
+            'https://martinfowler.com/articles/feature-toggles.html',
+            'Feature flags',
+          ),
+          ref(
+            "AWS Builders' Library: Ensuring rollback safety during deployments",
+            'https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/',
+            'Rollback strategies',
+          ),
+          ref(
+            'ParallelChange (expand and contract, Martin Fowler)',
+            'https://martinfowler.com/bliki/ParallelChange.html',
+            'Zero-downtime migrations',
+          ),
+          ref(
+            'Evolutionary database design (martinfowler.com)',
+            'https://martinfowler.com/articles/evodb.html',
+            'Zero-downtime migrations',
+          ),
+        ],
       },
       {
         id: 'graceful-shutdown',
@@ -1973,6 +4710,37 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A NestJS app calls app.enableShutdownHooks(). On SIGTERM it flips /health/ready to 503, waits a few seconds for the ALB to stop routing, lets app.close() finish in-flight requests, closes the Prisma or TypeORM pool and the Redis client in onApplicationShutdown, then exits before the 30-second stop timeout. An SQS worker stops polling and lets the visibility timeout return unfinished messages.',
         dependsOn: ['containers', 'load-balancing'],
         study: [practice('Node.js error handling questions', 'nodejs-error-handling')],
+        references: [
+          ref(
+            'Graceful shutdown in Kubernetes (LearnKube)',
+            'https://learnkube.com/graceful-shutdown',
+          ),
+          ref(
+            'Node.js API: Signal events',
+            'https://nodejs.org/api/process.html#signal-events',
+            'Signals',
+          ),
+          ref(
+            'NestJS docs: Application shutdown hooks',
+            'https://docs.nestjs.com/fundamentals/lifecycle-events#application-shutdown',
+            'Shutdown order',
+          ),
+          ref(
+            'Node.js API: server.closeIdleConnections()',
+            'https://nodejs.org/api/http.html#servercloseidleconnections',
+            'Keep-alive connections',
+          ),
+          ref(
+            'Kubernetes: Pod termination',
+            'https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination',
+            'Hard deadline',
+          ),
+          ref(
+            'Node.js Docker best practices: Handling kernel signals',
+            'https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md#handling-kernel-signals',
+            'PID 1 in containers',
+          ),
+        ],
       },
       {
         id: 'health-checks',
@@ -1994,6 +4762,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         study: [
           concept('How load balancers work', 'how-load-balancers-work'),
           practice('DevOps questions', 'nodejs-devops'),
+        ],
+        references: [
+          ref(
+            "AWS Builders' Library: Implementing health checks",
+            'https://aws.amazon.com/builders-library/implementing-health-checks/',
+          ),
+          ref(
+            'Kubernetes: Configure liveness, readiness and startup probes',
+            'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/',
+            'Liveness, readiness and startup',
+          ),
+          ref(
+            'Kubernetes liveness and readiness probes: how to avoid shooting yourself in the foot (Colin Breck)',
+            'https://blog.colinbreck.com/kubernetes-liveness-and-readiness-probes-how-to-avoid-shooting-yourself-in-the-foot/',
+            'Which dependencies belong in readiness',
+          ),
+          ref(
+            'NestJS docs: Health checks (Terminus)',
+            'https://docs.nestjs.com/recipes/terminus',
+            'Health endpoints in NestJS',
+          ),
+          ref(
+            'AWS ALB: Target group health checks',
+            'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html',
+            'Thresholds and intervals',
+          ),
         ],
       },
       {
@@ -2017,6 +4811,27 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           ref(
             'AWS: ALB target group deregistration delay',
             'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#deregistration-delay',
+            'Connection draining',
+          ),
+          ref(
+            'Graceful shutdown in Kubernetes (LearnKube)',
+            'https://learnkube.com/graceful-shutdown',
+            'The SIGTERM race',
+          ),
+          ref(
+            'AWS ALB: Connection idle timeout',
+            'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html#connection-idle-timeout',
+            'Keep-alive timeouts',
+          ),
+          ref(
+            'Node.js API: server.keepAliveTimeout',
+            'https://nodejs.org/api/http.html#serverkeepalivetimeout',
+            'Keep-alive timeouts',
+          ),
+          ref(
+            'AWS ALB: Slow start mode',
+            'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#slow-start-mode',
+            'Slow start',
           ),
         ],
       },
@@ -2042,6 +4857,32 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           ref(
             'Docker: HEALTHCHECK instruction',
             'https://docs.docker.com/reference/dockerfile/#healthcheck',
+            'HEALTHCHECK',
+          ),
+          ref(
+            'tini: a tiny init for containers',
+            'https://github.com/krallin/tini',
+            'Exec-form CMD and PID 1',
+          ),
+          ref(
+            'Docker CLI: docker container stop',
+            'https://docs.docker.com/reference/cli/docker/container/stop/',
+            'docker stop',
+          ),
+          ref(
+            'Amazon ECS: Task definition parameters (healthCheck, stopTimeout)',
+            'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html',
+            'Stop timeouts',
+          ),
+          ref(
+            'Kubernetes: Container lifecycle hooks',
+            'https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/',
+            'preStop hooks',
+          ),
+          ref(
+            'Docker Compose: Control startup order',
+            'https://docs.docker.com/compose/how-tos/startup-order/',
+            'Compose depends_on',
           ),
         ],
       },
@@ -2065,8 +4906,27 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         study: [practice('DevOps questions', 'nodejs-devops')],
         references: [
           ref(
-            'AWS: blue/green deployments with CodeDeploy on ECS',
+            'BlueGreenDeployment (Martin Fowler)',
+            'https://martinfowler.com/bliki/BlueGreenDeployment.html',
+          ),
+          ref(
+            'AWS whitepaper: Blue/green deployments on AWS',
+            'https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/welcome.html',
+          ),
+          ref(
+            'AWS: Blue/green deployments with CodeDeploy on ECS',
             'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-bluegreen.html',
+            'Switching at the load balancer',
+          ),
+          ref(
+            'AWS ALB: Weighted forward actions',
+            'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#forward-actions',
+            'Switching at the load balancer',
+          ),
+          ref(
+            'ParallelChange (expand and contract, Martin Fowler)',
+            'https://martinfowler.com/bliki/ParallelChange.html',
+            'The shared database',
           ),
         ],
       },
@@ -2089,6 +4949,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'The ECS deployment circuit breaker rolls back when new tasks keep failing health checks. CodeDeploy watches CloudWatch alarms for 5xx rate above 1% and p99 latency above 800 ms during a 10-minute bake; if either fires it moves the ALB back to blue and the pipeline is marked failed.',
         dependsOn: ['blue-green-deployment', 'observability', 'sla-slo-sli'],
         study: [practice('DevOps questions', 'nodejs-devops')],
+        references: [
+          ref(
+            "AWS Builders' Library: Automating safe, hands-off deployments",
+            'https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/',
+            'Bake time and triggers',
+          ),
+          ref(
+            'Google SRE workbook: Canarying releases',
+            'https://sre.google/workbook/canarying-releases/',
+            'Bake time and triggers',
+          ),
+          ref(
+            'Amazon ECS: Deployment circuit breaker',
+            'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html',
+            'ECS, CodeDeploy, Argo Rollouts',
+          ),
+          ref(
+            'AWS CodeDeploy: Redeploy and roll back a deployment',
+            'https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html',
+            'ECS, CodeDeploy, Argo Rollouts',
+          ),
+          ref(
+            'Argo Rollouts: Analysis and progressive delivery',
+            'https://argo-rollouts.readthedocs.io/en/stable/features/analysis/',
+            'ECS, CodeDeploy, Argo Rollouts',
+          ),
+          ref(
+            "AWS Builders' Library: Ensuring rollback safety during deployments",
+            'https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/',
+            'What cannot be rolled back',
+          ),
+        ],
       },
       {
         id: 'data-protection',
@@ -2107,6 +4999,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Card details go straight from the Angular app to the payment provider’s hosted fields, so the NestJS API stores only a token and stays out of most PCI scope. Database credentials are rotated by Secrets Manager, and email addresses are masked in logs.',
         dependsOn: ['authentication', 'tls-https'],
+        references: [
+          ref(
+            'AWS KMS: Envelope encryption',
+            'https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html#enveloping',
+            'Encryption and KMS',
+          ),
+          ref(
+            'OWASP: Secrets management cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html',
+            'Secrets management',
+          ),
+          ref(
+            'AWS Secrets Manager: What is Secrets Manager?',
+            'https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html',
+            'Secrets management',
+          ),
+          ref(
+            'OWASP: Password storage cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html',
+            'Password hashing',
+          ),
+          ref(
+            'OWASP: Logging cheat sheet',
+            'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html',
+            'Personal data and audit logs',
+          ),
+          ref(
+            'Stripe: Integration security guide (PCI compliance)',
+            'https://docs.stripe.com/security/guide',
+            'PCI scope',
+          ),
+        ],
       },
       {
         id: 'infrastructure-security',
@@ -2124,6 +5048,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'The NestJS task role can read only its own secrets and write only to its own S3 prefix, so a compromised service cannot read another service’s data. AWS WAF in front of CloudFront blocks common attacks and rate-limits login attempts per IP.',
         dependsOn: ['aws-networking', 'web-security', 'authorization'],
+        references: [
+          ref(
+            'AWS IAM: Security best practices',
+            'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html',
+            'IAM and least privilege',
+          ),
+          ref(
+            'AWS WAF developer guide',
+            'https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html',
+            'WAF and DDoS',
+          ),
+          ref(
+            'AWS whitepaper: Best practices for DDoS resiliency',
+            'https://docs.aws.amazon.com/whitepapers/latest/aws-best-practices-ddos-resiliency/welcome.html',
+            'WAF and DDoS',
+          ),
+          ref(
+            'NIST SP 800-207: Zero trust architecture',
+            'https://csrc.nist.gov/pubs/sp/800/207/final',
+            'Zero trust',
+          ),
+          ref(
+            'BeyondCorp: a new approach to enterprise security (Google)',
+            'https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/',
+            'Zero trust',
+          ),
+          ref(
+            'SPIFFE: Overview of workload identity',
+            'https://spiffe.io/docs/latest/spiffe-about/overview/',
+            'Service-to-service authentication',
+          ),
+        ],
       },
       {
         id: 'observability-tooling',
@@ -2141,6 +5097,48 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A NestJS service exports traces with the OpenTelemetry SDK to X-Ray or Jaeger, pino logs go to CloudWatch with the trace id on every line, and one alarm pages when the checkout error rate is burning the monthly error budget too fast.',
         dependsOn: ['observability'],
+        references: [
+          ref(
+            'OpenTelemetry: Getting started with Node.js',
+            'https://opentelemetry.io/docs/languages/js/getting-started/nodejs/',
+            'OpenTelemetry',
+          ),
+          ref(
+            'Amazon CloudWatch: What is CloudWatch?',
+            'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html',
+            'AWS tooling',
+          ),
+          ref(
+            'AWS X-Ray developer guide',
+            'https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html',
+            'AWS tooling',
+          ),
+          ref(
+            'Prometheus: Overview',
+            'https://prometheus.io/docs/introduction/overview/',
+            'Open source stack',
+          ),
+          ref(
+            'prom-client: Prometheus metrics for Node.js',
+            'https://github.com/prometheus/client_js',
+            'Open source stack',
+          ),
+          ref(
+            'Jaeger documentation',
+            'https://www.jaegertracing.io/docs/latest/',
+            'Open source stack',
+          ),
+          ref(
+            'Grafana: Dashboard best practices',
+            'https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/',
+            'Dashboards',
+          ),
+          ref(
+            'Google SRE book: Practical alerting',
+            'https://sre.google/sre-book/practical-alerting/',
+            'Alert fatigue',
+          ),
+        ],
       },
       {
         id: 'incident-response',
@@ -2157,6 +5155,38 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'A deploy raises 5xx errors. Roll back first (minutes), then compare traces and logs between versions to find the cause, then write a postmortem with an action item such as a canary step.',
         dependsOn: ['observability', 'cicd-deployments'],
+        references: [
+          ref(
+            'Sentry for Node.js',
+            'https://docs.sentry.io/platforms/javascript/guides/node/',
+            'Error tracking',
+          ),
+          ref(
+            'Sentry for Angular',
+            'https://docs.sentry.io/platforms/javascript/guides/angular/',
+            'Error tracking',
+          ),
+          ref(
+            'PagerDuty incident response guide',
+            'https://docs.pagerduty.com/ops-guides/incident-response-guide',
+            'Runbooks and on-call',
+          ),
+          ref(
+            'Google SRE book: Managing incidents',
+            'https://sre.google/sre-book/managing-incidents/',
+            'Mitigate first',
+          ),
+          ref(
+            'Google SRE book: Postmortem culture',
+            'https://sre.google/sre-book/postmortem-culture/',
+            'Blameless postmortems',
+          ),
+          ref(
+            'A collection of public postmortems (Dan Luu)',
+            'https://github.com/danluu/post-mortems',
+            'Blameless postmortems',
+          ),
+        ],
       },
     ],
     exercise: {
@@ -2212,6 +5242,22 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'NestJS + Redis cache-aside + PostgreSQL or DynamoDB, with CloudFront caching popular redirects at the edge.',
         dependsOn: ['design-framework', 'building-blocks'],
         study: [design('URL shortener', 'url-shortener')],
+        references: [
+          primerSolution('Pastebin / bit.ly', 'pastebin'),
+          ref(
+            'ByteByteGo: Design a URL shortener',
+            'https://bytebytego.com/courses/system-design-interview/design-a-url-shortener',
+          ),
+          ref(
+            'Hello Interview: Design a URL shortener like Bit.ly',
+            'https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly',
+          ),
+          ref(
+            'MDN: Redirections in HTTP (301 vs 302)',
+            'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections',
+            'Redirect codes',
+          ),
+        ],
       },
       {
         id: 'cs-scale-to-millions',
@@ -2241,7 +5287,13 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           concept('How scaling works', 'how-scaling-works'),
           concept('Back-of-the-envelope estimation', 'back-of-the-envelope-estimation'),
         ],
-        references: [primerSolution('Scaling to millions of users on AWS', 'scaling_aws')],
+        references: [
+          primerSolution('Scaling to millions of users on AWS', 'scaling_aws'),
+          ref(
+            'ByteByteGo: Scale from zero to millions of users',
+            'https://bytebytego.com/courses/system-design-interview/scale-from-zero-to-millions-of-users',
+          ),
+        ],
       },
       {
         id: 'cs-rate-limiter',
@@ -2259,6 +5311,31 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A NestJS guard calling a Redis Lua script for a sliding window, failing open if Redis is unreachable for non-sensitive endpoints and closed for login.',
         dependsOn: ['async-load-leveling', 'redis-fundamentals'],
         study: [design('Rate limiter', 'rate-limiter')],
+        references: [
+          ref(
+            'ByteByteGo: Design a rate limiter',
+            'https://bytebytego.com/courses/system-design-interview/design-a-rate-limiter',
+          ),
+          ref(
+            'Stripe: Scaling your API with rate limiters',
+            'https://stripe.com/blog/rate-limiters',
+          ),
+          ref(
+            'Cloudflare: How we built rate limiting capable of scaling to millions of domains',
+            'https://blog.cloudflare.com/counting-things-a-lot-of-different-things/',
+            'Algorithms',
+          ),
+          ref(
+            'Redis docs: Scripting with Lua',
+            'https://redis.io/docs/latest/develop/programmability/eval-intro/',
+            'Atomic updates with Lua',
+          ),
+          ref(
+            'NestJS docs: Rate limiting',
+            'https://docs.nestjs.com/security/rate-limiting',
+            'Where to enforce',
+          ),
+        ],
       },
       {
         id: 'cs-search-autocomplete',
@@ -2276,6 +5353,18 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Top suggestions per prefix are precomputed by a batch job into Redis or OpenSearch and served through a CDN-cached API, with debounced requests from the Angular input.',
         dependsOn: ['search-indexes', 'caching-strategies'],
         study: [design('Search autocomplete', 'search-autocomplete')],
+        references: [
+          ref(
+            'Elasticsearch: Completion suggester',
+            'https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-suggesters',
+            'Precomputing top suggestions',
+          ),
+          ref(
+            'Redis docs: Autocomplete with Redis Query Engine',
+            'https://redis.io/docs/latest/develop/interact/search-and-query/advanced-concepts/autocomplete/',
+            'Tries and prefix indexes',
+          ),
+        ],
       },
       {
         id: 'cs-ecommerce',
@@ -2292,6 +5381,28 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Angular storefront, NestJS services, PostgreSQL for orders and stock, OpenSearch for search, Redis for carts and hot products, SQS for order processing.',
         dependsOn: ['saga-outbox', 'cache-failure-modes'],
+        references: [
+          ref(
+            'PostgreSQL docs: SELECT … FOR UPDATE / SKIP LOCKED',
+            'https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE',
+            'Inventory correctness',
+          ),
+          ref(
+            'microservices.io: Saga',
+            'https://microservices.io/patterns/data/saga.html',
+            'Checkout saga',
+          ),
+          ref(
+            'Shopify: Surviving flashes of high-write traffic using scriptable load balancers',
+            'https://shopify.engineering/surviving-flashes-of-high-write-traffic-using-scriptable-load-balancers-part-i',
+            'Flash-sale load leveling',
+          ),
+          ref(
+            'Azure patterns: Queue-based load leveling',
+            'https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling',
+            'Flash-sale load leveling',
+          ),
+        ],
       },
       {
         id: 'cs-payment',
@@ -2309,6 +5420,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'A ledger table in PostgreSQL with immutable entries, idempotency keys, a webhook consumer that deduplicates provider events, and a nightly reconciliation job.',
         dependsOn: ['idempotency', 'saga-outbox', 'high-availability'],
         study: [design('Payment system', 'payment-system')],
+        references: [
+          ref(
+            'Airbnb: Avoiding double payments in a distributed payments system',
+            'https://medium.com/airbnb-engineering/avoiding-double-payments-in-a-distributed-payments-system-2981f6b070bb',
+            'Idempotency end to end',
+          ),
+          ref(
+            'Stripe: Designing robust and predictable APIs with idempotency',
+            'https://stripe.com/blog/idempotency',
+            'Idempotency end to end',
+          ),
+          ref(
+            'Modern Treasury: Accounting for developers',
+            'https://www.moderntreasury.com/journal/accounting-for-developers-part-i',
+            'Double-entry ledger',
+          ),
+          ref(
+            'Square: Books, an immutable double-entry accounting database service',
+            'https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/',
+            'Double-entry ledger',
+          ),
+          ref(
+            'Stripe docs: Receive and verify webhook events',
+            'https://docs.stripe.com/webhooks',
+            'Webhooks and reconciliation',
+          ),
+        ],
       },
       {
         id: 'cs-notifications',
@@ -2322,6 +5460,27 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'SNS fans out to email, SMS and push queues, each with its own worker and provider circuit breaker.',
         dependsOn: ['message-brokers', 'resilience-patterns'],
         study: [design('Notification system', 'notification-system')],
+        references: [
+          ref(
+            'Netflix: Rapid event notification system at Netflix',
+            'https://netflixtechblog.com/rapid-event-notification-system-at-netflix-6deb1d2b57d1',
+            'Fan-out per channel',
+          ),
+          ref(
+            'Amazon SQS: Dead-letter queues',
+            'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html',
+            'Retries and DLQs',
+          ),
+          ref(
+            'Firebase Cloud Messaging: Throttling and quotas',
+            'https://firebase.google.com/docs/cloud-messaging/throttling-and-quotas',
+            'Rate limits per provider',
+          ),
+          ref(
+            'Novu: open-source notification infrastructure (Node.js)',
+            'https://github.com/novuhq/novu',
+          ),
+        ],
       },
       {
         id: 'cs-chat',
@@ -2335,6 +5494,31 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'NestJS WebSocket gateways behind an NLB, Redis pub/sub between gateways, messages in a partitioned store keyed by conversation.',
         dependsOn: ['realtime-communication', 'partitioning-sharding'],
         study: [design('Chat system', 'chat-system')],
+        references: [
+          ref(
+            'ByteByteGo: Design a chat system',
+            'https://bytebytego.com/courses/system-design-interview/design-a-chat-system',
+          ),
+          ref(
+            'Hello Interview: Design WhatsApp',
+            'https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp',
+          ),
+          ref(
+            'Discord: How Discord scaled Elixir to 5,000,000 concurrent users',
+            'https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users',
+            'WebSocket scaling',
+          ),
+          ref(
+            'Slack engineering: Real-time messaging',
+            'https://slack.engineering/real-time-messaging/',
+            'WebSocket scaling',
+          ),
+          ref(
+            'Discord: How Discord stores trillions of messages',
+            'https://discord.com/blog/how-discord-stores-trillions-of-messages',
+            'Message storage',
+          ),
+        ],
       },
       {
         id: 'cs-news-feed',
@@ -2353,7 +5537,18 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Precomputed feeds in Redis lists for normal users, merged at read time with posts from accounts that have millions of followers.',
         dependsOn: ['caching-strategies', 'message-brokers'],
         study: [design('News feed', 'news-feed')],
-        references: [primerSolution('Twitter timeline and search', 'twitter')],
+        references: [
+          primerSolution('Twitter timeline and search', 'twitter'),
+          ref(
+            'ByteByteGo: Design a news feed system',
+            'https://bytebytego.com/courses/system-design-interview/design-a-news-feed-system',
+          ),
+          ref(
+            'Timelines at scale (Raffi Krikorian, Twitter, InfoQ talk)',
+            'https://www.infoq.com/presentations/Twitter-Timeline-Scalability/',
+            'Fan-out strategies',
+          ),
+        ],
       },
       {
         id: 'cs-web-crawler',
@@ -2377,7 +5572,23 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'partitioning-sharding',
           'consistent-hashing',
         ],
-        references: [primerSolution('Web crawler', 'web_crawler')],
+        references: [
+          primerSolution('Web crawler', 'web_crawler'),
+          ref(
+            'ByteByteGo: Design a web crawler',
+            'https://bytebytego.com/courses/system-design-interview/design-a-web-crawler',
+          ),
+          ref(
+            'Google Search Central: Introduction to robots.txt',
+            'https://developers.google.com/search/docs/crawling-indexing/robots/intro',
+            'Politeness and robots.txt',
+          ),
+          ref(
+            'RFC 9309: Robots exclusion protocol',
+            'https://www.rfc-editor.org/rfc/rfc9309.html',
+            'Politeness and robots.txt',
+          ),
+        ],
       },
       {
         id: 'cs-top-k',
@@ -2395,7 +5606,24 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         example:
           'Order events flow from Kafka into a streaming job that keeps per-category counts in one-hour windows and writes the top 100 to Redis sorted sets (ZINCRBY, ZRANGE … REV). A nightly job recomputes exact rankings from S3 with Athena.',
         dependsOn: ['batch-stream-processing', 'data-structures-systems', 'redis-fundamentals'],
-        references: [primerSolution('Sales rank by category', 'sales_rank')],
+        references: [
+          primerSolution('Sales rank by category', 'sales_rank'),
+          ref(
+            'Redis docs: Count-min sketch',
+            'https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/',
+            'Approximate counting',
+          ),
+          ref(
+            'Redis docs: Top-K',
+            'https://redis.io/docs/latest/develop/data-types/probabilistic/top-k/',
+            'Approximate counting',
+          ),
+          ref(
+            'Redis docs: Sorted sets (leaderboards)',
+            'https://redis.io/docs/latest/develop/data-types/sorted-sets/',
+            'Serving precomputed results',
+          ),
+        ],
       },
       {
         id: 'cs-ticket-booking',
@@ -2409,6 +5637,27 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Seat holds in Redis with a TTL, confirmed in PostgreSQL with a unique constraint on (event_id, seat_id), and a queue in front during big on-sales.',
         dependsOn: ['transactions-isolation', 'async-load-leveling', 'distributed-locks'],
         study: [design('Ticket booking', 'ticket-booking')],
+        references: [
+          ref(
+            'Hello Interview: Design Ticketmaster',
+            'https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster',
+          ),
+          ref(
+            'Redis docs: SET (NX, EX options)',
+            'https://redis.io/docs/latest/commands/set/',
+            'Seat holds with expiry',
+          ),
+          ref(
+            'Cloudflare blog: Waiting Room',
+            'https://blog.cloudflare.com/cloudflare-waiting-room/',
+            'Virtual waiting rooms',
+          ),
+          ref(
+            'AWS Solutions: Virtual Waiting Room on AWS',
+            'https://aws.amazon.com/solutions/implementations/virtual-waiting-room-on-aws/',
+            'Virtual waiting rooms',
+          ),
+        ],
       },
       {
         id: 'cs-file-video',
@@ -2430,6 +5679,37 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           design('File storage', 'file-storage'),
           design('Video streaming', 'video-streaming'),
         ],
+        references: [
+          ref(
+            'ByteByteGo: Design YouTube',
+            'https://bytebytego.com/courses/system-design-interview/design-youtube',
+          ),
+          ref(
+            'Amazon S3: Presigned URLs for uploads',
+            'https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html',
+            'Pre-signed and multipart uploads',
+          ),
+          ref(
+            'Amazon S3: Multipart upload overview',
+            'https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html',
+            'Pre-signed and multipart uploads',
+          ),
+          ref(
+            'Netflix: Rebuilding the video processing pipeline with microservices',
+            'https://netflixtechblog.com/rebuilding-netflix-video-processing-pipeline-with-microservices-4e5e6310e359',
+            'Processing pipelines',
+          ),
+          ref(
+            'Cloudflare: What is HLS streaming?',
+            'https://www.cloudflare.com/learning/video/what-is-http-live-streaming/',
+            'Adaptive bitrate streaming',
+          ),
+          ref(
+            'Dropbox: Rewriting the heart of our sync engine',
+            'https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine',
+            'File sync',
+          ),
+        ],
       },
       {
         id: 'cs-frontend-dashboard',
@@ -2447,6 +5727,37 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Angular with signals for state, SSE for live metrics, virtual scrolling for large tables, and a BFF endpoint that returns exactly what each widget needs.',
         dependsOn: ['realtime-communication', 'api-gateway-bff', 'frontend-architecture'],
         study: [practice('Frontend system design questions', 'frontend-system-design')],
+        references: [
+          ref(
+            'GreatFrontEnd: Front end system design playbook',
+            'https://www.greatfrontend.com/front-end-system-design-playbook',
+          ),
+          ref(
+            'MDN: Using server-sent events',
+            'https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events',
+            'Real-time updates',
+          ),
+          ref(
+            'Angular CDK: Virtual scrolling',
+            'https://material.angular.dev/cdk/scrolling/overview',
+            'Large data sets',
+          ),
+          ref(
+            'MDN: Using Web Workers',
+            'https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers',
+            'Large data sets',
+          ),
+          ref(
+            'MDN: ARIA live regions',
+            'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions',
+            'Accessibility and error states',
+          ),
+          ref(
+            'Angular docs: Accessibility',
+            'https://angular.dev/best-practices/a11y',
+            'Accessibility and error states',
+          ),
+        ],
       },
       {
         id: 'cs-ai-assistant',
@@ -2470,6 +5781,47 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           design('RAG knowledge base', 'rag-knowledge-base'),
           design('AI agent platform', 'ai-agent-platform'),
         ],
+        references: [
+          ref(
+            'Building effective agents (Anthropic)',
+            'https://www.anthropic.com/research/building-effective-agents',
+          ),
+          ref(
+            'Claude docs: Streaming messages',
+            'https://platform.claude.com/docs/en/build-with-claude/streaming',
+            'Streaming responses',
+          ),
+          ref(
+            'Anthropic: Introducing contextual retrieval',
+            'https://www.anthropic.com/research/contextual-retrieval',
+            'RAG',
+          ),
+          ref(
+            'pgvector: vector similarity search in PostgreSQL',
+            'https://github.com/pgvector/pgvector',
+            'RAG',
+          ),
+          ref(
+            'Pinecone: Chunking strategies for LLM applications',
+            'https://www.pinecone.io/learn/chunking-strategies/',
+            'RAG',
+          ),
+          ref(
+            'Claude docs: Prompt caching',
+            'https://platform.claude.com/docs/en/build-with-claude/prompt-caching',
+            'Cost and latency',
+          ),
+          ref(
+            'Patterns for building LLM-based systems and products (Eugene Yan)',
+            'https://eugeneyan.com/writing/llm-patterns/',
+            'Guardrails and evaluation',
+          ),
+          ref(
+            'Your AI product needs evals (Hamel Husain)',
+            'https://hamel.dev/blog/posts/evals/',
+            'Guardrails and evaluation',
+          ),
+        ],
       },
       {
         id: 'cs-ride-sharing',
@@ -2486,6 +5838,23 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Driver locations in Redis GEO sets updated every few seconds, trips in PostgreSQL, matching as a separate service.',
         dependsOn: ['partitioning-sharding', 'realtime-communication'],
         study: [design('Ride sharing', 'ride-sharing')],
+        references: [
+          ref(
+            'Hello Interview: Design Uber',
+            'https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber',
+          ),
+          ref(
+            'Uber engineering: H3, hexagonal hierarchical spatial index',
+            'https://www.uber.com/blog/h3/',
+            'Geospatial indexes',
+          ),
+          ref(
+            'Redis docs: Geospatial',
+            'https://redis.io/docs/latest/develop/data-types/geospatial/',
+            'Geospatial indexes',
+          ),
+          ref('PostGIS documentation', 'https://postgis.net/documentation/', 'Geospatial indexes'),
+        ],
       },
       {
         id: 'cs-collaborative-editing',
@@ -2510,7 +5879,33 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'design-framework',
         ],
         study: [design('Chat system (WebSocket scaling)', 'chat-system')],
-        references: [ref('Conflict-free replicated data types (crdt.tech)', 'https://crdt.tech/')],
+        references: [
+          ref(
+            'Conflict-free replicated data types (crdt.tech)',
+            'https://crdt.tech/',
+            'OT vs CRDTs',
+          ),
+          ref(
+            'CRDTs: the hard parts (Martin Kleppmann, talk)',
+            'https://www.youtube.com/watch?v=x7drE24geUw',
+            'OT vs CRDTs',
+          ),
+          ref(
+            "Figma: How Figma's multiplayer technology works",
+            'https://www.figma.com/blog/how-figmas-multiplayer-technology-works/',
+            'Central server vs peer-to-peer',
+          ),
+          ref(
+            'Yjs docs: Awareness and presence',
+            'https://docs.yjs.dev/getting-started/adding-awareness',
+            'Presence and cursors',
+          ),
+          ref(
+            'Local-first software (Ink & Switch)',
+            'https://www.inkandswitch.com/essay/local-first/',
+            'Working offline',
+          ),
+        ],
       },
       {
         id: 'cs-distributed-infra',
@@ -2534,8 +5929,25 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         ],
         references: [
           ref(
+            'ByteByteGo: Design a key-value store',
+            'https://bytebytego.com/courses/system-design-interview/design-a-key-value-store',
+            'Key-value store',
+          ),
+          ref(
             'Dynamo paper (Amazon, 2007)',
             'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf',
+            'Key-value store',
+          ),
+          primerSolution('Key-value cache for search results', 'query_cache', 'Cache'),
+          ref(
+            'Discord API: Snowflake IDs',
+            'https://docs.discord.com/developers/reference#snowflakes',
+            'Time-ordered IDs',
+          ),
+          ref(
+            'Introduction to modern network load balancing and proxying (Matt Klein)',
+            'https://blog.envoyproxy.io/introduction-to-modern-network-load-balancing-and-proxying-a57f6ff80236',
+            'Load balancer and health checks',
           ),
         ],
       },
@@ -2564,22 +5976,46 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
         references: [
           primer('Real-world architectures', 'real-world-architectures'),
           ref(
-            'Dynamo paper (Amazon, 2007)',
-            'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf',
+            'Google File System paper (2003)',
+            'https://research.google/pubs/the-google-file-system/',
+            'Storage',
           ),
           ref(
             'Bigtable paper (Google, 2006)',
             'https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/',
+            'Storage',
           ),
           ref(
-            'Google File System paper (2003)',
-            'https://research.google/pubs/the-google-file-system/',
+            'Dynamo paper (Amazon, 2007)',
+            'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf',
+            'Storage',
           ),
           ref(
             'Spanner paper (Google, 2012)',
             'https://research.google/pubs/spanner-googles-globally-distributed-database-2/',
+            'Storage',
           ),
-          ref('Engineering blogs list', 'https://github.com/kilimchoi/engineering-blogs'),
+          ref(
+            'MapReduce paper (Google, 2004)',
+            'https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/',
+            'Processing',
+          ),
+          ref(
+            'The Chubby lock service (Google, paper)',
+            'https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/',
+            'Coordination and logs',
+          ),
+          ref(
+            'ZooKeeper: wait-free coordination (USENIX ATC 2010, paper)',
+            'https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf',
+            'Coordination and logs',
+          ),
+          ref(
+            'Engineering blogs list',
+            'https://github.com/kilimchoi/engineering-blogs',
+            'Engineering blogs',
+          ),
+          ref('Papers We Love (GitHub)', 'https://github.com/papers-we-love/papers-we-love'),
         ],
       },
     ],

@@ -76,6 +76,22 @@ describe('roadmap data', () => {
     }
   });
 
+  it('gives every topic at least two learning resources, without repeating a link', () => {
+    for (const topic of topics) {
+      const hrefs = (topic.references ?? []).map((r) => r.href);
+      expect(hrefs.length, `${topic.id} needs learning resources`).toBeGreaterThanOrEqual(2);
+      expect(new Set(hrefs).size, `${topic.id} repeats a link`).toBe(hrefs.length);
+    }
+  });
+
+  it('names a subtopic on a resource only with a non-empty label', () => {
+    for (const topic of topics) {
+      for (const r of topic.references ?? []) {
+        if (r.about !== undefined) expect(r.about.trim(), `${topic.id} → ${r.href}`).not.toBe('');
+      }
+    }
+  });
+
   it('links only to lessons and question topics that exist', () => {
     const known: Record<string, Set<string>> = {
       '/core-concepts': new Set(CORE_CONCEPTS.map((c) => c.id)),

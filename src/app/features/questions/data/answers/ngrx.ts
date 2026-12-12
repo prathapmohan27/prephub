@@ -4,6 +4,13 @@ export const answers: AnswerMap = {
   'ngrx-and-how-you-used-it': {
     summary:
       'NgRx is a set of reactive state-management libraries for Angular inspired by Redux: a single immutable **Store**, state changed only by **Actions** handled in pure **Reducers**, side effects (HTTP, storage) isolated in **Effects**, and data read through memoised **Selectors**. Explain it, then describe how you used it in your project — which features went into the store, how you structured feature state, and why.',
+    sources: [
+      { label: 'NgRx docs: @ngrx/store', url: 'https://ngrx.io/guide/store' },
+      {
+        label: 'NgRx docs: Why use NgRx Store for state management?',
+        url: 'https://ngrx.io/guide/store/why',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -171,6 +178,9 @@ const count = store.selectSignal(selectCartCount); // Signal<number>`,
   'setting-up-ngrx': {
     summary:
       'Install packages (`ng add @ngrx/store`, plus effects, devtools, entity as needed), register the root store with `provideStore()` in `app.config.ts`, add `provideStoreDevtools()` and `provideEffects()`, then for each feature define actions, a reducer (ideally via `createFeature`), selectors and effects, register them with `provideState()`/`provideEffects()` (often on a lazy route), and use `Store` in components to `dispatch` and `select`.',
+    sources: [
+      { label: 'NgRx docs: Store installation', url: 'https://ngrx.io/guide/store/install' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -283,6 +293,13 @@ export const loadProducts = createEffect(
   'ngrx-data-flow': {
     summary:
       'A component dispatches an **action**; the store passes it with the current state to the **reducers**, which synchronously return new state; the **store** emits that state; **selectors** derive and memoise the slices the **component** needs, so its view updates. After the reducers run, **effects** also receive the action, perform side effects (e.g. HTTP) and dispatch a new success/failure **action**, which starts the loop again.',
+    sources: [
+      {
+        label: 'NgRx docs: @ngrx/store (key concepts and state flow)',
+        url: 'https://ngrx.io/guide/store',
+      },
+      { label: 'NgRx docs: @ngrx/effects', url: 'https://ngrx.io/guide/effects' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -347,6 +364,10 @@ search$ = createEffect(() => this.actions$.pipe(
   'createaction-vs-createreducer': {
     summary:
       '`createAction` defines a typed action creator — the "event" with a type string and optional payload (`props`). `createReducer` defines a pure function that maps the current state plus an action to the next state, using `on(action, handler)`. `createEffect` defines a side-effect stream that listens to actions (`ofType`), does async work, and usually returns new actions.',
+    sources: [
+      { label: 'NgRx docs: Actions', url: 'https://ngrx.io/guide/store/actions' },
+      { label: 'NgRx docs: Reducers', url: 'https://ngrx.io/guide/store/reducers' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -413,6 +434,10 @@ export const redirectAfterLogin$ = createEffect(
   'dispatch-vs-select': {
     summary:
       '`dispatch(action)` is the write path — it sends an action into the store so reducers and effects can react. `select(selector)` (or `selectSignal`) is the read path — it returns an observable/signal of a slice of state that emits when that slice changes. To avoid needless re-renders, select the smallest derived value with memoised `createSelector`s, keep references stable through immutable updates, and combine with OnPush/signals and `track` in `@for`.',
+    sources: [
+      { label: 'NgRx docs: @ngrx/store', url: 'https://ngrx.io/guide/store' },
+      { label: 'NgRx docs: Selectors', url: 'https://ngrx.io/guide/store/selectors' },
+    ],
     details: [
       {
         type: 'code',
@@ -467,6 +492,9 @@ export const selectCartCount = createSelector(selectActiveItems, (items) => item
   'selectors-and-memoization': {
     summary:
       "Selectors are pure functions that read and derive data from the store (`createSelector(inputSelectors..., projector)`). They are **memoised**: the selector remembers its last inputs and result, and if the input references haven't changed it returns the cached result without re-running the projector. That avoids recomputing expensive derivations and — because the same reference is returned — prevents downstream emissions and re-renders.",
+    sources: [
+      { label: 'NgRx docs: Selectors (memoization)', url: 'https://ngrx.io/guide/store/selectors' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -537,6 +565,12 @@ expect(selectFiltered.projector([{ name: 'Phone' }, { name: 'Laptop' }], 'ph')).
   createfeatureselector: {
     summary:
       "`createFeatureSelector<FeatureState>('featureKey')` creates a typed selector that returns the top-level slice of state registered under that key (e.g. via `provideState('orders', reducer)`). You use it as the base input for the `createSelector`s of that feature. With `createFeature`, it's generated for you as `selectOrdersState`, so you rarely write it by hand anymore.",
+    sources: [
+      {
+        label: 'NgRx docs: Selectors (createFeatureSelector)',
+        url: 'https://ngrx.io/guide/store/selectors',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -600,6 +634,7 @@ provideState(ordersFeature); // key comes from 'name' — no string duplication`
   'how-effects-work': {
     summary:
       'An effect is an observable that subscribes to the `Actions` stream (after reducers run). `ofType(...)` filters it to the actions you care about; a flattening operator like `switchMap` maps each action to an inner observable (e.g. an HTTP call) and cancels the previous inner one when a new action arrives; the result is mapped to success/failure actions that are dispatched back to the store. Errors must be caught **inside** the inner observable, otherwise the effect stream dies.',
+    sources: [{ label: 'NgRx docs: @ngrx/effects', url: 'https://ngrx.io/guide/effects' }],
     details: [
       {
         type: 'paragraph',
@@ -680,6 +715,12 @@ switchMap((id: string) => api.getUser(id).pipe(
   'concatlatestfrom-and-its-use-case': {
     summary:
       "`concatLatestFrom(() => store.select(selector))` lets an effect read the latest value of one or more selectors when an action arrives, emitting `[action, value]`. Unlike `withLatestFrom`, it subscribes **lazily** — only after the action passes `ofType` — so the selector isn't evaluated for every action and it sees state that already includes the reducer changes. It now lives in `@ngrx/operators` (it was previously exported from `@ngrx/effects`).",
+    sources: [
+      {
+        label: 'NgRx docs: Operators (concatLatestFrom)',
+        url: 'https://ngrx.io/guide/operators/operators',
+      },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -740,6 +781,10 @@ export const loadNextPage = createEffect(
   'ngrx-entity': {
     summary:
       '`@ngrx/entity` manages collections in a normalised shape — `{ ids: string[], entities: Record<id, T> }` — and gives you an `EntityAdapter` with ready-made, immutable CRUD reducers helpers (`addOne`, `upsertMany`, `updateOne`, `removeOne`, `setAll`…) and selectors (`selectAll`, `selectEntities`, `selectIds`, `selectTotal`). It removes repetitive array-manipulation code and gives O(1) lookups by id.',
+    sources: [
+      { label: 'NgRx docs: @ngrx/entity', url: 'https://ngrx.io/guide/entity' },
+      { label: 'NgRx docs: Entity adapter', url: 'https://ngrx.io/guide/entity/adapter' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -814,6 +859,10 @@ export const accountsFeature = createFeature({
   'ngrx-signal-store-vs-classic-store': {
     summary:
       '`@ngrx/signals` `signalStore()` is a lightweight, signal-based state container built from composable features — `withState`, `withComputed`, `withMethods`, `withHooks`, `withEntities` — and updated with `patchState`. It was introduced in NgRx 17 (stable since v18). Unlike the global Redux store, it has no actions/reducers/effects boilerplate, is usually scoped to a feature or component via DI, and exposes state directly as signals.',
+    sources: [
+      { label: 'NgRx docs: SignalStore', url: 'https://ngrx.io/guide/signals/signal-store' },
+      { label: 'NgRx docs: @ngrx/signals', url: 'https://ngrx.io/guide/signals' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -883,6 +932,7 @@ export class TodosPage { store = inject(TodosStore); }`,
   'state-shape-for-a-banking-dashboard': {
     summary:
       'Normalise: an `accounts` entity slice (`ids` + `entities`) with `selectedAccountId` and load status; a `transactions` entity slice keyed by transaction id plus a **pagination index per account** (`pagesByAccount[accountId] = { pageIds, page, pageSize, total, status }`). Selected account details and the current page of transactions are derived by selectors, not stored twice. Put the selected account id and page in the URL so the view is refresh-safe.',
+    sources: [{ label: 'NgRx docs: @ngrx/entity', url: 'https://ngrx.io/guide/entity' }],
     details: [
       {
         type: 'paragraph',
@@ -1071,6 +1121,9 @@ export const selectPagination = createSelector(selectSelectedPageState, (p) =>
   'selector-runs-too-often-diagnose-it': {
     summary:
       "Diagnose with the Angular DevTools profiler and Redux DevTools (which actions fire, how often), plus a temporary log/counter in the projector to see whether it's the selector or the component re-running. Typical fixes: compose selectors from narrow inputs so memoisation hits, keep reducers immutable but reference-stable, create parameterised selectors once instead of per change detection, avoid calling selector factories or methods from templates, and reduce action noise (debounce high-frequency actions).",
+    sources: [
+      { label: 'NgRx docs: Selectors (memoization)', url: 'https://ngrx.io/guide/store/selectors' },
+    ],
     details: [
       {
         type: 'paragraph',
@@ -1231,6 +1284,9 @@ toggle(todo: Todo) { this.store.dispatch(TodoActions.toggle({ id: todo.id, previ
   'undo-redo-with-ngrx': {
     summary:
       'Wrap the feature reducer in a **meta-reducer** (higher-order reducer) that keeps `{ past: State[], present: State, future: State[] }`. Normal actions push `present` onto `past` and compute a new `present`; an `undo` action moves `present` to `future` and pops `past`; `redo` does the reverse; any new action clears `future`. Because NgRx state is immutable, snapshots are cheap (structural sharing).',
+    sources: [
+      { label: 'NgRx docs: Meta-reducers', url: 'https://ngrx.io/guide/store/metareducers' },
+    ],
     details: [
       {
         type: 'paragraph',

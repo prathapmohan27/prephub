@@ -103,4 +103,20 @@ describe('roadmap data', () => {
       expect(known[s.link[0]]?.has(id ?? ''), `${s.link[0]} → ${id}`).toBe(true);
     }
   });
+
+  it('reaches every concept and case study, so the roadmap is a complete path through them', () => {
+    const linked = new Set(topics.flatMap((t) => t.study ?? []).map((s) => s.link.join('/')));
+    for (const c of CORE_CONCEPTS) {
+      expect(
+        linked.has(`/core-concepts/${c.id}`),
+        `no roadmap topic links to concept ${c.id}`,
+      ).toBe(true);
+    }
+    for (const sys of SYSTEM_DESIGN_SYSTEMS) {
+      expect(
+        linked.has(`/system-design/${sys.id}`),
+        `no roadmap topic links to case study ${sys.id}`,
+      ).toBe(true);
+    }
+  });
 });

@@ -88,25 +88,26 @@ export class AppNav {
       icon: 'ti-calendar-stats',
       exact: false,
     },
+    // System design: the Roadmap is the path; Concepts and Case Studies are what it links to
+    {
+      path: '/roadmap',
+      label: 'Roadmap',
+      shortLabel: 'Roadmap',
+      icon: 'ti-route',
+      exact: false,
+    },
     {
       path: '/core-concepts',
-      label: 'Core Concepts',
+      label: 'Concepts',
       shortLabel: 'Concepts',
       icon: 'ti-bulb',
       exact: false,
     },
     {
       path: '/system-design',
-      label: 'System Design',
-      shortLabel: 'Design',
+      label: 'Case Studies',
+      shortLabel: 'Cases',
       icon: 'ti-topology-star',
-      exact: false,
-    },
-    {
-      path: '/roadmap',
-      label: 'Roadmap',
-      shortLabel: 'Roadmap',
-      icon: 'ti-route',
       exact: false,
     },
   ];

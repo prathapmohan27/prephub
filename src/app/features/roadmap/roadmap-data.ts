@@ -5676,6 +5676,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Angular uploads directly to S3 with a pre-signed URL; an S3 event triggers transcoding; CloudFront serves HLS segments.',
         dependsOn: ['http-caching-cdn', 'message-brokers'],
         study: [
+          concept('How files are uploaded and downloaded', 'how-files-work'),
           design('File storage', 'file-storage'),
           design('Video streaming', 'video-streaming'),
         ],
@@ -5776,7 +5777,14 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
           'Angular streams tokens over SSE from a NestJS endpoint, which retrieves context from a vector index (pgvector or OpenSearch), calls the model with a timeout and a fallback, and records token usage per tenant.',
         dependsOn: ['realtime-communication', 'resilience-patterns', 'search-indexes'],
         study: [
+          concept('How LLMs work', 'how-llms-work'),
+          concept('Prompt engineering', 'how-prompt-engineering-works'),
+          concept('Embeddings and vector databases', 'how-vector-databases-work'),
           concept('How RAG works', 'how-rag-works'),
+          concept('AI agents and MCP', 'how-ai-agents-and-mcp-work'),
+          concept('Agentic workflows', 'how-agentic-workflows-work'),
+          concept('AI evals and observability', 'how-ai-evals-and-observability-work'),
+          concept('AI security and guardrails', 'how-ai-security-and-guardrails-work'),
           design('AI chat assistant', 'ai-chat-assistant'),
           design('RAG knowledge base', 'rag-knowledge-base'),
           design('AI agent platform', 'ai-agent-platform'),

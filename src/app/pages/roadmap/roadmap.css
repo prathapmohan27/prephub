@@ -74,6 +74,14 @@
   max-width: 720px;
   line-height: 1.65;
 }
+.rm-sub--roles {
+  margin-top: 6px;
+}
+.rm-sub a {
+  color: var(--t-indigo-300);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 .rm-overall {
   display: grid;

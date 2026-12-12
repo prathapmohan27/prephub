@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  input,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -59,10 +60,15 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
             <div class="rm-page-icon"><i class="ti ti-route"></i></div>
             <h1 class="rm-title">System Design Roadmap</h1>
             <p class="rm-sub">
-              A dependency-ordered path for Senior Full Stack roles: the fundamentals to learn
+              Start here. A dependency-ordered path for full stack roles: the fundamentals to learn
               before system design, the design process itself, then scale, microservices, production
               and case studies. Each topic says what to learn, why it matters, how deep to go and
               what it looks like with Angular, Node.js, NestJS, PostgreSQL, MongoDB, Redis and AWS.
+            </p>
+            <p class="rm-sub rm-sub--roles">
+              Topics link to <a routerLink="/core-concepts">Concepts</a> (explainers for how each
+              building block works) and <a routerLink="/system-design">Case Studies</a> (worked
+              designs to practise) at the point you need them.
             </p>
           </div>
 
@@ -439,6 +445,9 @@ const GATE_PHASE_ID = 'system-design-fundamentals';
   styleUrl: './roadmap.css',
 })
 export class Roadmap {
+  /** `?topic=<id>`: open that topic and scroll to it (links from Concepts and Case Studies). */
+  readonly topic = input<string>();
+
   protected readonly rm = inject(RoadmapService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -493,6 +502,9 @@ export class Roadmap {
       );
       sections.forEach((s) => observer.observe(s));
       this.destroyRef.onDestroy(() => observer.disconnect());
+
+      const linked = this.topic();
+      if (linked) this.goToTopic(linked);
     });
   }
 

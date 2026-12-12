@@ -16,10 +16,18 @@ import { MatButton } from '@angular/material/button';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { difficultyTone } from '@shared/utils/difficulty';
+import { RoadmapPlacementStrip } from '@features/roadmap/roadmap-placement';
 
 @Component({
   selector: 'app-core-concepts',
-  imports: [RouterLink, FlowDiagram, MatButton, MatProgressBar, MatProgressSpinner],
+  imports: [
+    RouterLink,
+    FlowDiagram,
+    MatButton,
+    MatProgressBar,
+    MatProgressSpinner,
+    RoadmapPlacementStrip,
+  ],
   template: `
     <div class="cc-shell">
       <div class="cc-glow"></div>
@@ -44,18 +52,30 @@ import { difficultyTone } from '@shared/utils/difficulty';
               <div class="cc-page-icon"><i class="ti ti-bulb"></i></div>
               <h1 class="cc-page-title">Core Concepts</h1>
               <p class="cc-page-sub">
-                The behind-the-scenes mental model every software engineer needs. Zero → Hero guides
-                explaining how the Internet, DNS, browsers, protocols, web servers, APIs, backends,
-                databases, storage, caching, scaling and message queues actually work — plus how to
-                estimate capacity like a senior engineer.
+                Explainers for how things work: the Internet, DNS, browsers, HTTP, APIs, backends,
+                databases, file storage, caching, scaling, message queues, capacity estimation and
+                AI building blocks. Read them when the Roadmap points you here, or on their own to
+                fill a gap.
               </p>
             </div>
+
+            <a class="path-banner" routerLink="/roadmap">
+              <i class="ti ti-route path-banner-icon" aria-hidden="true"></i>
+              <span class="path-banner-text">
+                <strong>Concepts explain how each building block works.</strong>
+                <span
+                  >New to system design? Start with the Roadmap: it tells you what to learn in order
+                  and links here when you need each page.</span
+                >
+              </span>
+              <i class="ti ti-arrow-right" aria-hidden="true"></i>
+            </a>
 
             <!-- Mental Model Path -->
             <div class="mental-model-path-card">
               <div class="mental-model-title">
                 <i class="ti ti-route" style="color:#f59e0b"></i>
-                <span>Complete Mental Model Flow</span>
+                <span>Suggested reading order</span>
               </div>
               <div class="learning-path">
                 @for (step of learningPath; track step.id; let i = $index) {
@@ -173,6 +193,8 @@ import { difficultyTone } from '@shared/utils/difficulty';
                   {{ conceptProgress().read }}/{{ conceptProgress().total }} sections read
                 </span>
               </div>
+
+              <app-roadmap-placement kind="concept" [lessonId]="activeConcept()!.id" />
             </div>
 
             <!-- Two-column layout -->

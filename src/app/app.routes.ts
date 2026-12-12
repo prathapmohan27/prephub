@@ -24,7 +24,7 @@ export const routes: Routes = [
   },
   {
     path: 'system-design',
-    title: `System Design · ${APP_NAME}`,
+    title: `System Design Case Studies · ${APP_NAME}`,
     loadComponent: loadSystemDesign,
   },
   {
@@ -33,7 +33,7 @@ export const routes: Routes = [
     title: async (route: ActivatedRouteSnapshot) => {
       const { SYSTEM_DESIGN_SYSTEMS } = await import('@features/system-design/system-design-data');
       const sys = SYSTEM_DESIGN_SYSTEMS.find((s) => s.id === route.paramMap.get('systemId'));
-      return `${sys?.title ?? 'System Design'} · ${APP_NAME}`;
+      return `${sys?.title ?? 'System Design Case Studies'} · ${APP_NAME}`;
     },
     loadComponent: loadSystemDesign,
   },

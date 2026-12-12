@@ -674,3 +674,44 @@ mark {
     display: none;
   }
 }
+
+/* "Start with the Roadmap" banner on the Concepts and Case Studies list pages */
+.path-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid rgb(var(--c-indigo) / 0.28);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgb(var(--c-indigo) / 0.1), rgb(var(--c-violet) / 0.05));
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.path-banner:hover,
+.path-banner:focus-visible {
+  border-color: rgb(var(--c-indigo) / 0.55);
+}
+.path-banner-icon {
+  font-size: 1.3rem;
+  color: var(--t-indigo-300);
+}
+.path-banner-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font: 500 0.8rem/1.5 var(--font-sans);
+}
+.path-banner-text strong {
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+.path-caption {
+  margin: 0 0 6px;
+  font: 700 0.64rem var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}

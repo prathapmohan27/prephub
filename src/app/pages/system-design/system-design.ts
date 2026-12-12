@@ -4,6 +4,7 @@ import { FlowDiagram } from '@shared/ui/flow-diagram/flow-diagram';
 import { SystemDesignService } from '@features/system-design/system-design.service';
 import { CalloutVariant } from '@shared/models/content-model';
 import { SystemDesignSystem, SYSTEM_PATH_LABELS } from '@features/system-design/system-design-data';
+import { RoadmapPlacementStrip } from '@features/roadmap/roadmap-placement';
 
 const CALLOUT_ICONS: Record<CalloutVariant, string> = {
   info: 'ti-info-circle',
@@ -19,7 +20,14 @@ import { difficultyTone } from '@shared/utils/difficulty';
 
 @Component({
   selector: 'app-system-design',
-  imports: [RouterLink, FlowDiagram, MatButton, MatProgressBar, MatProgressSpinner],
+  imports: [
+    RouterLink,
+    FlowDiagram,
+    MatButton,
+    MatProgressBar,
+    MatProgressSpinner,
+    RoadmapPlacementStrip,
+  ],
   template: `
     <div class="sd-shell">
       <div class="sd-glow"></div>
@@ -42,16 +50,29 @@ import { difficultyTone } from '@shared/utils/difficulty';
             <!-- Page header -->
             <div class="sd-page-header">
               <div class="sd-page-icon"><i class="ti ti-school"></i></div>
-              <h1 class="sd-page-title">System Design</h1>
+              <h1 class="sd-page-title">System Design Case Studies</h1>
               <p class="sd-page-sub">
-                {{ sdService.systems.length }} carefully chosen systems — from your first
-                single-server URL shortener and ID generator to flash-sale ticketing and a
-                production-grade payment processor. Each system builds on the last, taking you from
-                zero to confident in real system design interviews.
+                {{ sdService.systems.length }} worked designs, from a URL shortener and ID generator
+                to flash-sale ticketing and a payment processor. Practise them once you know the
+                fundamentals: the Roadmap's checkpoint before Phase 5 tells you when you are ready,
+                and Phase 9 suggests which to do when.
               </p>
             </div>
 
-            <!-- Learning path -->
+            <a class="path-banner" routerLink="/roadmap">
+              <i class="ti ti-route path-banner-icon" aria-hidden="true"></i>
+              <span class="path-banner-text">
+                <strong>Case studies are where you practise full designs.</strong>
+                <span
+                  >New to system design? Start with the Roadmap: it tells you what to learn in order
+                  and links here when you need each page.</span
+                >
+              </span>
+              <i class="ti ti-arrow-right" aria-hidden="true"></i>
+            </a>
+
+            <!-- Suggested order within the case studies -->
+            <p class="path-caption">Suggested order</p>
             <div class="learning-path">
               @for (step of learningPath; track step.id; let i = $index) {
                 <span class="path-step" [class.path-step--done]="isMilestoneComplete(step.id)">{{
@@ -137,7 +158,7 @@ import { difficultyTone } from '@shared/utils/difficulty';
                   class="btn-xs btn-breadcrumb-back"
                 >
                   <i matButtonIcon class="ti ti-chevron-left"></i>
-                  All Systems
+                  All Case Studies
                 </a>
                 <i class="ti ti-slash" style="font-size:9px"></i>
                 <span [style.color]="activeSystem()!.color">{{ activeSystem()!.title }}</span>
@@ -161,6 +182,8 @@ import { difficultyTone } from '@shared/utils/difficulty';
                   {{ systemProgress().read }}/{{ systemProgress().total }} sections read
                 </span>
               </div>
+
+              <app-roadmap-placement kind="design" [lessonId]="activeSystem()!.id" />
             </div>
 
             <!-- Two-column layout -->

@@ -16,7 +16,34 @@ const start = src.indexOf('[', src.indexOf('private categories'));
 const categories = eval(src.slice(start, src.indexOf('];\n\n  getCategories') + 1));
 const filter = process.argv[2] ?? '';
 
-let missing = 0, orphans = 0, invalid = 0, done = 0, total = 0, badIds = 0;
+let missing = 0, orphans = 0, invalid = 0, done = 0, total = 0, badIds = 0, reviewed = 0, sourced = 0;
+
+// reviewedAt: a real YYYY-MM-DD date, not in the future. sources: https URLs with a label, no repeats.
+const today = new Date().toISOString().slice(0, 10);
+function trustProblems(a) {
+  const out = [];
+  if (a.reviewedAt !== undefined) {
+    const ok = typeof a.reviewedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.reviewedAt) &&
+      new Date(a.reviewedAt + 'T00:00:00Z').toISOString().startsWith(a.reviewedAt);
+    if (!ok) out.push(`reviewedAt must be a real YYYY-MM-DD date (got ${JSON.stringify(a.reviewedAt)})`);
+    else if (a.reviewedAt > today) out.push(`reviewedAt ${a.reviewedAt} is in the future`);
+  }
+  if (a.sources !== undefined) {
+    if (!Array.isArray(a.sources) || a.sources.length === 0) out.push('sources must be a non-empty array (or left out)');
+    else {
+      const urls = new Set();
+      for (const s of a.sources) {
+        if (!s || typeof s.label !== 'string' || s.label.trim().length < 3) out.push(`source needs a label: ${JSON.stringify(s)}`);
+        let url;
+        try { url = new URL(s?.url); } catch { out.push(`source url is not a valid URL: ${s?.url}`); continue; }
+        if (url.protocol !== 'https:') out.push(`source url must be https: ${s.url}`);
+        if (urls.has(url.href)) out.push(`duplicate source url: ${s.url}`);
+        urls.add(url.href);
+      }
+    }
+  }
+  return out;
+}
 
 // Ids: kebab-case and unique across every topic (progress and answers are keyed by them)
 const seen = new Map();
@@ -40,7 +67,13 @@ for (const cat of categories.filter((c) => c.id.includes(filter))) {
     keys.delete(q.id);
     if (typeof a.summary !== 'string' || a.summary.trim().length < 20 || !Array.isArray(a.details) || a.details.length === 0) {
       invalid++; problems.push(`  invalid (needs summary + details): ${q.id}`);
-    } else done++;
+    } else {
+      const trust = trustProblems(a);
+      if (trust.length) { invalid++; trust.forEach((t) => problems.push(`  invalid ${q.id}: ${t}`)); }
+      else done++;
+      if (a.reviewedAt) reviewed++;
+      if (a.sources?.length) sourced++;
+    }
   }
   for (const k of keys) { orphans++; problems.push(`  orphan key (no question with this id): ${k}`); }
   const status = problems.length ? '✖' : '✔';
@@ -63,5 +96,6 @@ const deadLegacy = filter ? [] : [...new Set(Object.values(LEGACY_QUESTION_IDS))
 deadLegacy.forEach((id) => console.log(`  legacy map points at a removed id: ${id}`));
 orphans += deadLegacy.length;
 
-console.log(`\n${done}/${total} answered · ${missing} missing · ${invalid} invalid · ${orphans} orphan keys · ${badIds} id problems`);
+console.log(`\nTrust: ${reviewed}/${total} reviewed · ${sourced}/${total} with sources`);
+console.log(`${done}/${total} answered · ${missing} missing · ${invalid} invalid · ${orphans} orphan keys · ${badIds} id problems`);
 process.exit(missing || orphans || invalid || badIds ? 1 : 0);

@@ -20,6 +20,39 @@ const KEY_SECTIONS: Record<string, string> = {
   'Common mistakes': 'Common mistakes',
 };
 
+/** After this long without a review, an answer is flagged as possibly out of date. */
+const STALE_AFTER_DAYS = 365;
+
+const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+type ReviewState = 'reviewed' | 'stale' | 'unreviewed';
+
+/** How the review line reads for a `reviewedAt` value (YYYY-MM-DD, validated by check-answers). */
+export function reviewStatus(
+  reviewedAt: string | undefined,
+  now = new Date(),
+): { state: ReviewState; text: string; icon: string } {
+  const [y, m, d] = (reviewedAt ?? '').split('-').map(Number);
+  if (!y || !m || !d) {
+    return { state: 'unreviewed', text: 'Not yet reviewed', icon: 'ti-clock-question' };
+  }
+  // Local midnight, so the shown day doesn't shift with the time zone
+  const date = new Date(y, m - 1, d);
+  const label = DATE_FORMAT.format(date);
+  const ageDays = (now.getTime() - date.getTime()) / 86_400_000;
+  return ageDays > STALE_AFTER_DAYS
+    ? {
+        state: 'stale',
+        text: `Last reviewed ${label}: may be out of date`,
+        icon: 'ti-alert-triangle',
+      }
+    : { state: 'reviewed', text: `Reviewed ${label}`, icon: 'ti-circle-check' };
+}
+
 /** Shows the model answer for a question: a short interview answer, then the detailed explanation. */
 @Component({
   selector: 'app-answer',
@@ -83,6 +116,26 @@ const KEY_SECTIONS: Record<string, string> = {
           <app-content-blocks [blocks]="a.details" [anchors]="toc()" />
         </section>
       }
+
+      <footer class="ans-trust" aria-label="Sources and review status">
+        @if (a.sources?.length) {
+          <span class="ans-label ans-label--muted"><i class="ti ti-link"></i> Sources</span>
+          <ul class="ans-sources">
+            @for (s of a.sources; track s.url) {
+              <li>
+                <a [href]="s.url" target="_blank" rel="noopener noreferrer"
+                  >{{ s.label }} <i class="ti ti-external-link" aria-hidden="true"></i
+                ></a>
+              </li>
+            }
+          </ul>
+        }
+        @let review = reviewStatus(a.reviewedAt);
+        <p class="ans-reviewed" [attr.data-state]="review.state">
+          <i class="ti" [class]="review.icon" aria-hidden="true"></i>
+          {{ review.text }}
+        </p>
+      </footer>
     } @else {
       <div class="ans-empty">
         <i class="ti ti-hourglass"></i>
@@ -100,6 +153,8 @@ export class Answer {
   readonly toc = input(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected readonly reviewStatus = reviewStatus;
 
   private readonly answers = inject(AnswerService);
 

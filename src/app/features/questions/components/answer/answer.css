@@ -79,3 +79,42 @@
 .ans-toc .ans-toc-chip {
   font: 500 0.72rem var(--font-sans);
 }
+
+/* Sources and review status: why the reader can trust (or should re-check) this answer */
+.ans-trust {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.ans-sources {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font: 500 0.82rem/1.7 var(--font-sans);
+}
+.ans-sources a {
+  color: var(--t-indigo-300);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ans-sources a:hover {
+  color: var(--color-text-primary);
+}
+.ans-sources .ti {
+  font-size: 0.75rem;
+}
+
+.ans-reviewed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 500 0.74rem var(--font-sans);
+  color: var(--color-text-subtle);
+}
+.ans-reviewed[data-state='reviewed'] .ti {
+  color: var(--color-success);
+}
+.ans-reviewed[data-state='stale'] {
+  color: var(--color-warning);
+}
